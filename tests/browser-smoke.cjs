@@ -93,6 +93,12 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await page.locator('.party-stay43').click();
    assert.equal(await page.locator('.vac-tag').textContent(),'PARTY OVER');
    await page.evaluate(()=>window.__jnw.reset());
+   await page.evaluate(()=>window.__jnw.goto('gateway'));
+   await page.getByRole('button',{name:'Open the real website'}).click();
+   await page.locator('.archive-shell').waitFor({state:'visible'});
+   assert.equal(await page.locator('.ar-content h1').textContent(),'You made it.');
+   await page.evaluate(()=>window.__jnw.reset());
+   assert.equal(await page.locator('#entry45 strong').textContent(),'Press to enter.');
    for(const [hash,selector] of [['#behind','.lab-prompt'],['#archive','.archive-shell'],['#finale','.s-finale'],['#evil-finger','#hit']]){
     await page.goto(url+'?preview='+hash.slice(1)+hash);
     await page.locator(selector).first().waitFor({state:'visible'});
