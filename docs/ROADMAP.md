@@ -7,7 +7,7 @@
 - Acting through movement, tilt, props, legs and gesture. No facial expressions.
 - Exactly three recorded voice events: early "Oh no!", running "Oh shit" repeated four times, safe frustration "Oh, come on." Other dialogue remains subtitles only. No robot TTS. Current recordings use external preview URLs, not guaranteed durable/offline. Running cadence tracks movement.
 - Preserve mobile usability and minimal visual design.
-- Live test URL https://project-hom.github.io/Just-a-normal-website/ via GitHub Pages. The original https://polite-liger-0d3c5c.netlify.app/ requires team access.
+- Hosting and releases: GitHub Pages only, https://project-hom.github.io/Just-a-normal-website/. Do not deploy this project to Netlify. Any legacy Netlify project must be disconnected in Netlify separately; account access is not available here.
 - Keep the rhythm of a continuous short film. Let each small action set up a gag and a reason to try the next interaction. Carry consequences across scenes and keep a tap-only path available.
 - Claude is unavailable until Saturday per user; continue independently.
 
@@ -27,7 +27,7 @@
 - V0.15 — Implemented Aftermath: abrupt silence, inspect house, 10-second countdown with bell shortcut, cleanup and new resident.
 
 ## Release gate
-Check syntax, test scene transitions, mobile touch, repeated presses, resize, audio availability, reset and fallback; disclose tests not performed. Preserve prior functioning version and stable GitHub Pages URL; avoid unnecessary Netlify deployments. More detailed story decisions: CHAPTER_01_FALSE_FINALE.md.
+Check syntax, test scene transitions, mobile touch, repeated presses, resize, audio availability, reset and fallback; disclose tests not performed. Preserve prior functioning version and stable GitHub Pages URL; do not use Netlify for this project. More detailed story decisions: CHAPTER_01_FALSE_FINALE.md.
 
 ## V0.11.0 checks
 Passed JavaScript syntax and local Chromium tests with touch emulation and mouse. Checked the Chapter I finale through the fake reset, chase, rotation, repeated refusals, simulated scan, miss, three taps or drags, invitation, control room and replay. Also checked reduced motion and missing Web Audio. Physical Android, sound quality and earlier Chapter I scenes still need a device playthrough.
