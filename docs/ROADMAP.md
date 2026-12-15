@@ -1,5 +1,5 @@
 # JUST A NORMAL WEBSITE — Updated roadmap
-2026-12-15. User-approved version order. Current main V0.8.2 (5d039ed1eea37d177eb036cd23cc80d5aac1f03b). Syntax checked; real mobile playtest and live deployment not yet verified.
+2026-12-15. User-approved version order. Current main V0.8.3 (1a1d7b22b9f03dbabbec0646de8839d9e17c3475). Syntax checked; real mobile playtest and live deployment not yet verified.
 
 ## Permanent design rules
 - Pure white background, bright Ferrari-inspired Rosso red faceless button.
@@ -16,7 +16,7 @@
 - V0.8 — False Finale: implemented drumroll, middle-finger reveal, ALL FOR THIS?, original two-second BUTTONROLL dance/percussion gag (no copyrighted recording), and fake reset with dedicated phases 6/7 preserving chapter state. Next: replace chapter-two-ready reaction with V0.9 Evil Finger sequence. Browser testing pending.
 - V0.8.1 — Scene Polish: revised courtroom, vacation and centered middle-finger reveal.
 - V0.8.2 — Intergalactic Customs: UFO exterior, inspection cutaway, unauthorized button stacking, rejection and return; faster clone hints and vault opening. No extra voices. Syntax checked; visual test pending.
-- V0.8.3 — Planned final existing-scene flow and polish pass before larger chapters.
+- V0.8.3 — Implemented flow polish: fair camouflage discovery, pointer cancellation and paint isolation, hold during slides, shorter disguise reveal, readable edge captions and clone cleanup. Syntax checked; full browser test pending. Next major update V0.9.
 - V0.9 — Evil Finger Start: button scolds player in invented button language, evil finger chase, elevated hiding spot, plea for help.
 - V0.10 — Help Choice + Finger Scan: YES/NO; funny repeatable NO loop, YES simulated scan and cartoon controllable finger; no biometric data.
 - V0.11 — Finger Fight: mobile-friendly fair controls, button as sidekick, victory, gift and first voluntary press.
