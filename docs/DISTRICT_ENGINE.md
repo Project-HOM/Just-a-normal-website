@@ -1,0 +1,5 @@
+# District Engine v0.52.0
+
+The 12 existing characters now have six simulated districts, time-based location schedules, ten initial relationship edges and six optional resident requests (two ambient, four story-dependent). A request records a one-time binary decision, adjusts bounded rapport and relationships, publishes an immediate NPC message and delivers a second character response after seven active seconds. The resident directory and district page show dynamic location information; request status updates without replacing focused controls. The society clock advances in the active cursor room and foreground archive. Ambient bulletins continue after unique story chains finish. Hidden tabs and resets do not advance or preserve the simulated session. No new anomaly IDs, real accounts, personal data or server requirements. Districts are navigable directory pages, not new animated 3D rooms.
+
+Test coverage: pure engine checks for conditional requests, locations, bounded rapport, relationship changes, delayed closure, isolation and feed limits, plus existing browser suite with a district/request flow. Full browser execution pending CI.

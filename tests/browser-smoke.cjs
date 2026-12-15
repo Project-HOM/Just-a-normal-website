@@ -157,6 +157,13 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await page.getByRole('button',{name:/Kevin · Plant/}).click();
    await page.getByRole('button',{name:'Offer help',exact:true}).click();
    assert.equal(await page.locator('.ar-reply').textContent(),'🌿');
+   await page.getByRole('button',{name:'Home',exact:true}).click();
+   await page.getByRole('button',{name:'Explore the district →'}).click();
+   assert.equal(await page.locator('.district-card52').count(),6);
+   await page.getByRole('button',{name:'Open request board →'}).click();
+   await page.getByRole('button',{name:'Defend Milo',exact:true}).click();
+   await page.waitForFunction(()=>document.querySelector('[data-job52="rent"]')?.textContent.includes('visit anytime'),{},{timeout:15000});
+   assert.equal(await page.evaluate(()=>window.__jnw.society.jobs().find(j=>j.id==='rent').status),'closed');
    await page.evaluate(()=>window.__jnw.reset());
    assert.equal(await page.evaluate(()=>window.__jnw.society.feed().length),0);
    assert.deepEqual(errors,[],JSON.stringify({viewport,errors}));

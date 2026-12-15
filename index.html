@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.51.1">
+<meta name="version" content="0.52.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -654,7 +654,7 @@ body.archive-mode{touch-action:pan-y}
 .ar-nav{display:flex;gap:6px;border-bottom:1px solid #353846;padding-bottom:7px}
 .archive-shell button{font:700 13px/1.3 Arial,sans-serif;color:inherit;cursor:pointer;border:1px solid #444858;background:#222633;border-radius:6px;padding:8px 12px;min-height:40px;touch-action:manipulation}
 .archive-shell button:focus-visible{outline:2px solid #7ef0b1}
-.ar-nav button{flex:1;min-width:0;padding-inline:5px}.live-count51:not(:empty){font:10px monospace;color:#7ef0b1}.live-feed51{margin-top:12px}.live-post51{border-bottom:1px solid #363946;padding:10px 0}.live-post51 strong{font:700 12px monospace;color:#a4f5c5}.live-post51 p{margin:5px 0;overflow-wrap:anywhere}.ar-content .ar-action+.ar-action{margin:5px 0 5px 6px}.ar-nav button.selected{border-color:#7ef0b1;color:#7ef0b1;background:#172920}
+.ar-nav button{flex:1;min-width:0;padding-inline:5px}.live-count51:not(:empty){font:10px monospace;color:#7ef0b1}.district-grid52{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.archive-shell .district-card52{min-height:84px;display:grid;gap:6px;align-content:center;text-align:left;background:#202733;border-color:#53675d}.district-card52 small{font:11px/1.35 monospace;color:#a4f5c5}.request52{border:1px solid #444858;border-radius:8px;padding:12px;margin:10px 0}.request52 h2{font-size:16px;margin:0 0 6px}.request52 .ar-action{max-width:100%;margin:4px 4px 4px 0!important}.live-feed51{margin-top:12px}.live-post51{border-bottom:1px solid #363946;padding:10px 0}.live-post51 strong{font:700 12px monospace;color:#a4f5c5}.live-post51 p{margin:5px 0;overflow-wrap:anywhere}.ar-content .ar-action+.ar-action{margin:5px 0 5px 6px}.ar-nav button.selected{border-color:#7ef0b1;color:#7ef0b1;background:#172920}
 .ar-content{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 3px;display:block}
 .ar-content h1{font-size:clamp(23px,6vmin,36px);letter-spacing:-.045em;line-height:1.08;margin:8px 0 12px}
 .ar-content p{margin:8px 0 14px;max-width:56ch}.ar-kicker,.ar-muted,.ar-foot{color:#a7aab9}
@@ -1067,14 +1067,46 @@ function createSociety(world){
  {id:'union',when:()=>true,lines:[['clone_union','Meeting canceled. Everyone voted for themselves.'],['hat_support','Your hats are ready. Which one of you ordered them?'],['clone_union','Yes.']]},
  {id:'quiet',when:()=>true,lines:[['previous_owner','Does anyone remember who opened this website first?'],['red_button','Not now. I am having a perfectly normal day.'],['cursor_tenant','Kevin remembers. Unfortunately Kevin cannot type.']]}
  ];
- const feed=[],used=new Set(),rapport=Object.create(null),replied=new Set();let active=null,step=0,clock=0,next=6,seq=0;
+ const districts=[
+ {id:'surface',name:'Surface',desc:'Home of the increasingly uncooperative red button.'},
+ {id:'court',name:'Court & Records',desc:'All complaints are legally questionable.'},
+ {id:'resort',name:'The Resort',desc:'Complimentary invoices and very expensive juice.'},
+ {id:'customs',name:'Sector 09',desc:'Intergalactic arrivals, departures and wrong turns.'},
+ {id:'room',name:'Cursor Apartments',desc:'One tiny building. Several impossible tenants.'},
+ {id:'workshop',name:'Device Workshop',desc:'Repairs hats, mice and broken logic.'}
+ ];
+ const routes={red_button:['surface','resort','court','workshop'],cursor_tenant:['room','room','workshop','room'],customs_404:['customs','court','customs','resort'],legal_department:['court','court','customs','resort'],resort_staff:['resort','resort','court','resort'],hat_support:['workshop','surface','workshop','resort'],device_support:['workshop','room','workshop','court'],lost_property:['customs','resort','room','workshop'],housing_admin:['court','room','court','room'],clone_union:['surface','workshop','court','surface'],kevin:['room','room','room','room'],previous_owner:['room','surface','customs','room']};
+ const links=[['red_button','legal_department',-2],['red_button','hat_support',2],['cursor_tenant','kevin',3],['cursor_tenant','housing_admin',-1],['cursor_tenant','device_support',2],['customs_404','legal_department',-1],['resort_staff','lost_property',-1],['red_button','clone_union',-2],['previous_owner','cursor_tenant',1],['hat_support','clone_union',0]];
+ const pair=(a,b)=>[a,b].sort().join('|'),relations=new Map(links.map(([a,b,n])=>[pair(a,b),n]));
+ const requests=[
+ {id:'rent',actor:'cursor_tenant',other:'housing_admin',place:'room',title:'The moving apartment',body:'Mrs. Click wants to charge rent for every mouse movement. Milo insists the building is stationary relative to itself.',when:()=>true,choices:[['Defend Milo','The rent counter has been unplugged.','Milo says you may visit anytime.',1,-1],['Approve the charge','Mrs. Click has issued a bill for 0.0001 pixels.','Milo is considering moving into a keyboard.',-1,1]]},
+ {id:'hat',actor:'hat_support',other:'clone_union',place:'workshop',title:'Sixteen identical hats',body:'Hattie has one spare hat and sixteen customers with the same face.',when:()=>true,choices:[['Give the original priority','The spare hat is reserved for Red.','Copy 02 has filed fifteen appeals.',1,-1],['Make them share','A communal hat rota has been introduced.','Copy 02 is now the union’s hat treasurer.',-1,1]]},
+ {id:'alien',actor:'customs_404',other:'cursor_tenant',place:'room',title:'A parking problem',body:'Zorb wants to park a spacecraft in the cursor apartment.',when:s=>s.ufoExit==='operator',choices:[['Offer the windowsill','Zorb has applied for a microscopic parking permit.','Milo insists the plant has right of way.',1,-1],['Send him to customs','A towing request has been sent to Sector 09.','Milo has cleared a space for Kevin instead.',-1,1]]},
+ {id:'court',actor:'legal_department',other:'red_button',place:'court',title:'The impossible appeal',body:'Judge needs a witness to his own appeal against himself.',when:s=>s.courtOutcome==='reversed',choices:[['Accept the appeal','A second judge has been requested. It is also Judge.','Red has objected to the concept of paperwork.',1,-1],['Dismiss the appeal','The court has found itself closed.','Red is celebrating a legal holiday.',-1,1]]},
+ {id:'coffee',actor:'cursor_tenant',other:'resort_staff',place:'resort',title:'The coffee replacement',body:'Sunny offers Milo a twelve-dollar replacement for a spilled coffee.',when:s=>s.coffee==='spilled',choices:[['Demand a free replacement','Sunny has issued a complimentary invoice.','Milo has received a cup of tap water.',1,-1],['Accept the invoice','Sunny has added a service charge for the invoice.','Milo is drinking imaginary coffee.',-1,1]]},
+ {id:'parcel',actor:'lost_property',other:'previous_owner',place:'customs',title:'Return address missing',body:'Dot has a label marked 016 and an address that appears twice.',when:s=>s.guestCode,choices:[['Deliver to Room 016','Dot has delivered a parcel to both versions of Room 016.','Nobody says the first one was correct.',1,-1],['Keep it at lost property','The parcel has been marked temporarily permanent.','Nobody says some things are better left unopened.',-1,1]]}
+ ];
+ const feed=[],used=new Set(),rapport=Object.create(null),replied=new Set(),requestState=new Map(),pending=[];let active=null,step=0,clock=0,next=6,seq=0,ambient=0;
+ const name=id=>people.find(p=>p.id===id)?.name||id;
+ const currentPlace=id=>id==='customs_404'&&world.timeline.ufoExit==='operator'?'room':routes[id][Math.floor((clock+people.findIndex(p=>p.id===id)*3)/18)%routes[id].length];
+ function adjust(a,b,n){const k=pair(a,b);relations.set(k,Math.max(-3,Math.min(3,(relations.get(k)||0)+n)))}
+ function trust(id,n){rapport[id]=Math.max(-3,Math.min(3,(rapport[id]||0)+n))}
+ function jobs(){return requests.filter(r=>r.when(world.timeline)).map(r=>({id:r.id,title:r.title,body:r.body,place:r.place,actor:r.actor,other:r.other,choices:r.choices.map(x=>x[0]),status:requestState.get(r.id)?.status||'open',result:requestState.get(r.id)?.result||''}))}
+ function choose(id,index){const r=requests.find(x=>x.id===id);if(!r||!r.when(world.timeline)||requestState.has(id)||!Number.isInteger(index)||!r.choices[index])return false;const choice=r.choices[index];requestState.set(id,{status:'pending',result:'Decision sent. Waiting for the other resident.'});trust(r.actor,choice[3]);trust(r.other,choice[4]);adjust(r.actor,r.other,index===0?-1:1);publish(r.actor,choice[1],r.id);pending.push({at:clock+7,actor:r.other,text:choice[2],id});return true}
+ function locations(){return districts.map(d=>({...d,residents:people.filter(p=>currentPlace(p.id)===d.id).map(p=>p.id),jobs:jobs().filter(j=>j.place===d.id&&j.status==='open').length}))}
+ function relationships(id){return [...relations].filter(([k])=>k.split('|').includes(id)).map(([k,value])=>{const other=k.split('|').find(x=>x!==id);return {id:other,name:name(other),value,status:value>=2?'Friendly':value<=-2?'Rival':value<0?'Tense':value>0?'Warm':'Neutral'}})}
+
  function publish(id,text,topic){const p=people.find(x=>x.id===id);if(!p)return;feed.push({id:++seq,actor:id,text,topic,at:clock});if(feed.length>60)feed.shift()}
- function advance(seconds){if(!Number.isFinite(seconds)||seconds<=0)return false;clock+=Math.min(seconds,5);if(clock<next)return false;
-  if(!active){const available=scripts.filter(x=>!used.has(x.id)&&x.when(world.timeline,world.cases()));const urgent=available.find(x=>!['rent','union','quiet'].includes(x.id));active=urgent||available[0];step=0;if(!active){next=clock+12;return false}used.add(active.id)}
-  const [id,text]=active.lines[step++];publish(id,text,active.id);if(step>=active.lines.length){active=null;next=clock+11}else next=clock+5;return true;
+ function advance(seconds){if(!Number.isFinite(seconds)||seconds<=0)return false;clock+=Math.min(seconds,5);let changed=false;
+  for(let i=pending.length-1;i>=0;i--){const job=pending[i];if(job.at<=clock){publish(job.actor,job.text,job.id);requestState.set(job.id,{status:'closed',result:job.text});pending.splice(i,1);changed=true}}
+  if(clock<next)return changed;
+  if(!active){const available=scripts.filter(x=>!used.has(x.id)&&x.when(world.timeline,world.cases()));const urgent=available.find(x=>!['rent','union','quiet'].includes(x.id));active=urgent||available[0];step=0;
+   if(!active){const lines=[['lost_property','A parcel has been returned to its own return address.'],['device_support','All systems operational. This is concerning.'],['resort_staff','Today’s weather: indoors.'],['clone_union','Attendance: everyone. Individual attendance: unclear.'],['housing_admin','Please do not park on the left mouse button.'],['previous_owner','The directory changes when nobody is looking.']];const [id,text]=lines[ambient++%lines.length];publish(id,text,'local bulletin');next=clock+32;return true}used.add(active.id)}
+  const [id,text]=active.lines[step++];publish(id,text,active.id);
+  if(step>=active.lines.length){const actors=active.lines.map(x=>x[0]);if(active.id==='alien')adjust(actors[0],actors[2],1);if(active.id==='court'||active.id==='rent')adjust(actors[0],actors[1],-1);if(active.id==='plant')adjust(actors[0],actors[1],1);active=null;next=clock+11}else next=clock+5;return true;
  }
- function respond(id,kind){const p=people.find(x=>x.id===id);if(!p||!['help','question'].includes(kind)||replied.has(id))return false;replied.add(id);rapport[id]=kind==='help'?1:0;const lines={red_button:['Finally. A reasonable visitor.','No, I am not secretly another button.'],cursor_tenant:['Thank you. Kevin approves.','Please direct questions about the mouse to Byte.'],customs_404:['Your assistance has been stamped.','Your question is currently in orbit.'],legal_department:['You are now a voluntary witness.','Objection to the question.'],resort_staff:['Complimentary gratitude.','Please consult the minibar invoice.'],hat_support:['Your hat warranty has been extended by one feeling.','The hat does not need Wi-Fi.'],device_support:['Ticket marked helpful. This is unprecedented.','Please do not reboot the website while I am inside.'],lost_property:['I will deliver your thanks to the wrong address.','Everything eventually arrives somewhere.'],housing_admin:['Your cooperation is noted.','Please complete form CLICK-2.'],clone_union:['We unanimously thank you.','Which one of us are you asking?'],kevin:['🌿','🌱?'],previous_owner:['Remember Room 016.','Some questions are doors.']};publish(id,lines[id][kind==='help'?0:1],'visitor');return true}
- return {advance,respond,feed:()=>feed.map(x=>({...x})),people:()=>people.map(p=>({...p,rapport:rapport[p.id]||0,replied:replied.has(p.id)})),clock:()=>clock};
+ function respond(id,kind){const p=people.find(x=>x.id===id);if(!p||!['help','question'].includes(kind)||replied.has(id))return false;replied.add(id);trust(id,kind==='help'?1:0);const lines={red_button:['Finally. A reasonable visitor.','No, I am not secretly another button.'],cursor_tenant:['Thank you. Kevin approves.','Please direct questions about the mouse to Byte.'],customs_404:['Your assistance has been stamped.','Your question is currently in orbit.'],legal_department:['You are now a voluntary witness.','Objection to the question.'],resort_staff:['Complimentary gratitude.','Please consult the minibar invoice.'],hat_support:['Your hat warranty has been extended by one feeling.','The hat does not need Wi-Fi.'],device_support:['Ticket marked helpful. This is unprecedented.','Please do not reboot the website while I am inside.'],lost_property:['I will deliver your thanks to the wrong address.','Everything eventually arrives somewhere.'],housing_admin:['Your cooperation is noted.','Please complete form CLICK-2.'],clone_union:['We unanimously thank you.','Which one of us are you asking?'],kevin:['🌿','🌱?'],previous_owner:['Remember Room 016.','Some questions are doors.']};publish(id,lines[id][kind==='help'?0:1],'visitor');return true}
+ return {advance,respond,choose,jobs,locations,relationships,feed:()=>feed.map(x=>({...x})),people:()=>people.map(p=>({...p,location:currentPlace(p.id),rapport:rapport[p.id]||0,replied:replied.has(p.id)})),clock:()=>clock};
 }
 /* WORLD ENGINE v0.50 — local event ledger and causal cases. */
 function createWorld(initial){
@@ -3274,7 +3306,7 @@ function cursorWorld(p){
     else note('Finally. Silence.',1600);
   });
   function livingTick(now){
-    const elapsed=worldLast?Math.min(850,Math.max(0,now-worldLast)):0;worldLast=now;worldAge+=elapsed;
+    const elapsed=worldLast?Math.min(850,Math.max(0,now-worldLast)):0;worldLast=now;worldAge+=elapsed;society.advance(elapsed/1000);
     if(!guestStage&&worldAge>=guestAt&&!beat&&now>=ringLock&&now>=captionUntil&&vel<.17&&heat<.2){showGuest();return true}
     if(guestStage===1&&open&&!guestAnnounced&&now>=captionUntil&&!beat){guestAnnounced=true;note(guestLines[guestKind][0],2900);sfx('detent',.25);return true}
     if(radioOn&&worldAge>=radioAt&&open&&!beat&&now>=captionUntil&&now>=ringLock){
@@ -3679,7 +3711,7 @@ function archive(){
   shell.innerHTML='<header class="ar-head"><span class="ar-brand">N<span>Ø</span>RMAL<span class="ar-dot">.</span></span><span class="ar-status">● INTERNAL NETWORK</span></header><nav class="ar-nav" aria-label="Internal website"><button data-page="home">Home</button><button data-page="forum">Forum</button><button data-page="live">Live <span class="live-count51"></span></button><button data-page="files">Files</button><button data-page="door">?</button></nav><main class="ar-content" aria-live="polite"></main><footer class="ar-foot"><span>FICTIONAL NETWORK · LOCAL SESSION</span><button class="ar-replay">Return to surface ↗</button></footer>';
   storyLayer.append(shell);
   const content=shell.querySelector('.ar-content'),tabs=[...shell.querySelectorAll('[data-page]')];
-  let page='home',thread=null,seen=new Set(),doorOpen=false,denials=0,logoTaps=0,forumScroll=0,profile=null,readLive=0;
+  let page='home',thread=null,seen=new Set(),doorOpen=false,denials=0,logoTaps=0,forumScroll=0,profile=null,readLive=0,district=null;
   const brand=shell.querySelector('.ar-brand');brand.setAttribute('role','button');brand.tabIndex=0;brand.setAttribute('aria-label','NØRMAL');
   function brandClick(){if(++logoTaps%3===0){discover('logo');audio.init();sfx('blip');go('anomalies')}}
   brand.onclick=brandClick;brand.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();brandClick()}};
@@ -3727,7 +3759,7 @@ function archive(){
       add('h1','',timeline.siteEntered?'You made it.':'Welcome back.');add('p','',timeline.siteEntered?'The button let you in. Welcome to the actual website.':'You found the other side of a perfectly normal website.');add('p','ar-muted','GET COOL WITH THE BUTTON.');
       add('div','ar-alert','NOTICE: '+(coffee?'One coffee-related incident has been attached to this session.':'No coffee-related incidents have been reported.'));
       add('p','ar-muted','There are three records that do not belong here. Find them.');
-      content.append(button('Open community forum →',()=>go('forum')),button('Live community →',()=>go('live')));
+      content.append(button('Open community forum →',()=>go('forum')),button('Explore the district →',()=>go('district')));
     }else if(page==='forum'){
       add('small','ar-kicker','COMMUNITY / ARCHIVED DISCUSSIONS');
       if(thread===null){add('h1','','Archived discussions');content.append(button('View live conversations →',()=>go('live')));
@@ -3737,12 +3769,32 @@ function archive(){
       add('small','ar-kicker','COMMUNITY / LIVE NETWORK');
       add('h1','','Meanwhile, elsewhere.');
       add('p','ar-muted','The residents have their own lives. Leave this page open and see what happens.');
-      content.append(button('Meet the residents →',()=>go('people')));
+      content.append(button('Meet the residents →',()=>go('people')),button('District map →',()=>go('district')),button('Requests →',()=>go('requests')));
       add('div','live-feed51','');renderFeed();
+    }else if(page==='district'){
+      add('small','ar-kicker','INTERNAL NETWORK / DISTRICT DIRECTORY');
+      add('h1','',district?society.locations().find(d=>d.id===district).name:'Six places. One website.');
+      add('p','ar-muted',district?society.locations().find(d=>d.id===district).desc:'Residents move between these departments as their local day progresses.');
+      if(!district){
+        const map=add('div','district-grid52','');
+        society.locations().forEach(d=>{const b=button('',()=>{district=d.id;render()},'district-card52');const h=make('strong',''),m=make('small','');h.textContent=d.name;m.dataset.district52=d.id;m.textContent=d.residents.length+' residents · '+d.jobs+' requests';b.append(h,m);map.append(b)});
+        content.append(button('Open request board →',()=>go('requests')),button('← Live network',()=>go('live')));
+      }else{
+        const loc=society.locations().find(d=>d.id===district);add('small','ar-kicker','CURRENT RESIDENTS');
+        const residentList=add('div','district-residents52','');renderResidents();
+        content.append(button('View local requests',()=>{page='requests';render()}),button('← District map',()=>{district=null;render()}));
+      }
+    }else if(page==='requests'){
+      add('small','ar-kicker','INTERNAL SERVICES / RESIDENT REQUESTS');add('h1','','Not your problem. Yet.');
+      add('p','ar-muted','Your choices change how the residents feel about you and each other. Replies arrive later.');
+      const jobs=society.jobs().filter(j=>!district||j.place===district);
+      if(!jobs.length)add('p','ar-muted','No requests in this department.');
+      jobs.forEach(j=>{const card=make('section','request52');const h=make('h2',''),p=make('p',''),status=make('p','ar-muted');h.textContent=j.title;p.textContent=j.body;status.dataset.job52=j.id;status.textContent=j.status==='open'?'AWAITING DECISION':j.result;card.append(h,p,status);if(j.status==='open')j.choices.forEach((choice,i)=>card.append(button(choice,()=>{if(society.choose(j.id,i)){render();refreshBadge()}})));content.append(card)});
+      content.append(button('← District map',()=>go('district')));
     }else if(page==='people'){
       add('small','ar-kicker','INTERNAL DIRECTORY / RESIDENTS');
-      if(!profile){add('h1','','Who lives here?');society.people().forEach(p=>{const b=button('',()=>{profile=p.id;render()},'ar-thread');const a=make('strong',''),m=make('small','');a.textContent=p.name+' · '+p.role;m.textContent=p.activity;b.append(a,m);content.append(b)});content.append(button('← Live network',()=>go('live')))}
-      else{const p=society.people().find(x=>x.id===profile);add('h1','',p.name);add('p','',p.role+' · '+p.activity);add('p','ar-muted',p.relationship);if(!p.replied){content.append(button('Offer help',()=>{society.respond(p.id,'help');render();refreshBadge()}),button('Ask a question',()=>{society.respond(p.id,'question');render();refreshBadge()}))}else{const latest=society.feed().filter(x=>x.actor===p.id&&x.topic==='visitor').at(-1);if(latest)add('p','ar-reply',latest.text);add('p','ar-muted',p.rapport?'Your offer of help was noted.':'Your question was received.')}content.append(button('← All residents',()=>{profile=null;render()}))}
+      if(!profile){add('h1','','Who lives here?');society.people().forEach(p=>{const b=button('',()=>{profile=p.id;render()},'ar-thread');const a=make('strong',''),m=make('small','');a.textContent=p.name+' · '+p.role;m.textContent=p.activity+' · '+society.locations().find(d=>d.id===p.location).name;m.dataset.person52=p.id;b.append(a,m);content.append(b)});content.append(button('← Live network',()=>go('live')))}
+      else{const p=society.people().find(x=>x.id===profile);add('h1','',p.name);add('p','',p.role+' · '+p.activity);add('p','ar-muted',p.relationship);const where=add('p','ar-muted','');where.dataset.person52=p.id;updatePerson(where,p);add('small','ar-kicker','RELATIONSHIPS');society.relationships(p.id).forEach(r=>add('div','ar-record',r.name+' · '+r.status));add('p','ar-muted','Visitor standing: '+(p.rapport>0?'Positive':p.rapport<0?'Negative':'Neutral'));if(!p.replied){content.append(button('Offer help',()=>{society.respond(p.id,'help');render();refreshBadge()}),button('Ask a question',()=>{society.respond(p.id,'question');render();refreshBadge()}))}else{const latest=society.feed().filter(x=>x.actor===p.id&&x.topic==='visitor').at(-1);if(latest)add('p','ar-reply',latest.text);add('p','ar-muted',p.rapport>0?'Your offer of help was noted.':'Your contact was recorded.')}content.append(button('← All residents',()=>{profile=null;render()}))}
     }else if(page==='desk'){
       add('small','ar-kicker','INTERNAL SERVICES / INCIDENT DESK');
       add('h1','','Everything is connected.');
@@ -3774,10 +3826,13 @@ function archive(){
       else{add('h1','','You are not the first.');add('p','','The red button was never trying to escape you. It was trying to escape this place.');add('div','ar-alert','DIRECTORY 02 · CONNECTION ESTABLISHED');add('p','ar-muted','This is where the records stop. It doesn’t mean you found everything.');content.append(button('Inspect unindexed records',()=>go('anomalies')));}
     }
   }
-  function go(p){page=p;thread=null;profile=null;storyName='archive-'+p;render();if(!reduced)anim(content,[{opacity:.55,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:160,easing:'ease-out'})}
+  function go(p){page=p;thread=null;profile=null;district=null;storyName='archive-'+p;render();if(!reduced)anim(content,[{opacity:.55,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:160,easing:'ease-out'})}
   function refreshBadge(){const latest=society.feed().at(-1)?.id||0;const unread=Math.max(0,latest-readLive);shell.querySelector('.live-count51').textContent=page==='live'||!unread?'':String(Math.min(99,unread))}
   function renderFeed(){const box=content.querySelector('.live-feed51');if(!box)return;const entries=society.feed();const existing=Number(box.dataset.last||0);if(!entries.length){if(!box.children.length)box.append(make('p','ar-muted','Connecting to residents…'));return}if(!existing)box.replaceChildren();const names=Object.fromEntries(society.people().map(p=>[p.id,p.name]));entries.filter(e=>e.id>existing).forEach(e=>{const row=make('article','live-post51');const h=make('strong',''),p=make('p','');h.textContent=names[e.actor]+' · '+e.topic;p.textContent=e.text;row.append(h,p);box.prepend(row)});while(box.children.length>60)box.lastElementChild.remove();box.dataset.last=String(entries.at(-1).id);readLive=entries.at(-1).id;refreshBadge()}
-  societyTimer=setInterval(()=>{if(document.hidden||!shell.isConnected)return;if(society.advance(1)){if(page==='live')renderFeed();refreshBadge()}},1000);
+  function updatePerson(el,p){const loc=society.locations().find(d=>d.id===p.location);el.textContent=p.activity+' · '+loc.name}
+  function renderResidents(){const box=content.querySelector('.district-residents52');if(!box)return;const d=society.locations().find(x=>x.id===district);const key=d.residents.join('|');if(box.dataset.key===key)return;if(box.contains(document.activeElement))return;box.dataset.key=key;box.replaceChildren();if(!d.residents.length)box.append(make('p','ar-muted','Nobody is here right now.'));society.people().filter(p=>d.residents.includes(p.id)).forEach(p=>box.append(button(p.name+' · '+p.role,()=>{go('people');profile=p.id;render()},'ar-thread')))}
+  function refreshDistrict(){if(!['district','requests','people'].includes(page))return;const locations=society.locations(),people=society.people(),jobs=society.jobs();content.querySelectorAll('[data-district52]').forEach(el=>{const d=locations.find(x=>x.id===el.dataset.district52);el.textContent=d.residents.length+' residents · '+d.jobs+' requests'});content.querySelectorAll('[data-person52]').forEach(el=>updatePerson(el,people.find(p=>p.id===el.dataset.person52)));content.querySelectorAll('[data-job52]').forEach(el=>{const j=jobs.find(x=>x.id===el.dataset.job52);if(j&&j.status!=='open')el.textContent=j.result});renderResidents()}
+  societyTimer=setInterval(()=>{if(document.hidden||!shell.isConnected)return;if(society.advance(1)){if(page==='live')renderFeed();refreshBadge()}refreshDistrict()},1000);
   tabs.forEach(t=>t.onclick=()=>{audio.init();sfx('tick');go(t.dataset.page)});
   shell.querySelector('.ar-replay').onclick=()=>reset();
   render();if(!reduced)anim(shell,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
