@@ -1,12 +1,12 @@
 # MASTER POLISH — existing content only
-Baseline: v0.30.0. Current implementation pass: v0.34.0.
+Baseline: v0.30.0. Current implementation pass: v0.35.0.
 No new chapters. Preserve the white opening, hidden discovery, mobile virtual mouse, and once-per-run recursion. All story/achievement storage remains local.
 
-Legend: [x] implementation in v0.31–0.34 (browser acceptance still pending); [ ] remaining refinement. Earlier implementations are not marked complete merely because they already exist.
+Legend: [x] implementation in v0.31–0.35 (browser acceptance still pending); [ ] remaining refinement. Earlier implementations are not marked complete merely because they already exist.
 
 ## Opening
-- [ ] 01. More individual greetings and timing.
-- [ ] 02. Refine rare false starts and their animation cleanup.
+- [x] 01. More individual greetings and timing.
+- [x] 02. Refine rare false starts and their animation cleanup.
 - [x] 03. Natural idle behavior and idle-to-press interruption.
 - [x] 04. Recognition that references previous fictional playthrough events.
 ## Button
@@ -38,12 +38,12 @@ Legend: [x] implementation in v0.31–0.34 (browser acceptance still pending); [
 - [x] 25. Cumulative dial rotation (no full spin at 9→0).
 - [x] 26. Wrong-code feedback adapts after repeated errors.
 - [x] 27. Inspectable warranty rating/seal.
-- [ ] 28. Mechanical bolt/hinge timing and alignment.
+- [x] 28. Mechanical bolt/hinge timing and alignment.
 ## Finale / Evil Finger
-- [ ] 29. Scene transitions and pacing.
+- [x] 29. Scene transitions and pacing.
 - [x] 30. Hand contact alignment and frame-driven arm movement.
 - [x] 31. More dynamic, fair responses in existing duel.
-- [ ] 32. Impact audio timing and cleanup.
+- [x] 32. Impact audio timing and cleanup.
 ## Mouse / Cursor
 - [x] 33. More natural resident activity and interruptions.
 - [x] 34. Inspectable mug with coffee incident callback.
@@ -66,3 +66,6 @@ Added optional role reversal (30% per run), pointer/touch/keyboard controls with
 
 ## v0.34 acceptance evidence
 Added local fictional previous-incident memory, missed-click dialogue, optional resort bird, quiet-room response, delivery animation/callbacks, predictive loop hover and fictional forum replies. Syntax, registry count (31) and fresh timeline reset passed. Browser acceptance pending. Remaining: 01, 02, 28, 29, 32, 39, 40.
+
+## v0.35 acceptance evidence
+Expanded opening dialogue/timing, explicit transient animation cancellation, sequenced safe bolts, shorter finale and adjusted impact sounds; hidden-tab main animation suspension. Syntax passed. Browser smoke workflow and test script added (portrait, landscape/reduced motion, desktop; opening/reset, scene initialization, safe combination and preview routes). Test execution not yet verified. Performance profiling and complete browser regression (39–40) remain open.
