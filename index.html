@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.8.0">
+<meta name="version" content="0.8.1">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -334,6 +334,61 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 .buttonroll-dancer{width:min(28vw,23vh,100px);animation:buttonDance .33s ease-in-out infinite alternate}
 @keyframes buttonDance{from{transform:translate(-12px,-3px) rotate(-13deg) scale(1.04,.96)}to{transform:translate(12px,-13px) rotate(13deg) scale(.94,1.08)}}
 @media(prefers-reduced-motion:reduce){.finale-survivor,.false-hand,.false-caption{transition:none!important;animation-duration:.16s!important}.finale-survivor.false-anticipation .s-red,.buttonroll-dancer{animation:none}}
+
+/* 0.8.1 — short physical comedy, stable finale composition. */
+.court-stage{position:relative;width:min(78vw,330px);display:grid;justify-items:center;gap:12px}
+.court-bench{position:relative;width:100%;height:clamp(90px,24vh,156px);display:grid;place-items:center;border-bottom:12px solid #77432b;background:linear-gradient(180deg,transparent 58%,#b47a4f 58%,#845134 100%);border-radius:0 0 7px 7px}
+.court-bench .s-prop{width:min(27vw,19vh,102px);margin-top:-10px}
+.court-bench .s-case-b{right:-55%;width:48%}
+.court-plate{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:4px 8px;border-radius:2px;background:#ffe6a1;color:#4a3423;font:900 clamp(7px,2.4vw,10px)/1 Arial,sans-serif;box-shadow:0 2px 0 #583b29}
+.court-paper{width:min(85%,255px);box-sizing:border-box;position:relative;display:grid;gap:4px;padding:13px 15px 19px;border:1px solid #ddd7d2;border-radius:2px;background:#fff;box-shadow:3px 4px 0 #eee;font:12px/1.3 monospace;transform:translateY(-14px) rotate(-4deg);opacity:0;transition:.24s ease}
+.court-paper strong{font:900 clamp(12px,3.8vw,16px)/1.2 Arial,sans-serif}
+.court-paper small{font-weight:bold;color:#80736b}
+.court-stage.ready .court-paper,.court-stage.guilty .court-paper,.court-stage.dismissed .court-paper{opacity:1;transform:rotate(-3deg)}
+.court-stamp{position:absolute;right:-5px;bottom:-6px;padding:4px 8px;white-space:nowrap;border:3px solid #b9170d;color:#b9170d;font:900 clamp(12px,3.5vw,17px)/1 Arial,sans-serif;opacity:0;background:#fff;transform:rotate(-11deg) scale(2.2)}
+.court-stage.guilty .court-stamp{animation:courtStamp81 .22s cubic-bezier(.15,1.3,.4,1) forwards}
+.court-stage.dismissed .court-stamp{border-color:#28734a;color:#28734a;transform:rotate(-8deg) scale(1);opacity:1}
+@keyframes courtStamp81{to{opacity:1;transform:rotate(-11deg) scale(1)}}
+.court-hammer{position:absolute;right:9%;bottom:22%;width:36px;height:7px;background:#603822;border-radius:5px;transform:rotate(-40deg);transform-origin:90% center;pointer-events:none}
+.court-hammer:before{content:'';position:absolute;left:0;top:-8px;width:13px;height:23px;background:linear-gradient(90deg,#84502c,#4e2c1c);border-radius:3px}
+.court-hammer.bang{animation:hammer81 .25s ease-in-out}
+@keyframes hammer81{45%{transform:rotate(-100deg)}85%{transform:rotate(15deg)}}
+.vacation81{width:min(82vw,345px);height:min(53vh,315px)}
+.vacation81 .s-sand{z-index:1;left:0;right:0;border-radius:50% 50% 8px 8px}
+.vac-sea{position:absolute;left:0;right:0;top:44%;bottom:8%;border-radius:50% 50% 12px 12px;background:repeating-linear-gradient(175deg,#bcecf2 0 14px,#d7f6f7 14px 18px);opacity:.85}
+.vacation81 .s-umb{z-index:2;left:2%;top:28%}
+.vacation81 .vac-guest{position:absolute;z-index:3;left:50%;bottom:23%;margin-left:calc(min(34vw,23vh,135px) / -2)}
+.vac-guest .s-red{z-index:2}
+.vac-lounger{position:absolute;left:-18%;right:-18%;bottom:-10%;height:23%;border-radius:5px;background:repeating-linear-gradient(90deg,#fff 0 11px,#f44938 11px 22px);box-shadow:0 5px 0 #b88d65;transform:rotate(-4deg);z-index:1;pointer-events:none}
+.vac-ruined .vac-lounger{transform:rotate(18deg) translateY(9px);transition:transform .35s}
+.vac-tag{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%) rotate(-3deg);z-index:4;padding:6px 10px;background:#fff;border:1px solid #d6bb9b;border-radius:3px;color:#664b31;font:900 clamp(9px,2.8vw,12px)/1 Arial,sans-serif;white-space:nowrap;box-shadow:0 3px 0 #0001}
+.vac-ruined .vac-tag{background:#ff1800;border-color:#a70700;color:#fff;transform:translateX(-50%) rotate(5deg)}
+.vac-ad{position:absolute;z-index:5;pointer-events:none;left:0;right:0;top:4%;display:grid;gap:3px;justify-items:center;color:#284849;background:#fffffff5;border:1px solid #ddd;border-radius:4px;padding:10px 6px;box-shadow:0 4px 8px #0001;transform:rotate(-3deg);transition:transform .26s,opacity .26s}
+.vac-ad strong{font:900 clamp(16px,5vw,23px)/1 Arial,sans-serif}
+.vac-ad small,.vac-ad span{font:700 10px/1.2 Arial,sans-serif}
+.vac-ad.depart{opacity:0;transform:translateY(-20px) rotate(5deg)}
+/* Finger gets a separate stage; button exits before reveal. */
+.false-reveal{opacity:1;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;align-content:center;justify-items:center;gap:9px;padding:clamp(24px,8vh,70px) 14px clamp(25px,9vh,70px);box-sizing:border-box}
+.false-spot{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 52%,#fff 0 34%,#f8f8f8 65%,#f0f0f0 100%);opacity:0;transition:opacity .24s}
+.false-reveal.waiting .false-spot{opacity:.42}
+.false-reveal.on .false-spot{opacity:1}
+.false-hand{position:relative;z-index:2;align-self:end;width:min(50vw,43vh,196px);max-width:100%;transform:translateY(70px) scale(.8);opacity:0}
+.false-hand svg{max-height:58vh;object-fit:contain;filter:drop-shadow(0 5px 3px #0002)}
+.false-pedestal{position:absolute;z-index:1;width:min(52vw,205px);height:13px;left:50%;top:67%;background:#000;filter:blur(8px);border-radius:50%;transform:translateX(-50%) scale(.3);opacity:0}
+.false-reveal.on .false-pedestal{opacity:.12;transform:translateX(-50%) scale(1);transition:transform .3s,opacity .3s}
+.false-reveal.on .false-hand{animation:middleReveal81 .42s cubic-bezier(.15,.85,.25,1.2) both}
+@keyframes middleReveal81{0%{opacity:0;transform:translateY(68px) scale(.83,.74)}45%{opacity:1;transform:translateY(-13px) scale(1.02,1.07)}72%{transform:translateY(4px) scale(1.05,.96)}100%{opacity:1;transform:none}}
+.false-caption{position:relative;z-index:3;max-width:100%;text-align:center;white-space:nowrap;font:900 clamp(22px,7.2vw,48px)/1 Arial,sans-serif;letter-spacing:-.04em}
+.false-reveal.on .false-caption{animation:falseText .19s .37s ease-out forwards}
+.finale-survivor.false-sidestep{transform:translate(calc(-50% - 65vw),calc(-50% + 24px)) rotate(-20deg);transition:transform .22s ease-in}
+.buttonroll-card{border:3px solid #29232b;box-shadow:0 7px 0 #0001}
+@media (max-height:450px) and (orientation:landscape){
+ .court-stage{grid-template-columns:1fr 1fr;width:min(76vw,480px);gap:10px;align-items:center}
+ .court-paper{width:95%}.court-bench{height:42vh}.court-bench .s-prop{width:25vh}
+ .vacation81{height:62vh;width:min(58vw,350px)}
+ .false-reveal{padding:10px 12px 20px;gap:4px}.false-hand{width:33vh}.false-caption{font-size:clamp(18px,7vh,34px)}.false-pedestal{top:72%}
+}
+@media(prefers-reduced-motion:reduce){.false-reveal.on .false-hand,.false-reveal.on .false-caption{animation-duration:.16s!important;animation-delay:0ms!important}.court-stamp,.court-hammer,.vac-ad,.vac-lounger{animation-duration:.15s!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -356,7 +411,7 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 <script>
 (()=>{'use strict';
 /* ════════════════════════════════════════════════════════════════
-   JUST A NORMAL WEBSITE · v0.8.0 "All For This?"
+   JUST A NORMAL WEBSITE · v0.8.1 "Timing Is Everything"
    Single file, no dependencies, works from file:// (offline).
    Sections:  1 core · 2 audio+voice · 3 character · 4 story · 5 boot
    ════════════════════════════════════════════════════════════════ */
@@ -1346,39 +1401,55 @@ function storyClick(b,fn){
 }
 const centre=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height,l:r.left,t:r.top,b:r.bottom}};
 
-/* E · lawyer / vacation ─ both get a proper little staging */
+/* E · faster, interactive comedy scenes */
 function gag(kind,next){kind==='lawyer'?gagLawyer(next):gagVacation(next)}
 function gagLawyer(next){
-  const{msg}=storyScene('lawyer','',' ',{mute:true});
-  const g=make('div','s-gag'),{p,b}=prop(false);
+  const{msg}=storyScene('lawyer','You are being sued.','',{mute:true});
+  const g=make('div','court-stage'),bench=make('div','court-bench'),{p,b}=prop(false);
   const wig=make('div','s-wig','<i></i><i></i><i></i>'),brief=make('div','s-case-b');
-  const paper=make('div','s-gag-card','CEASE &amp; DESIST<br>Unnecessary button pressing<br>Fine: one imaginary dollar'),stamp=make('div','s-stamp','NOPE');
-  paper.append(stamp);paper.style.opacity='0';paper.style.transition='opacity .3s';p.append(wig,brief);g.append(p,paper);storyLayer.append(g);
-  let done=false;
-  later(500,()=>{brief.classList.add('on');sfx('thud',.1)});
-  later(1000,()=>{wig.classList.add('on');sfx('hatBonk')});
-  later(1350,()=>{sfx('fidget');restart(b,'sway')});
-  later(1850,()=>{if(!done)setLine(msg,'My lawyer will be in touch.',{mood:'sly'})});
-  later(2600,()=>{if(done)return;paper.style.opacity='1';sfx('unfold');later(380,()=>{if(done)return;stamp.classList.add('on');sfx('stamp');restart(paper,'s-card-hit')})});
+  const plate=make('div','court-plate','THE HONORABLE BUTTON'),paper=make('div','court-paper');
+  const stamp=make('div','court-stamp','GUILTY'),hammer=make('div','court-hammer');
+  paper.innerHTML='<small>CASE NO. 001</small><strong>EXCESSIVE CLICKING</strong><span>Evidence: literally everything.</span>';
+  paper.append(stamp);p.append(wig,brief);bench.append(p,plate,hammer);g.append(bench,paper);storyLayer.append(g);
+  let act=0,done=false;
+  b.setAttribute('aria-label','Challenge the button judge');
+  later(160,()=>{brief.classList.add('on');sfx('thud',.1)});
+  later(380,()=>{wig.classList.add('on');sfx('hatBonk')});
+  later(620,()=>{g.classList.add('ready');sfx('unfold')});
+  const verdict=()=>{
+    if(done)return;done=true;b.disabled=true;g.classList.add('dismissed');stamp.textContent='CASE DISMISSED';
+    setLine(msg,'Wait. I am the judge?!',{mute:true});sfx('nope');restart(b,'shiver');wig.classList.add('fly');
+    later(1150,next);
+  };
   storyClick(b,()=>{
-    if(done)return;done=true;b.disabled=true;wig.classList.add('fly');sfx('fwip');restart(b,'shiver');
-    paper.style.opacity='1';stamp.textContent='OBJECTION';restart(stamp,'on');sfx('stamp');setLine(msg,'That was legally questionable.',{mood:'annoyed'});later(1700,next);
+    if(done)return;
+    if(act++===0){
+      g.classList.add('guilty');sfx('stamp');sfx('thud',.12);restart(hammer,'bang');restart(b,'shiver');
+      setLine(msg,'Guilty. Obviously.',{mute:true});
+      paper.querySelector('span').textContent='Sentence: no more pressing.';
+      later(700,()=>{if(!done){setLine(msg,'Do NOT appeal.',{mute:true});paper.querySelector('small').textContent='APPEAL?'}}); 
+    }else verdict();
   });
 }
 function gagVacation(next){
-  const{msg}=storyScene('vacation','I am on vacation.','',{mood:'relaxed'});
-  const beach=make('div','s-beach'),sun=make('div','s-sun'),umb=make('div','s-umb'),sand=make('div','s-sand'),{p,b}=prop(false);
-  p.style.cssText+=';position:absolute;left:50%;bottom:22%;margin-left:calc(min(34vw,23vh,135px) / -2)';
-  const drink=make('div','s-drink'),towel=make('div','s-towel');
-  const sign=make('div','s-gag-card','OUT OF OFFICE<br>Button returns: never');sign.style.cssText+=';position:absolute;top:-6%;left:50%;margin-left:-100px;width:200px;background:#fff5cb';
-  p.append(towel,drink);beach.append(sun,umb,sand,p,sign);storyLayer.append(beach);
-  let done=false;b.style.animation='s-sway 3.4s ease-in-out infinite';
-  later(700,()=>{if(!done)sfx('hatBonk')});
-  later(1900,()=>{if(!done){sfx('sparkle');fx('spark',centre(sun).x,centre(sun).y,{dy:-10,d:.8},storyLayer)}});
+  const{msg}=storyScene('vacation','','',{mute:true});
+  const beach=make('div','s-beach vacation81'),sun=make('div','s-sun'),umb=make('div','s-umb'),sand=make('div','s-sand'),sea=make('div','vac-sea'),{p,b}=prop(true);
+  const ad=make('div','vac-ad','<small>EXCLUSIVE GETAWAY</small><strong>BUTTON RESORT</strong><span>0 clicks. 0 problems.</span>');
+  const lounger=make('div','vac-lounger'),drink=make('div','s-drink'),towel=make('div','s-towel'),tag=make('div','vac-tag','DO NOT DISTURB');
+  p.classList.add('vac-guest');p.append(towel,lounger,drink);beach.append(sea,sun,umb,sand,p,tag,ad);storyLayer.append(beach);
+  let done=false;
+  b.style.animation='s-sway 3.4s ease-in-out infinite';
+  later(650,()=>{if(!done){ad.classList.add('depart');setLine(msg,'Finally. Peace.',{mute:true});sfx('sparkle')}});
+  later(1050,()=>{if(!done)sfx('whistle',680,780,.32,.022)});
   storyClick(b,()=>{
-    if(done)return;done=true;b.disabled=true;b.style.animation='';umb.classList.add('flip');drink.classList.add('spill');
-    sfx('fwip');sfx('whistle',900,260,.5);const c=centre(b);for(let i=0;i<4;i++)fx('puff',c.x+rand(-40,40),c.b-6,{dy:-20,dx:rand(-30,30),d:.6,bg:'#e8c97d'},storyLayer);
-    restart(b,'shiver');setLine(msg,'Worst vacation ever.',{mood:'annoyed'});later(1700,next);
+    if(done)return;done=true;b.disabled=true;b.style.animation='';ad.classList.add('depart');
+    beach.classList.add('vac-ruined');tag.textContent='VACATION CANCELLED';umb.classList.add('flip');drink.classList.add('spill');
+    sfx('fwip');sfx('whistle',900,260,.4);sfx('stumble');
+    const c=centre(b);
+    for(let i=0;i<5;i++)fx('puff',c.x+rand(-30,30),c.b-6,{dy:-18,dx:rand(-35,35),d:.55,bg:'#e8c97d'},storyLayer);
+    anim(p,[{transform:'none'},{transform:'translateY(-13px) rotate(13deg)',offset:.28},{transform:'translateY(5px) rotate(-8deg) scale(1.05,.94)',offset:.7},{transform:'none'}],{duration:570,easing:'ease-out'});
+    setLine(msg,'I JUST CHECKED IN.',{mute:true});
+    later(1250,next);
   });
 }
 
@@ -1605,15 +1676,15 @@ function falseFinale(survivor=null){
   const b=p.querySelector('.s-red');b.disabled=true;storyLayer.append(p);
   const reveal=make('div','false-reveal');
   const hand=make('div','false-hand','<svg viewBox="0 0 170 220" role="img" aria-label="Cartoon hand showing a middle finger"><path d="M47 151 C33 139 25 122 22 107 C19 93 26 84 36 88 L48 101 L48 82 Q48 68 61 68 Q69 68 72 77 L72 29 Q72 13 87 13 Q102 13 102 29 L102 77 Q109 64 121 72 Q130 77 130 91 Q140 80 150 88 Q157 94 156 112 L153 142 Q151 163 134 176 L133 200 Q92 212 56 200 L56 178 Q49 170 47 151Z" fill="#ffffff" stroke="#262222" stroke-width="5.5" stroke-linejoin="round"/><path d="M49 103 Q56 115 67 114 M72 78 L72 102 Q84 112 102 103 L102 78 M103 91 Q107 116 130 107 L130 91 M58 174 Q92 186 134 175" fill="none" stroke="#262222" stroke-width="4" stroke-linecap="round"/><path d="M56 178 L133 178 L133 200 Q93 214 56 200Z" fill="#ff1800" stroke="#262222" stroke-width="4"/></svg>');
-  const caption=make('div','false-caption','ALL FOR THIS?');reveal.append(hand,caption);storyLayer.append(reveal);
+  const caption=make('div','false-caption','ALL FOR THIS?'),pedestal=make('div','false-pedestal'),spot=make('div','false-spot');reveal.append(spot,pedestal,hand,caption);storyLayer.append(reveal);
   // A short quiet beat, followed by a drumroll assembled from original sound effects.
   later(350,()=>{
-    p.classList.add('false-anticipation');
+    p.classList.add('false-anticipation');reveal.classList.add('waiting');
     let elapsed=0;
-    for(let i=0;i<20;i++){elapsed+=Math.max(47,145-i*5);later(elapsed,()=>sfx('rollHit',.45+i*.025))}
+    for(let i=0;i<17;i++){elapsed+=Math.max(45,136-i*5);later(elapsed,()=>sfx('rollHit',.45+i*.03))}
     later(elapsed+100,()=>{
-      p.classList.remove('false-anticipation');reveal.classList.add('on');p.classList.add('false-sidestep');sfx('slam');sfx('pop');
-      later(2600,()=>buttonRoll());
+      p.classList.remove('false-anticipation');p.classList.add('false-sidestep');reveal.classList.add('on');sfx('slam');sfx('pop');
+      later(2400,()=>buttonRoll());
     });
   });
 }
@@ -1625,7 +1696,7 @@ function buttonRoll(){
   b.disabled=true;p.classList.add('buttonroll-dancer');gag.append(spot,floor,p,title);storyLayer.append(gag);
   // Original short percussion gag, not a recording or melody from the Rickroll song.
   for(let i=0;i<6;i++)later(i*330,()=>sfx('gagBeat',i));
-  later(2300,()=>fakeSurface());
+  later(2000,()=>fakeSurface());
 }
 function fakeSurface(){
   // No reset(): preserve completed chapter and run state. The original actor
