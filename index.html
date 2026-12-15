@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.48.0">
+<meta name="version" content="0.49.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -966,6 +966,20 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 @keyframes radioNotes48{50%{opacity:.55;translate:0 -4px}}
 .house.gone .room-guest48,.house.gone .room-case48,.house.gone .radio-notes48{display:none}
 @media(prefers-reduced-motion:reduce){.house.guest-wait48 .room-guest48,.house.radio-on48 .radio-notes48{animation:none!important}.house .room-guest48{transition:none}}
+/* 0.49 — polish, not more discoveries */
+.ufo-cabin.approved49 .ufo-status{color:#d8ffe3;background:#285c45;border-color:#79b494}
+.gate-horizon49{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:12px;opacity:0;transform:scale(.94);color:#e8eaf7;background:radial-gradient(ellipse at center,#252d3b 0%,#11141d 67%);transition:opacity .55s .25s,transform .85s .25s}
+.gate-horizon49 small{font:700 10px/1 monospace;color:#7ef0b1;letter-spacing:.18em}
+.gate-horizon49 b{font:900 clamp(35px,10vmin,78px)/1 monospace;letter-spacing:-.09em}
+.gate-horizon49 span{color:#ff594e}
+.gate45.opening45 .gate-horizon49{opacity:1;transform:none}
+.gate45.opening45 .gate-status45{opacity:0}
+.gate-wing45{box-shadow:0 0 18px #0002}
+.house .room-radio48,.house .room-case48{transition:filter .2s ease}
+.house .inspectable:active{filter:brightness(1.13)}
+.house.guest-in48 .room-guest48{transition:translate .5s ease}
+.world.surface-view .house *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.gate-horizon49{transition:none}}
 </style>
 </head>
 <body>
@@ -2346,6 +2360,9 @@ function ufoInspection(next,p){
   const console_=make('div','ufo-console47'),gravity=make('button','','<i>↓</i><small>GRAVITY</small>'),identity=make('button','','<i>?</i><small>IDENTITY</small>'),eject=make('button','','<i>↑</i><small>EJECT</small>');
   for(const [el,name] of [[gravity,'Toggle spacecraft gravity'],[identity,'Change specimen classification'],[eject,'Eject specimen']]){el.type='button';el.setAttribute('aria-label',name);console_.append(el)}
   cabin.append(console_);let done=false,ready=false,gravityOn=true,scanStep=0,override=false;
+  const scanStarted=performance.now();let exitAt=scanStarted+5700,exitStamp=0;
+  function scheduleExit(){const stamp=++exitStamp;later(Math.max(0,exitAt-performance.now()),()=>{if(!done&&stamp===exitStamp)finish(override?'approved':'normal')})}
+  function extendScan(){exitAt=Math.min(scanStarted+12000,Math.max(exitAt,performance.now()+3400));scheduleExit()}
   gravity.disabled=identity.disabled=eject.disabled=true;
   function showScan(){
     if(done||override||!gravityOn)return;
@@ -2359,26 +2376,26 @@ function ufoInspection(next,p){
     if(mode==='operator'){
       discover('ufoEject');label.textContent='WRONG SPECIMEN';meta.textContent='OPERATOR EJECTED';eject.querySelector('small').textContent='OOPS';sfx('nope');anim(alienR,[{translate:'0 0'},{translate:'-24px -8px',rotate:'-16deg',offset:.27},{translate:'55px 42vh',rotate:'160deg',opacity:0}],{duration:850,fill:'forwards'});later(900,()=>alienR.hidden=true);
     }else if(mode==='approved'){
-      label.textContent='HUMAN VERIFIED';meta.textContent='NO TRANSPORT REQUIRED';sfx('sparkle',.35);
+      label.textContent='HUMAN VERIFIED';meta.textContent='NO TRANSPORT REQUIRED';cabin.classList.remove('error');cabin.classList.add('approved49');sfx('sparkle',.35);
     }else{label.textContent='REJECTED';meta.textContent='RETURN TO SENDER';sfx('stamp')}
-    cabin.classList.add('reject');if(hat)hat.classList.add('ufo-wobble');
+    if(mode!=='approved')cabin.classList.add('reject');if(hat)hat.classList.add('ufo-wobble');
     later(mode==='operator'?1300:680,()=>{audio.loopGain('ufo',.07,.08);cabin.classList.add('eject');sfx('spit');anim(p,[{transform:'none'},{transform:'translateY(12px) scale(1.12,.84)',offset:.3},{transform:'translateY(42vh) rotate(22deg) scale(.65)',opacity:0}],{duration:460,fill:'forwards',easing:'ease-in'})});
     later(mode==='operator'?1820:1200,()=>ufoReturn(next,p));
   }
   storyClick(gravity,()=>{
-    if(done||!ready)return;gravityOn=!gravityOn;gravity.setAttribute('aria-pressed',String(!gravityOn));gravity.querySelector('i').textContent=gravityOn?'↓':'○';cabin.classList.toggle('gravity-off47',!gravityOn);sfx('switchFlip');
+    if(done||!ready)return;extendScan();gravityOn=!gravityOn;gravity.setAttribute('aria-pressed',String(!gravityOn));gravity.querySelector('i').textContent=gravityOn?'↓':'○';cabin.classList.toggle('gravity-off47',!gravityOn);sfx('switchFlip');
     if(!gravityOn){timeline.ufoGravity=true;discover('ufoGravity');label.textContent='PLEASE REMAIN ON THE FLOOR';meta.textContent='GRAVITY: OFF';}
     else{if(override){label.textContent='HUMAN VERIFIED';meta.textContent='MANUAL OVERRIDE'}else showScan();sfx('thud',.12);restart(b,'shiver')}
   });
   storyClick(identity,()=>{
-    if(done||!ready||override)return;override=true;timeline.ufoOverride=true;discover('ufoOverride');identity.disabled=true;identity.querySelector('i').textContent='✓';label.textContent='100% HUMAN';meta.textContent='SOURCE: TRUST ME';cabin.classList.remove('error');sfx('detent');restart(alienL,'shiver');
+    if(done||!ready||override)return;extendScan();override=true;timeline.ufoOverride=true;discover('ufoOverride');identity.disabled=true;identity.querySelector('i').textContent='✓';label.textContent='100% HUMAN';meta.textContent='SOURCE: TRUST ME';cabin.classList.remove('error');sfx('detent');restart(alienL,'shiver');
   });
   storyClick(eject,()=>{if(!done&&ready)finish(gravityOn?(override?'approved':'operator'):'operator')});
   later(160,()=>{if(!done){machine.classList.add('scanning');sfx('blip')}});
   later(550,()=>{if(!done){scanStep=1;showScan();sfx('detent');ready=true;gravity.disabled=identity.disabled=eject.disabled=false}});
   later(1350,()=>{if(!done){scanStep=2;machine.classList.add('hat-scan');showScan();sfx('blip')}});
   later(2250,()=>{if(!done){scanStep=3;if(!override){cabin.classList.add('error');machine.classList.remove('scanning');showScan();sfx('nope');restart(b,'shiver')}}});
-  later(5700,()=>{if(!done)finish(override?'approved':'normal')});
+  scheduleExit();
 }
 function ufoReturn(next,p){
   const{msg}=storyScene('ufo-return','','',{mute:true});
@@ -2408,7 +2425,7 @@ function safe(next){
   cup.type='button';cup.disabled=true;cup.setAttribute('aria-label','Touch the coffee cup');
   const stain=make('i','coffee-stain'),plate=make('div','safe-rating','MINIMUM SECURITY · ★☆☆☆☆');inside.append(stain,plate);
   for(let i=0;i<2;i++){const s=make('i','s-steam');s.style.left=(8+i*9)+'px';s.style.top='-8px';s.style.animationDelay=(i*.9)+'s';cup.append(s)}
-  optionalProp(plate,'Safe manufacturer rating',()=>{if(!opened||timeline.seal)return;timeline.seal=true;playStyle.inspections++;discover('seal');plate.textContent='WARRANTY VOID IF OPENED';sfx('tick');setLine(msg,'Great. There goes the warranty.',{mute:true});});
+  optionalProp(plate,'Safe manufacturer rating',()=>{if(!opened||cup.disabled&&timeline.coffee!=='spilled'||timeline.seal)return;timeline.seal=true;playStyle.inspections++;discover('seal');plate.textContent='WARRANTY VOID IF OPENED';sfx('tick');setLine(msg,'Great. There goes the warranty.',{mute:true});});
   g.append(p,cup);inside.append(g);b.disabled=true;
   storyClick(cup,()=>{
     if(!opened||timeline.coffee==='spilled')return;
@@ -3021,7 +3038,7 @@ function cursorWorld(p){
   const events=new AbortController(),listen=(el,name,fn,opts={})=>el.addEventListener(name,fn,{...opts,signal:events.signal});
   let active=false,open=false,off=false,life='alive',resident=1,opened=false,zooming=false;
   let routine='idle',routineIndex=0,routineDue=0,routineId=0,quietVisits=0,roomIdleSince=0;
-  let worldAge=0,worldLast=0,guestAt=rand(11000,16000),guestStage=0,radioOn=false,radioAt=0;
+  let worldAge=0,worldLast=0,guestAt=rand(11000,16000),guestStage=0,radioOn=false,radioAt=0,captionUntil=0,guestAnnounced=false;
   const guest=get('.room-guest48'),case_=get('.room-case48'),radio=get('.room-radio48');
   const routineOrder=deck('resident-routine',['coffee','read','idle','sleep']);
   world.classList.add('surface-view');
@@ -3174,7 +3191,7 @@ function cursorWorld(p){
   const guestLines={alien:['That is the alien we ejected!','He says he missed his stop.','He brought a very official complaint.'],hat:['Someone from the hat department.','Apparently they owe you a favor.','A spare hat. And a strange label.'],party:['The resort travel agent found us.','He wants his suitcase back.','Wrong suitcase. Obviously.'],invoice:['The minibar department found us.','Yes. The twelve-dollar juice.','They left a case instead of change.'],neighbor:['Oh. The neighbor is here.','He is borrowing some internet.','He left something behind.']};
   function showGuest(){
     guestStage=1;timeline.roomGuest=guestKind;guest.dataset.kind=guestKind;house.classList.add('guest-wait48');
-    if(open){note(guestLines[guestKind][0],2900);sfx('detent',.35);later(180,()=>{if(open&&!off&&life==='alive'&&guestStage===1)sfx('detent',.25)})}
+    if(open){guestAnnounced=true;note(guestLines[guestKind][0],2900);sfx('detent',.35);later(180,()=>{if(open&&!off&&life==='alive'&&guestStage===1)sfx('detent',.25)})}
     else if(performance.now()>quietUntil){note('Someone is at my door.',2100);sfx('detent',.2)}
   }
   inspectProp(guest,'Greet the unexpected visitor',()=>{
@@ -3194,12 +3211,15 @@ function cursorWorld(p){
   });
   function livingTick(now){
     const elapsed=worldLast?Math.min(850,Math.max(0,now-worldLast)):0;worldLast=now;worldAge+=elapsed;
-    if(!guestStage&&worldAge>=guestAt&&!beat&&now>=ringLock&&now>=quietUntil&&vel<.17&&heat<.2)showGuest();
-    if(radioOn&&worldAge>=radioAt&&open&&!beat&&now>=quietUntil){
+    if(!guestStage&&worldAge>=guestAt&&!beat&&now>=ringLock&&now>=captionUntil&&vel<.17&&heat<.2){showGuest();return true}
+    if(guestStage===1&&open&&!guestAnnounced&&now>=captionUntil&&!beat){guestAnnounced=true;note(guestLines[guestKind][0],2900);sfx('detent',.25);return true}
+    if(radioOn&&worldAge>=radioAt&&open&&!beat&&now>=captionUntil&&now>=ringLock){
       radioAt=worldAge+rand(12000,18000);
       if(!timeline.roomBroadcast){timeline.roomBroadcast=true;note('RADIO: Lost property in room zero-one-six.',2900);sfx('blip',.3)}
       else{note(pick(['RADIO: Today’s weather is mouse-shaped.','RADIO: Please stop moving the building.','RADIO: Traffic is normal on the left click.']),2600);sfx('tick',.2)}
+      return true;
     }
+    return false;
   }
   function setRoutine(next){
     if(routine===next)return;
@@ -3211,9 +3231,9 @@ function cursorWorld(p){
   }
   function routineTick(){
     if(!active||document.hidden||life!=='alive'||off||zooming){worldLast=0;return}
-    const now=performance.now();livingTick(now);
+    const now=performance.now();if(livingTick(now))return;
     if(vel>.17||heat>.2||beat||now<ringLock||now<quietUntil){roomIdleSince=open?now:0;if(routine!=='idle'&&(vel>.17||heat>.2||beat))wakeResident(false);routineDue=Math.max(routineDue,now+4000);return}
-    if(open&&roomIdleSince&&now-roomIdleSince>=12000&&!timeline.roomQuiet){timeline.roomQuiet=true;discover('roomQuiet');note('Finally. Someone who just sits here.',2400);sfx('tick',.2);return}
+    if(open&&now>=captionUntil&&roomIdleSince&&now-roomIdleSince>=12000&&!timeline.roomQuiet){timeline.roomQuiet=true;discover('roomQuiet');note('Finally. Someone who just sits here.',2400);sfx('tick',.2);return}
     if(now<routineDue)return;
     const next=routineOrder();routineIndex++;
     setRoutine(next);routineDue=now+(next==='sleep'?rand(10500,15500):next==='idle'?rand(4500,6500):rand(7000,10500));
@@ -3226,7 +3246,7 @@ function cursorWorld(p){
   function note(text,ms=1750,loud=false){
     const id=++speechId;caption.getAnimations?.().forEach(a=>a.cancel());caption.className='caption'+(loud?' loud':'');caption.textContent=text;
     if(text&&!reduced)anim(caption,[{scale:'.84',opacity:.1},{scale:'1',opacity:1}],{duration:145,easing:'ease-out'});
-    quietUntil=performance.now()+Math.min(ms,1150);
+    quietUntil=performance.now()+Math.min(ms,1150);captionUntil=text?performance.now()+ms:0;
     if(ms)later(ms,()=>{if(speechId===id)caption.textContent=''});
   }
   function hint(){
@@ -3286,7 +3306,7 @@ function cursorWorld(p){
       pointer.hidden=open;house.hidden=!open;house.inert=!open||off;zooming=false;world.classList.remove('zooming');
       if(life==='alive'){
         storyName=open?'inside-cursor':'cursor';
-        if(first){note('Oh. You can see me.');sfx('sparkle');if(coffeeEcho)later(2200,()=>{if(open&&life==='alive'&&!off&&!beat&&!parcels){note('Wait. You’re the one who spilled my coffee.',2900);sfx('tick')}})}
+        if(first){note('Oh. You can see me.');sfx('sparkle');if(coffeeEcho)later(2200,()=>{if(open&&life==='alive'&&!off&&!beat&&!parcels&&performance.now()>=captionUntil){note('Wait. You’re the one who spilled my coffee.',2900);sfx('tick')}})}
       }
       if(open&&life==='gone')startClock();
       hint();
@@ -3296,7 +3316,7 @@ function cursorWorld(p){
   }
   function power(){
     if(!active||life==='cleaning'||zooming)return;
-    release();off=!off;world.classList.toggle('asleep',off);
+    release();off=!off;worldLast=0;world.classList.toggle('asleep',off);
     mouse.hidden=field.hidden=off;mouse.inert=off;house.inert=off||!open;
     if(off){cancelAnimationFrame(frameId);frameId=vel=heat=rock=rate=shock=0;storm.replaceChildren();if(life==='alive')note('')}
     else if(life==='alive'){note('That was a short night.');pose()}
@@ -3558,7 +3578,7 @@ function cursorWorld(p){
     if(zooming||document.hidden||off||!open)return;
     clearInterval(cleanId);deadline=0;pendingZoom=null;
     if(off)power();if(!open){open=true;house.hidden=false;pointer.hidden=true;world.classList.remove('surface-view')}
-    life='cleaning';storyName='housekeeping';release();cancelAnimationFrame(frameId);frameId=rate=rock=shock=vel=0;
+    life='cleaning';house.inert=true;storyName='housekeeping';release();cancelAnimationFrame(frameId);frameId=rate=rock=shock=vel=0;
     note('',0);hint();close.hidden=true;mouse.inert=true;
     const helper=get('.sweeper');
     anim(helper,[{translate:'-125px 0',opacity:1},{translate:'37px 0',opacity:1,offset:.35},{translate:'208px 0',opacity:1,offset:.8},{translate:'320px 0',opacity:0}],{duration:1700,easing:'ease-in-out'});
@@ -3572,7 +3592,7 @@ function cursorWorld(p){
       get('.hair').setAttribute('fill',resident%2?'#422d36':'#e79b38');
       house.classList.remove('gone');life='alive';routineIndex=0;wakeResident(false);storyName='inside-cursor';pose();
       anim(tenant,[{translate:'-190px 0'},{translate:'0 0'}],{duration:440,easing:'ease-out'});
-      sfx('hatLand');mouse.inert=false;close.hidden=true;hint();
+      sfx('hatLand');mouse.inert=false;house.inert=!open||off;close.hidden=true;hint();
       note(['Is the last tenant still here?','Great view. Does it move?','They said this was a quiet area.','I brought a travel mug.'][(resident-2)%4],2800);
     });
   }
@@ -3581,9 +3601,10 @@ function cursorWorld(p){
 function gateway45(){
   phase=4;stage.dataset.phase=4;const{msg,foot}=storyScene('gateway','We’re cool now.','One last press.',{mute:true});
   const gate=make('div','gate45'),left=make('div','gate-wing45 left'),right=make('div','gate-wing45 right'),core=make('div','gate-core45'),{p,b}=prop(false),status=make('div','gate-status45','<small>JUST A NORMAL WEBSITE</small><strong>ACCESS GRANTED</strong>');
+  const horizon=make('div','gate-horizon49','<small>CONNECTION ESTABLISHED</small><b>NØRMAL<span>.</span></b>');gate.prepend(horizon);
   gate.append(left,right,core,status);core.append(p);storyLayer.append(gate);replay.classList.remove('show');let opening=false;
   b.setAttribute('aria-label','Open the real website');sfx('detent',.5);
-  storyClick(b,()=>{if(opening)return;opening=true;b.disabled=true;timeline.siteEntered=true;discover('siteEntered');setLine(msg,'Welcome to the other side.',{mute:true});foot.textContent='';gate.classList.add('opening45');status.querySelector('strong').textContent='CONNECTION ESTABLISHED';sfx('clunk',.5);later(180,()=>sfx('rumble',.35));later(reduced?380:1000,()=>{sfx('sparkle');archive()})});
+  storyClick(b,()=>{if(opening)return;opening=true;b.disabled=true;timeline.siteEntered=true;discover('siteEntered');setLine(msg,'Welcome to the other side.',{mute:true});foot.textContent='';gate.classList.add('opening45');status.querySelector('strong').textContent='CONNECTION ESTABLISHED';sfx('clunk',.5);later(180,()=>sfx('rumble',.35));later(reduced?380:1450,()=>{sfx('sparkle');archive()})});
 }
 function archive(){
   phase=4;stage.dataset.phase=4;rememberIncident();
