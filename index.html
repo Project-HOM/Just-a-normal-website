@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.33.0">
+<meta name="version" content="0.34.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -796,6 +796,12 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .swap-finger svg{display:block;width:100%;height:auto}
 .swap-arena .swap-hit{transform:translate(-50%,-45%) scale(1.12,.78)}
 @media(prefers-reduced-motion:reduce){.swap-finger{filter:none}}
+/* 0.34 — quiet comedy, callbacks and subtle environmental movement */
+.resort-bird{position:absolute;left:2%;top:18%;width:32px;height:17px;z-index:3;pointer-events:none}
+.resort-bird svg{width:100%;height:auto}
+.ar-reply{padding:9px 12px;border-left:2px solid #626c83;color:#b9c3d6;font-size:.9em}
+.house .tenant{transition:translate .3s ease,rotate .3s ease}
+@media(prefers-reduced-motion:reduce){.house .tenant{transition:none!important}}
 </style>
 </head>
 <body>
@@ -841,9 +847,9 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false}}
 let timeline=freshTimeline();
-const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger'};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
 function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
@@ -1665,7 +1671,9 @@ const openingProfiles={
   nervous:{delay:[1800,3500],first:['WHAT WAS THAT?!','Already?!'],reaction:'!',lean:3,escape:1.12}
 };
 let opening='quiet',openingDue=0,openingActed=false,openingSide=1,openingWake=false;
-let openingEvent='none',openingCount=0;
+let openingEvent='none',openingCount=0,previousIncident='none';
+function rememberIncident(){const id=timeline.loop?'loop':timeline.roleSwap?'roleSwap':timeline.coffee==='spilled'?'coffee':timeline.beachVisitor?'beachVisitor':timeline.eclipse?'eclipse':timeline.gavel?'gavel':timeline.decoy?'decoy':'none';if(id!=='none')store.set('previousIncident34',id);}
+const reunionLines={loop:'Wait. We did this twice last time.',roleSwap:'Your turn to be the button again?',coffee:'Please stay away from my coffee.',beachVisitor:'Did you bring that bird?',eclipse:'I hope you left the sun alone this time.',gavel:'You are still banned from my courtroom.',decoy:'I bought a better hat.'};
 let playStyle={wait:0,holds:0,misses:0,rapid:0,clicks:0,last:0,inspections:0};
 function classifyPlay(v){
   if(v.rapid>=3||v.misses>=5)return 'rapid';
@@ -1687,7 +1695,7 @@ function prepareOpening(t){
   openingDue=t+rand(...profile.delay);openingActed=false;openingWake=false;openingSide=chance(.5)?1:-1;
   playStyle={wait:0,holds:0,misses:0,rapid:0,clicks:0,last:0,inspections:0};
   openingCount=(Number(store.get('openingVisits',0))||0)+1;store.set('openingVisits',openingCount);
-  openingEvent=chooseOpeningEvent(openingCount,Math.random());
+  previousIncident=store.get('previousIncident34','none');openingEvent=chooseOpeningEvent(openingCount,Math.random());
 }
 function openingIdle(t,f){
   if(firstClicks||pressDown)return;
@@ -1715,7 +1723,7 @@ function openingEcho(){
 function openingFirst(t){
   timeline.openingIncident=openingEvent;
   if(openingEvent==='recognition'){
-    discover('recognition');say(pick(['You again?','Oh. You came back.','This feels familiar.']),{prio:3,mood:'suspicious'});hatGag(t);return 1500;
+    discover('recognition');say((Object.hasOwn(reunionLines,previousIncident)?reunionLines[previousIncident]:null)||pick(['You again?','Oh. You came back.','This feels familiar.']),{prio:3,mood:'suspicious'});hatGag(t);return 1500;
   }
   if(openingEvent==='double'){
     say('Wait. Which one of us?',{prio:3,mood:'panicked'});openingEcho();later(280,()=>hatGag(t));return 1700;
@@ -1826,7 +1834,7 @@ function missTap(d){
   playStyle.misses++;
   const t=performance.now();pl.taps=pl.taps.filter(v=>t-v<1600);pl.taps.push(t);annoy=Math.min(1.2,annoy+.16);
   if(d<230&&t-lastFlinch>1600&&(!man||(man.name!=='stumble'&&man.name!=='startle'))&&t-started>900){lastFlinch=t;heat=Math.min(1,heat+.35);startMan('startle',t)}
-  if(pl.taps.length>=4){say(L.spam(),{prio:2,gap:0,mood:'annoyed'});pl.taps.length=0}
+  if(pl.taps.length>=4){say(playStyle.misses>=8?pick(['You are clicking the background.','The floor is not a button.','I am over here. Unfortunately.']):L.spam(),{prio:2,gap:0,mood:'annoyed'});pl.taps.length=0}
 }
 addEventListener('pointermove',watchMove,{passive:true});
 
@@ -1854,7 +1862,7 @@ function resize(){
   actor.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
 }
 function reset(){
-  timeline=freshTimeline();
+  rememberIncident();timeline=freshTimeline();
   endPaint();cancelPress();laterClear();voice.stop();audio.stopAll();fxClear();storyClear();
   phase=0;stage.dataset.phase=0;started=performance.now();prepareOpening(started);lock=0;pressAt=-1e5;pressId=null;pressDown=false;paintOn=false;painting=false;prev=null;brush=0;
   ctx.clearRect(0,0,W,H);Object.assign(pl,{x:W/2,y:H/2,has:false,lastInput:performance.now(),speed:0,taps:[],t:0});x=W/2;y=H/2;vx=vy=ax=ay=z=vz=0;man=null;slide=null;nextManAt=0;forceNext=null;energy=1;heat=0;annoy=0;
@@ -1949,6 +1957,7 @@ function gagVacation(next){
   p.classList.add('vac-guest');p.append(towel,lounger,drink);beach.append(sea,sun,umb,sand,p,tag,ad);storyLayer.append(beach);
   let done=false,eclipsed=false;
   const resortWeather=pick(['calm','breezy','golden']);beach.dataset.weather=resortWeather;
+  if(chance(.48))later(rand(2200,4300),()=>{if(done)return;const bird=make('i','resort-bird','<svg viewBox="0 0 64 28" aria-hidden="true"><path d="M3 19Q17 2 32 19Q47 2 61 19" fill="none" stroke="#5d6370" stroke-width="3" stroke-linecap="round"/></svg>');beach.append(bird);timeline.beachVisitor=true;discover('beachVisitor');if(!reduced)anim(bird,[{translate:'-105% 0',opacity:0},{translate:'0 -8px',opacity:1,offset:.12},{translate:'80vw 5px',opacity:1,offset:.9},{translate:'100vw 0',opacity:0}],{duration:2700,fill:'both'});later(2750,()=>bird.remove());});
   optionalProp(umb,'Beach umbrella',()=>{if(done)return;timeline.shade=true;playStyle.inspections++;discover('shade');const closed=umb.classList.toggle('folded');sfx('fwip',.5);setLine(msg,closed?'I am turning into a tomato.':'Shade. Finally.',{mute:true});});
   sun.setAttribute('role','button');sun.tabIndex=0;sun.setAttribute('aria-label','Sun');
   function eclipse(){if(done||eclipsed)return;eclipsed=true;timeline.eclipse=true;playStyle.inspections++;discover('sun');audio.init();sun.classList.add('eclipsed');beach.classList.add('eclipse-beach');sfx('fwip');setLine(msg,'I paid extra for the sun.',{mute:true});}
@@ -2275,7 +2284,7 @@ function fakeSurface(preview=false){
   // No reset(): preserve completed chapter and run state. The original actor
   // is restored only visually, with a different input phase.
   voice.stop();audio.stopAll();fxClear();storyClear();storyName='false-surface';
-  if(!preview){runs++;store.set('runs',runs)}
+  if(!preview){rememberIncident();runs++;store.set('runs',runs)}
   phase=6;stage.dataset.phase=6;started=performance.now();lock=preview?0:started+450;
   pressAt=-1e5;pressId=null;pressDown=false;releaseDepth=heldDepth=0;holdReady=false;
   paintOn=false;painting=false;prev=null;ctx.clearRect(0,0,W,H);
@@ -2692,7 +2701,7 @@ function cursorWorld(p){
   if(coffeeEcho){mug.insertAdjacentHTML('beforeend','<path d="M116 225L130 230M120 224L118 231" stroke="#b87735" stroke-width="3"/><path d="M111 238H137" stroke="#89513a" stroke-width="4"/>');}
   const events=new AbortController(),listen=(el,name,fn,opts={})=>el.addEventListener(name,fn,{...opts,signal:events.signal});
   let active=false,open=false,off=false,life='alive',resident=1,opened=false,zooming=false;
-  let routine='idle',routineIndex=0,routineDue=0,routineId=0;
+  let routine='idle',routineIndex=0,routineDue=0,routineId=0,quietVisits=0,roomIdleSince=0;
   const routineOrder=deck('resident-routine',['coffee','read','idle','sleep']);
   world.classList.add('surface-view');
   let cx=.48,cy=.53,frameId=0,last=0,vel=0,shock=0,rock=0,rate=0,heat=0,mess=0;
@@ -2700,7 +2709,7 @@ function cursorWorld(p){
   let ticket=0,episode=null,beat=0,ringLock=0,queued=false,parcels=0,portalReady=false;
   let pendingZoom=null;
   let taskStage=0,taskHits=0,taskWheel=false,taskBusy=false,taskClicks=0;
-  let loopPhase=-1,loopMisses=0,loopReal=0;
+  let loopPhase=-1,loopMisses=0,loopReal=0,loopHoverAt=0,loopWarned=false;
   const side=chance(.5)?1:-1;
   const loopPositions=[[50,53],[50,53],[50+side*rand(22,28),rand(61,70)],[50-side*rand(22,28),rand(43,53)],[50+side*rand(12,24),rand(58,72)],[50,56],[50,56],[50,56]];
   let lastLoopPosition=null;
@@ -2730,7 +2739,7 @@ function cursorWorld(p){
   function renderLoop(){
     taskBoard.classList.add('nested-test');
     taskBoard.replaceChildren();
-    const line=make('div','nl-line');line.textContent=loopLines[loopPhase]||'';line.setAttribute('aria-live','polite');taskBoard.append(line);
+    loopHoverAt=0;loopWarned=false;const line=make('div','nl-line');line.textContent=loopLines[loopPhase]||'';line.setAttribute('aria-live','polite');taskBoard.append(line);
     function mini(id,x,y,hat=false,disguise=false){
       const b=redButton(id==='loop-real'?'Red button':'Another red button');
       b.classList.add('nl-button');b.dataset.mouseTarget=id;b.style.left=x+'%';b.style.top=y+'%';
@@ -2776,6 +2785,7 @@ function cursorWorld(p){
   }
   function updateHover(){
     const hit=hoveredTarget();taskTargets().forEach(b=>b.classList.toggle('hovered',b===hit));
+    if(loopPhase===7&&hit&&!taskBusy&&!loopWarned){if(!loopHoverAt){loopHoverAt=performance.now();later(720,()=>{if(loopPhase!==7||taskBusy||loopWarned||!hoveredTarget()||!loopHoverAt||performance.now()-loopHoverAt<680)return;loopWarned=true;timeline.loopPrediction=true;discover('loopPrediction');const line=taskBoard.querySelector('.nl-line');if(line)line.textContent='Don’t bother. I know what happens next.';sfx('tick',.3)})}}else if(!hit)loopHoverAt=0;
     pointer.classList.toggle('on-target',!!hit);
   }
   function nextTask(){
@@ -2809,7 +2819,7 @@ function cursorWorld(p){
   const portal=make('button','cursor-portal','↗ OPEN EXTERNAL PAGE');portal.hidden=true;field.append(portal);
   portal.onclick=()=>{if(!active||!open||off||life!=='alive'||!portalReady)return;audio.init();sfx('switchFlip');archive()};
   function syncPortal(){portal.hidden=!(portalReady&&active&&open&&!off&&!zooming&&life==='alive');}
-  function inspectProp(el,label,action){el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label',label);el.classList.add('inspectable');el.addEventListener('click',e=>{e.stopPropagation();if(active&&open&&!off&&!zooming&&life==='alive'){playStyle.inspections++;audio.init();action()}});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})}
+  function inspectProp(el,label,action){el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label',label);el.classList.add('inspectable');el.addEventListener('click',e=>{e.stopPropagation();if(active&&open&&!off&&!zooming&&life==='alive'){playStyle.inspections++;roomIdleSince=performance.now();audio.init();action()}});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})}
   inspectProp(lamp,'Switch the lamp',()=>{const dark=timeline.light!=='off';timeline.light=dark?'off':'on';house.classList.toggle('lights-out',dark);sfx('switchFlip');note(dark?'Well. Now they can’t see us.':'Oh good. Electricity.',2100)});
   inspectProp(mug,'Inspect the mug',()=>{if(!timeline.roomMug){timeline.roomMug=true;discover('roomMug');sfx('clunk',.22);note(coffeeEcho?'Please. Not the coffee again.':'World’s smallest coffee break.',2200);if(!reduced)anim(mug,[{rotate:'0deg'},{rotate:'-10deg'},{rotate:'0deg'}],{duration:380})}else note('It is still coffee.',1400)});
   inspectProp(pic,'Inspect the picture',()=>{timeline.portrait=true;sfx('tick');note('That’s the previous owner. He never moved out.',2400);pic.classList.add('portrait-seen')});
@@ -2848,7 +2858,8 @@ function cursorWorld(p){
   function routineTick(){
     if(!active||document.hidden||life!=='alive'||off||zooming)return;
     const now=performance.now();
-    if(vel>.17||heat>.2||beat||now<ringLock||now<quietUntil){if(routine!=='idle')wakeResident(false);routineDue=Math.max(routineDue,now+4000);return}
+    if(vel>.17||heat>.2||beat||now<ringLock||now<quietUntil){roomIdleSince=open?now:0;if(routine!=='idle'&&(vel>.17||heat>.2||beat))wakeResident(false);routineDue=Math.max(routineDue,now+4000);return}
+    if(open&&roomIdleSince&&now-roomIdleSince>=12000&&!timeline.roomQuiet){timeline.roomQuiet=true;discover('roomQuiet');note('Finally. Someone who just sits here.',2400);sfx('tick',.2);return}
     if(now<routineDue)return;
     const next=routineOrder();routineIndex++;
     setRoutine(next);routineDue=now+(next==='sleep'?rand(10500,15500):next==='idle'?rand(4500,6500):rand(7000,10500));
@@ -2909,7 +2920,7 @@ function cursorWorld(p){
     pointer.hidden=house.hidden=false;close.hidden=true;
     const a=centre(pointer),b=centre(house),dx=a.x-b.x,dy=a.y-b.y,ratio=clamp(a.w/Math.max(1,b.w),.08,.7);
     const small='translate(-50%,-50%) translate('+dx+'px,'+dy+'px) scale('+ratio+')',big='translate(-50%,-50%) scale(1)';
-    open=on;zooming=true;world.classList.toggle('surface-view',!on);world.classList.add('zooming');
+    open=on;roomIdleSince=on?performance.now():0;zooming=true;world.classList.toggle('surface-view',!on);world.classList.add('zooming');
     if(on){opened=true;pose()}else if(life==='alive'&&beat)note('Hey! My delivery!');
     sfx(on?'unfold':'fwip');
     if(!reduced){
@@ -2999,7 +3010,7 @@ function cursorWorld(p){
     if(!active||off||zooming||life==='cleaning')return;
     const w=field.clientWidth,h=field.clientHeight;if(!w||!h||!Number.isFinite(dx)||!Number.isFinite(dy))return;
     const dist=Math.hypot(dx,dy)/Math.max(230,Math.min(w,h));
-    if(!dist)return;
+    if(!dist)return;if(dist>.013&&open)roomIdleSince=performance.now();
     cx=clamp(cx+dx*1.65/w,.11,.89);cy=clamp(cy+dy*1.65/h,.23,.87);point();
     if(routine!=='idle'&&dist>.013)wakeResident(true);
     moved+=dist*10;shock=clamp(shock+(dx+dy*.43)*90/Math.min(w,h),-20,20);
@@ -3065,8 +3076,8 @@ function cursorWorld(p){
   const ns='http://www.w3.org/2000/svg';
   const toy=document.createElementNS(ns,'g');toy.setAttribute('class','delivery');get('.tilt').append(toy);
   function drawToy(html){
-    toy.innerHTML=html;toy.style.transformOrigin='281px 162px';
-    if(!reduced)anim(toy,[{scale:'.38',opacity:0},{scale:'1',opacity:1}],{duration:245,easing:'ease-out'});
+    toy.getAnimations?.().forEach(a=>a.cancel());toy.innerHTML=html;toy.style.transformOrigin='281px 162px';
+    if(!reduced)anim(toy,[{scale:'.42',opacity:0,translate:'0 -7px'},{scale:'1.06',opacity:1,translate:'0 0',offset:.72},{scale:'1',opacity:1,translate:'0 0'}],{duration:300,easing:'ease-out'});
   }
   function knock(){
     if(!active||off||zooming||life==='cleaning')return;
@@ -3086,7 +3097,7 @@ function cursorWorld(p){
     if(zooming)return;
     if(life==='gone'){if(open&&deadline)cleanup();return}
     if(!open){surfaceClick();return}
-    wakeResident(false);restart(hero,'hop');sfx('detent');later(115,()=>{if(life==='alive')sfx('bonk')});
+    roomIdleSince=performance.now();wakeResident(false);restart(hero,'hop');sfx('detent');later(115,()=>{if(life==='alive')sfx('bonk')});
     if(!beat){
       clearToy();episode=parcels%6===5?'nested':deliveries();const k=ticket;
       drawToy(`<g transform="rotate(8 282 148)"><path d="M239 123L280 104L326 122V172L286 193L239 170Z" fill="#d79a5e"/><path d="M239 123L285 144L326 122M285 144V193"/><path d="M258 115L305 135V151" stroke="#ffe0a2" stroke-width="10"/><path d="M249 146L273 157V175L249 163Z" fill="white" stroke-width="2"/><path d="M254 155L266 161" stroke-width="3"/><path d="M230 132L218 128M248 105L243 94M324 108L332 97"/></g>`);
@@ -3149,7 +3160,8 @@ function cursorWorld(p){
     }
     const lines=episode!=='nested'&&Math.floor(parcels/6)%2?secondPass:stories;
     const echo=coffeeEcho&&episode==='saucer'&&parcels<6?['My replacement coffee has arrived.','They found the stain.','They took it for evidence.']:episode==='vacation'&&beat===2&&timeline.plant===2?['','','Kevin. KEVIN! Look at you!']:null;
-    note((echo||lines[episode])[beat],2300);beat=(beat+1)%3;
+    const callback=beat===2&&episode==='court'&&timeline.gavel?'They say you stole their gavel.':beat===2&&episode==='button'&&timeline.roleSwap?'Wait. Weren’t you the button?':beat===2&&episode==='vacation'&&timeline.eclipse?'They finally found the sun.':null;
+    note(callback||(echo||lines[episode])[beat],2300);beat=(beat+1)%3;
     ringLock=Math.max(ringLock,performance.now()+(beat?520:950));hint();
     if(!beat){
       parcels++;
@@ -3213,7 +3225,7 @@ function cursorWorld(p){
 }
 /* Chapter IV — a fictional site inside the site. No network or shared forum. */
 function archive(){
-  phase=4;stage.dataset.phase=4;
+  phase=4;stage.dataset.phase=4;rememberIncident();
   const {msg,foot}=storyScene('archive');msg.remove();foot.remove();discover('archive');replay.classList.remove('show');
   storyLayer.classList.add('archive-layer');document.body.classList.add('archive-mode');
   disposeScene=()=>document.body.classList.remove('archive-mode');
@@ -3233,6 +3245,8 @@ function archive(){
   ];
   if(timeline.courtRead||timeline.eclipse||timeline.receipt)posts.push({user:'incident_review',title:'Unusual complaints from the surface',body:[timeline.courtRead?'The evidence file was opened without the judge’s permission.':'',timeline.eclipse?'A resort has submitted a missing-sun report.':'',timeline.receipt?'A customs return receipt is being disputed.':''].filter(Boolean).join(' ')});
   if(timeline.gavel||timeline.shade||timeline.ufoWindow||timeline.seal||timeline.roomMug)posts.push({user:'quality_control',title:'Miscellaneous property damage',body:[timeline.gavel?'Unauthorized operation of judicial equipment.':'',timeline.shade?'Resort shade equipment interfered with.':'',timeline.ufoWindow?'A planet was identified by a passenger.':'',timeline.seal?'The safe warranty is no longer valid.':'',timeline.roomMug?'The apartment’s coffee inventory was inspected.':''].filter(Boolean).join(' ')});
+  if(timeline.roomQuiet)posts.push({user:'cursor_tenant',title:'An unusually quiet afternoon',body:'Someone stayed. Did not touch anything. I almost finished my book. Five stars.'});
+  if(timeline.beachVisitor)posts.push({user:'resort_staff',title:'Lost property: one seagull',body:'Please return the bird. It is not included in the holiday package.'});
   if(timeline.roleSwap)posts.push({user:'finger_department',title:'Temporary role reassignment',body:timeline.swapEscaped?'The button escaped the finger. Apparently this is an occupational hazard.':'The new button has experienced the standard clicking procedure. A complaint is expected.'});
   if(timeline.decoy)posts.push({user:'clone_union',title:'Counterfeit hats',body:'One of us tried making a hat. The original insists this is a copyright violation.'});
   if(timeline.openingIncident==='double')posts.push({user:'copy_02',title:'There were two of us.',body:'One appeared before the clone army. That was not part of the plan.'});
@@ -3240,7 +3254,7 @@ function archive(){
   if(timeline.plant===2)posts.push({user:'kevin',title:'🌱',body:'Thank you for the rain. I can reach the window now.'});
   const style=classifyPlay(playStyle);
   if(style!=='ordinary')posts.push({user:'observer_00',title:'Notes from the surface',body:{rapid:'Something keeps hitting the surface. The resident has requested a quieter building.',patient:'For once, someone waited. We are not sure what to do with that.',curious:'Someone has been inspecting the props. They are starting to notice the connections.'}[style]});
-  if(timeline.loop)posts.push({user:'session_02',title:'Why did the page open twice?',body:'The second button remembered the mouse. The first one did not. The session continued anyway.'});
+  if(timeline.loop)posts.push({user:'session_02',title:'Why did the page open twice?',body:timeline.loopPrediction?'The second button predicted the next click. It is learning the wrong lessons.':'The second button remembered the mouse. The first one did not. The session continued anyway.'});
   if(timeline.tenants)posts.push({user:'housing_admin',title:'Replacement occupant notice',body:timeline.tenants+' replacement request(s) recorded. The apartment remembers every occupant.'});
   function button(label,fn,cl='ar-action'){const b=make('button',cl);b.textContent=label;b.onclick=()=>{audio.init();sfx('tick');fn()};return b}
   function add(tag,cl,value){const el=make(tag,cl);el.textContent=value;content.append(el);return el}
@@ -3261,7 +3275,7 @@ function archive(){
       add('small','ar-kicker','COMMUNITY / ARCHIVED DISCUSSIONS');
       if(thread===null){add('h1','','Unanswered threads');
         posts.forEach((post,i)=>{const b=button('',()=>{thread=i;seen.add(i);render()},'ar-thread');const a=make('strong','');a.textContent=post.title;const m=make('small','');m.textContent='@'+post.user+' · '+(seen.has(i)?'READ':'UNREAD');b.append(a,m);content.append(b)});
-      }else{const post=posts[thread];add('h1','',post.title);add('small','ar-kicker','@'+post.user+' / fictional post');add('p','ar-message',post.body);add('p','ar-muted','[This discussion has been archived.]');content.append(button('← All threads',()=>{thread=null;render()}))}
+      }else{const post=posts[thread];add('h1','',post.title);add('small','ar-kicker','@'+post.user+' / fictional post');add('p','ar-message',post.body);const replies={cursor_tenant:'@housing_admin: No pets. Kevin is an exception.',customs_404:'@quality_control: Please attach the receipt.',previous_owner:'@cursor_tenant: Check the window.',clone_union:'@customs_404: This is not a duplicate account.',finger_department:'@observer_00: Request denied.'};if(replies[post.user])add('p','ar-reply',replies[post.user]);add('p','ar-muted','[This discussion has been archived.]');content.append(button('← All threads',()=>{thread=null;render()}))}
     }else if(page==='files'){
       add('small','ar-kicker','LOCAL SESSION / INCIDENT REPORT');add('h1','','It remembers.');
       [['SAFE',coffee?'CUP SPILLED':'CUP LEFT ALONE'],['HELP',timeline.refusals+' REFUSALS'],['CURSOR LIGHT',timeline.light.toUpperCase()],['PORTRAIT',portrait?'INSPECTED':'UNSEEN'],['PLANT',['UNSEEN','NAMED','BLOOMING'][timeline.plant]],['WINDOW',timeline.visitor?'CONTACT':timeline.window?'INSPECTED':'UNSEEN'],['OCCUPANT CHANGES',String(timeline.tenants)],['RECURSION',timeline.loop?'RESOLVED':'UNSEEN'],['CLONE MISMATCHES',String(timeline.cloneMisses)],['SAFE ERRORS',String(timeline.safeErrors)]].forEach(([k,v])=>{const row=make('div','ar-record');const a=make('span',''),b=make('b','');a.textContent=k;b.textContent=v;row.append(a,b);content.append(row)});
