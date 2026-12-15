@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.17.0">
+<meta name="version" content="0.18.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -664,6 +664,16 @@ body.archive-mode{touch-action:pan-y}
 .ar-record{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #363946;padding:8px 0;font:12px monospace}.ar-record b{color:#b4f3cd;text-align:right}
 .ar-foot{border-top:1px solid #353846;padding-top:5px}.ar-foot button{font-size:11px;min-height:32px}
 @media(max-height:500px){.archive-shell{gap:4px;padding-top:7px;padding-bottom:5px}.ar-content{padding-top:2px}.ar-content h1{font-size:23px;margin:4px 0 6px}.ar-content p{margin:5px 0 8px}.ar-alert{margin:6px 0;padding:6px 8px}.ar-nav{padding-bottom:4px}.ar-nav button{min-height:32px;padding:5px 8px}.ar-thread{min-height:34px!important;padding:5px 9px!important;gap:2px}.ar-foot{padding-top:3px}.ar-record{padding:5px 0}}
+/* 0.18 — secret wheel-controlled camera */
+.world.surface-view .caption{left:clamp(74px,var(--speech-x,48%),calc(100% - 74px));right:auto;top:clamp(6px,calc(var(--speech-y,53%) - 42px),calc(100% - 64px));width:max-content;max-width:min(65%,220px);transform:translate(-50%,-100%);font-size:clamp(13px,3.8vmin,19px);line-height:1.13;-webkit-text-stroke:3px white}
+.world.surface-view .caption.loud{font-size:clamp(16px,5vmin,25px);transform:translate(-50%,-100%) rotate(-5deg)}
+.world.surface-view .caption.timer{font-size:14px}
+.world.zooming .pointer,.world.zooming .house{pointer-events:none}
+.world .house{will-change:transform,opacity}
+.world.surface-view .guide:empty{display:none}
+.vm .wheel{cursor:ns-resize}
+.vm .wheel:active:before{filter:brightness(.88)}
+.vm .clicker{cursor:pointer}
 </style>
 </head>
 <body>
@@ -2297,9 +2307,9 @@ function room(survivor){
   });
 }
 function mouseArt(){
-  return `<button class="clicker left" aria-label="Look inside the cursor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button>
-    <button class="clicker right" aria-label="Ring the bell"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linejoin="round"><path d="M5 10A7 7 0 0 1 19 10V14L22 18H2L5 14ZM10 21H14M12 1V3"/></svg></button>
-    <button class="wheel" aria-label="Scroll to zoom"></button>
+  return `<button class="clicker left" aria-label="Left mouse button"></button>
+    <button class="clicker right" aria-label="Right mouse button"></button>
+    <button class="wheel" aria-label="Mouse wheel"></button>
     <button class="pad" aria-label="Drag to move the cursor, or use arrow keys"><svg viewBox="0 0 40 40" fill="#696578"><path d="M20 2L27 10H13ZM20 38L13 30H27ZM2 20L10 13V27ZM38 20L30 27V13Z"/><circle cx="20" cy="20" r="4"/></svg></button>
     <button class="power-btn" aria-label="Switch off the virtual mouse"></button>`;
 }
@@ -2373,7 +2383,7 @@ function homeArt(){
   </svg>`;
 }
 function cursorWorld(p){
-  const {msg,foot}=storyScene('world-choice','Do you want to create a new world?');
+  const {msg,foot}=storyScene('world-choice','Is everything working?');
   storyLayer.classList.add('lab');
   const opts=make('div','lab-prompt'),yes=make('button','s-next','YES'),no=make('button','s-next','NO');
   const world=make('div','world'),field=make('div','field'),desk=make('div','desk'),mouse=make('div','vm',mouseArt());
@@ -2382,7 +2392,7 @@ function cursorWorld(p){
   const house=make('div','house',homeArt()),close=make('button','shut','×');
   const get=sel=>world.querySelector(sel);
   house.setAttribute('role','button');house.tabIndex=0;house.setAttribute('aria-label','Knock on the tiny house');
-  close.setAttribute('aria-label','Close the cursor');pointer.setAttribute('aria-label','Open the cursor');
+  close.setAttribute('aria-label','Close the cursor');pointer.setAttribute('aria-label','Cursor');
   field.append(pointer,house,close,caption);desk.append(mouse,p,guide);world.append(field,desk,storm);
   storyLayer.append(world,opts);opts.append(yes,no);
   close.hidden=house.hidden=true;mouse.inert=true;pointer.disabled=true;
@@ -2391,17 +2401,19 @@ function cursorWorld(p){
   const coffeeEcho=timeline.coffee==='spilled';
   if(coffeeEcho){mug.insertAdjacentHTML('beforeend','<path d="M116 225L130 230M120 224L118 231" stroke="#b87735" stroke-width="3"/><path d="M111 238H137" stroke="#89513a" stroke-width="4"/>');}
   const events=new AbortController(),listen=(el,name,fn,opts={})=>el.addEventListener(name,fn,{...opts,signal:events.signal});
-  let active=false,open=false,off=false,life='alive',resident=1,opened=false;
+  let active=false,open=false,off=false,life='alive',resident=1,opened=false,zooming=false;
+  world.classList.add('surface-view');
   let cx=.48,cy=.53,frameId=0,last=0,vel=0,shock=0,rock=0,rate=0,heat=0,mess=0;
   let press=null,turn=0,moved=0,speechId=0,quietUntil=0,deadline=0,cleanId=0;
   let ticket=0,episode=null,beat=0,ringLock=0,queued=false,parcels=0,portalReady=false;
   const portal=make('button','cursor-portal','↗ OPEN EXTERNAL PAGE');portal.hidden=true;field.append(portal);
   portal.onclick=()=>{if(!active||!open||off||life!=='alive'||!portalReady)return;audio.init();sfx('switchFlip');archive()};
-  function syncPortal(){portal.hidden=!(portalReady&&active&&open&&!off&&life==='alive');}
+  function syncPortal(){portal.hidden=!(portalReady&&active&&open&&!off&&!zooming&&life==='alive');}
   function inspectProp(el,label,action){el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label',label);el.classList.add('inspectable');el.addEventListener('click',e=>{e.stopPropagation();if(active&&open&&!off&&life==='alive'){audio.init();action()}});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})}
   inspectProp(lamp,'Switch the lamp',()=>{const dark=timeline.light!=='off';timeline.light=dark?'off':'on';house.classList.toggle('lights-out',dark);sfx('switchFlip');note(dark?'Well. Now they can’t see us.':'Oh good. Electricity.',2100)});
   inspectProp(pic,'Inspect the picture',()=>{timeline.portrait=true;sfx('tick');note('That’s the previous owner. He never moved out.',2400);pic.classList.add('portrait-seen')});
-  const point=()=>{pointer.style.left=cx*100+'%';pointer.style.top=cy*100+'%'};
+  const point=()=>{pointer.style.left=cx*100+'%';pointer.style.top=cy*100+'%';
+    world.style.setProperty('--speech-x',cx*100+'%');world.style.setProperty('--speech-y',cy*100+'%');};
   point();
   anim(mouse,[{transform:'translateY(-32vh) rotate(-17deg)'},{transform:'translateY(3%)'},{transform:'none'}],{duration:480,easing:'ease-out'});
   function note(text,ms=1750,loud=false){
@@ -2412,53 +2424,66 @@ function cursorWorld(p){
   }
   function hint(){
     const text=life==='cleaning'?'':off?'Tap the red button to switch it on':life==='gone'?
-      (deadline?'Ring for housekeeping': 'Tap the cursor') :
-      open?(beat===1?'Tap the delivery':beat===2?'Tap to see what happens':'Tap the house or ring the bell'):
-      moved<2&&!opened?'Drag the circle or tap the cursor':'Tap the cursor to look inside';
+      (open&&deadline?'Ring for housekeeping':'') :
+      open?(beat===1?'Tap the delivery':beat===2?'Tap to see what happens':'Tap the house or ring the bell'):'';
     guide.textContent=text;syncPortal();
   }
   let refusal=0;
   storyClick(no,()=>{
-    const lines=['It’s a very small world.','One bedroom. Zero rent.','I’ve already put the kettle on.'];
+    const lines=['Have you tried turning it on?','It worked a minute ago.','I definitely read the instructions.'];
     setLine(msg,lines[refusal++%lines.length]);sfx('nope');restart(hero,'hop');
   });
   storyClick(yes,()=>{
     opts.remove();setLine(msg,'OK.');sfx('switchFlip');restart(hero,'hop');
     later(620,()=>{
       msg.remove();foot.remove();active=true;mouse.inert=false;pointer.disabled=false;storyName='cursor';hint();
-      later(2850,()=>{if(!moved&&!opened&&!off&&life==='alive'){note('Hello? Is this thing on?');sfx('tick')}});
+      later(1900,()=>{if(!moved&&!opened&&!off&&life==='alive'){note('Hello?',1550);sfx('fidget')}});
+      later(5400,()=>{if(!moved&&!opened&&!off&&life==='alive'){note('Is anybody there?',1750);sfx('tick')}});
     });
   });
   hero.disabled=false;
   hero.onclick=()=>{
     audio.init();restart(hero,'hop');
-    if(!active){if(opts.isConnected)setLine(msg,'Do you want to create a new world?');return}
+    if(!active){if(opts.isConnected)setLine(msg,'Is everything working?');return}
     if(life==='cleaning')return;
     if(off){power();return}
-    if(life==='gone'){if(deadline)cleanup();else zoom(true);return}
+    if(life==='gone'){if(open&&deadline)cleanup();return}
     if(open){knock();return}
-    sfx('pop');note('Look closer.');zoom(true);
+    surfaceClick();
   };
+  function surfaceClick(){
+    if(!active||off||zooming||life!=='alive')return;
+    sfx('detent',.4);
+    if(performance.now()>quietUntil){note(pick(['Hey.','What was that?','...hello?']),1250);sfx('fidget')}
+  }
   function zoom(on){
-    if(!active||off||life==='cleaning'||on===open)return;
-    const old=centre(pointer);open=on;pointer.hidden=open;house.hidden=close.hidden=!open;
-    left.setAttribute('aria-label',open?'Zoom out':'Look inside the cursor');
-    if(life==='alive'){
-      storyName=open?'inside-cursor':'cursor';sfx('unfold');
-      if(!opened&&open){note('Oh. You can see me.');if(coffeeEcho)later(2200,()=>{if(open&&life==='alive'&&!off&&!beat&&!parcels){note('Wait. You’re the one who spilled my coffee.',2900);sfx('tick')}})}
-      if(!open&&beat)note('Hey! My delivery!');
+    if(!active||off||life==='cleaning'||on===open||zooming)return;
+    const first=!opened&&on;
+    pointer.getAnimations?.().forEach(a=>a.cancel());house.getAnimations?.().forEach(a=>a.cancel());
+    pointer.hidden=house.hidden=false;close.hidden=true;
+    const a=centre(pointer),b=centre(house),dx=a.x-b.x,dy=a.y-b.y,ratio=clamp(a.w/Math.max(1,b.w),.08,.7);
+    const small='translate(-50%,-50%) translate('+dx+'px,'+dy+'px) scale('+ratio+')',big='translate(-50%,-50%) scale(1)';
+    open=on;zooming=true;world.classList.toggle('surface-view',!on);world.classList.add('zooming');
+    if(on){opened=true;pose()}else if(life==='alive'&&beat)note('Hey! My delivery!');
+    sfx(on?'unfold':'fwip');
+    if(!reduced){
+      anim(house,on?[{transform:small,opacity:0},{transform:small,opacity:1,offset:.12},{transform:big,opacity:1}]:[{transform:big,opacity:1},{transform:small,opacity:1,offset:.84},{transform:small,opacity:0}],{duration:540,fill:'both',easing:'cubic-bezier(.35,.03,.18,1)'});
+      anim(pointer,on?[{opacity:1},{opacity:0,offset:.24},{opacity:0}]:[{opacity:0},{opacity:0,offset:.78},{opacity:1}],{duration:540,fill:'both'});
     }
-    if(open){
-      opened=true;
-      const here=centre(house);
-      if(!reduced)anim(house,[{transform:'translate(-50%,-50%) translate('+(old.x-here.x)+'px,'+(old.y-here.y)+'px) scale(.13)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:390,easing:'cubic-bezier(.15,.83,.3,1.08)'});
-      if(life==='gone')startClock();
-      pose();
-    }
+    later(reduced?0:545,()=>{
+      pointer.getAnimations?.().forEach(a=>a.cancel());house.getAnimations?.().forEach(a=>a.cancel());
+      pointer.hidden=open;house.hidden=!open;zooming=false;world.classList.remove('zooming');
+      if(life==='alive'){
+        storyName=open?'inside-cursor':'cursor';
+        if(first){note('Oh. You can see me.');sfx('sparkle');if(coffeeEcho)later(2200,()=>{if(open&&life==='alive'&&!off&&!beat&&!parcels){note('Wait. You’re the one who spilled my coffee.',2900);sfx('tick')}})}
+      }
+      if(open&&life==='gone')startClock();
+      hint();
+    });
     hint();
   }
   function power(){
-    if(!active||life==='cleaning')return;
+    if(!active||life==='cleaning'||zooming)return;
     release();off=!off;world.classList.toggle('asleep',off);
     mouse.hidden=field.hidden=off;
     if(off){cancelAnimationFrame(frameId);frameId=vel=heat=rock=rate=shock=0;storm.replaceChildren();if(life==='alive')note('')}
@@ -2466,24 +2491,28 @@ function cursorWorld(p){
     if(life==='alive')sfx('switchFlip');
     hero.setAttribute('aria-label',off?'Switch on the mouse':'Ask the red button');hint();
   }
-  left.onclick=()=>zoom(!open);
-  pointer.onclick=()=>zoom(true);close.onclick=()=>zoom(false);right.onclick=knock;
+  left.onclick=()=>{if(open)knock();else surfaceClick()};
+  pointer.onclick=surfaceClick;close.onclick=()=>zoom(false);right.onclick=()=>{if(open)knock();else surfaceClick()};
   get('.power-btn').onclick=power;
   house.onclick=knock;house.onkeydown=e=>{if(e.target===house&&(e.key==='Enter'||e.key===' ')){e.preventDefault();knock()}};
   function scroll(dy){
-    if(!active||off||!dy||life==='cleaning')return;
-    turn+=Math.sign(dy)*3;wheel.style.setProperty('--turn',turn+'px');zoom(dy<0);
+    if(!active||off||!dy||life==='cleaning'||zooming)return;
+    audio.init();turn+=Math.sign(dy)*5;wheel.style.setProperty('--turn',turn+'px');sfx('tick',.4);
+    zoom(!opened||dy<0);
   }
   listen(world,'wheel',e=>{e.preventDefault();scroll(e.deltaY)},{passive:false});
-  let wheelStart=null;
-  wheel.onpointerdown=e=>{if(e.isPrimary){delete wheel.dataset.slid;wheelStart=e.clientY;wheel.setPointerCapture(e.pointerId)}};
-  wheel.onpointermove=e=>{if(wheelStart!==null&&Math.abs(e.clientY-wheelStart)>7){
-    scroll(e.clientY-wheelStart);wheelStart=null;wheel.dataset.slid='yes';
+  let wheelStart=null,wheelSlid=false;
+  wheel.onpointerdown=e=>{if(e.isPrimary){wheelSlid=false;wheelStart=e.clientY;wheel.setPointerCapture(e.pointerId)}};
+  wheel.onpointermove=e=>{if(wheelStart!==null&&Math.abs(e.clientY-wheelStart)>9&&!wheelSlid){
+    wheelSlid=true;scroll(e.clientY-wheelStart);
   }};
-  wheel.onclick=e=>{if(!e.detail||!wheel.dataset.slid)zoom(!open);delete wheel.dataset.slid};
-  wheel.onlostpointercapture=()=>{wheelStart=null};
+  wheel.onpointerup=wheel.onpointercancel=wheel.onlostpointercapture=()=>{wheelStart=null};
+  wheel.onclick=e=>{if(!wheelSlid){audio.init();zoom(!open)}wheelSlid=false};
+  wheel.onkeydown=e=>{
+    if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();scroll(e.key==='ArrowUp'?-1:1)}
+  };
   const down=e=>{
-    if(!active||off||life==='cleaning'||press||!e.isPrimary||e.button!==0)return;
+    if(!active||off||zooming||life==='cleaning'||press||!e.isPrimary||e.button!==0)return;
     audio.init();press={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};
     pad.setPointerCapture(e.pointerId);mouse.classList.add('gripped');
     if(life==='alive')sfx('detent');
@@ -2510,15 +2539,15 @@ function cursorWorld(p){
     if(!press||press.id!==e.pointerId)return;
     const tapped=Math.hypot(press.sx-e.clientX,press.sy-e.clientY)<6&&!press.dragged;
     release(e);
-    if(tapped){if(open)knock();else zoom(true)}
+    if(tapped){if(open)knock();else surfaceClick()}
   };
   pad.onkeydown=e=>{
     const d={ArrowLeft:[-32,0],ArrowRight:[32,0],ArrowUp:[0,-32],ArrowDown:[0,32]}[e.key];
     if(d){e.preventDefault();moveBy(...d)}
-    else if(e.key===' '||e.key==='Enter'){e.preventDefault();zoom(!open)}
+    else if(e.key===' '||e.key==='Enter'){e.preventDefault();if(open)knock();else surfaceClick()}
   };
   function moveBy(dx,dy){
-    if(!active||off||life==='cleaning')return;
+    if(!active||off||zooming||life==='cleaning')return;
     const w=field.clientWidth,h=field.clientHeight;
     const dist=Math.hypot(dx,dy)/Math.max(230,Math.min(w,h));
     if(!dist)return;
@@ -2555,7 +2584,7 @@ function cursorWorld(p){
         storm.append(word);anim(word,[{scale:'.35'},{scale:'1'}],{duration:160});
       }
       if(heat<1.6&&storm.firstChild)storm.replaceChildren();
-      if(heat>=3.15)overload();
+      if(heat>=3.15){if(opened)overload();else heat=2.8}
     }
     const moving=vel>.015||heat>.01||Math.abs(rock)+Math.abs(rate)>.06;
     if(!moving)rate=rock=heat=vel=0;
@@ -2604,8 +2633,9 @@ function cursorWorld(p){
       return;
     }
     ringLock=performance.now()+250;
-    if(life==='gone'){if(deadline)cleanup();else zoom(true);return}
-    if(!open){zoom(true);sfx('detent');return}
+    if(zooming)return;
+    if(life==='gone'){if(open&&deadline)cleanup();return}
+    if(!open){surfaceClick();return}
     restart(hero,'hop');sfx('detent');later(115,()=>{if(life==='alive')sfx('bonk')});
     if(!beat){
       clearToy();episode=parcels%6===5?'nested':deliveries();const k=ticket;
@@ -2721,7 +2751,7 @@ function cursorWorld(p){
       get('.hair').setAttribute('fill',resident%2?'#422d36':'#e79b38');
       house.classList.remove('gone');life='alive';storyName='inside-cursor';pose();
       anim(tenant,[{translate:'-190px 0'},{translate:'0 0'}],{duration:440,easing:'ease-out'});
-      sfx('hatLand');mouse.inert=false;close.hidden=false;left.setAttribute('aria-label','Zoom out');hint();
+      sfx('hatLand');mouse.inert=false;close.hidden=true;hint();
       note(['Is the last tenant still here?','Great view. Does it move?','They said this was a quiet area.','I brought a travel mug.'][(resident-2)%4],2800);
     });
   }
