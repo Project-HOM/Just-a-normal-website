@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.7.3">
+<meta name="version" content="0.7.4">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -596,8 +596,58 @@ const sfx=(name,...a)=>{try{S[name]&&S[name](...a)}catch{}};
    No synthetic speech fallback; unavailable clips = captions only. */
 const voice=(()=>{
   const clips=Object.freeze({
-    'oh shit oh shit oh shit oh shit':'https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/cc32ab43-fdee-4eba-a629-6b36c3c817e3.mp3'
-  }); // temporary online character voice audition; subtitles remain offline
+  "what the fuck": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/c2fcd15b-746a-491f-a8b0-e97dcd089178.mp3",
+  "oh shit oh shit oh shit oh shit": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/cc32ab43-fdee-4eba-a629-6b36c3c817e3.mp3",
+  "how": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/b3b9f467-1e9b-4ea1-b1cc-47f0092d4011.mp3",
+  "what": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/6964d76c-7b2b-4a79-9546-4a1be89f94c0.mp3",
+  "you have got to be kidding me": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/fb822008-2681-4334-a5cc-b8c756ceda0d.mp3",
+  "personal space": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/c251cce1-6351-4328-b01e-a6b4e74e50f9.mp3",
+  "hey": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/852e339d-d392-4383-b0b9-77d646cb602e.mp3",
+  "rude": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/121bc44b-7d05-41af-be4e-a20fa7392cbb.mp3",
+  "okay okay": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/4c4a32a2-832d-4e25-8c33-c191c28bae77.mp3",
+  "im not the button youre looking for": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/11c8ef72-0f3e-4e48-bbd0-56a3d8495803.mp3",
+  "you saw nothing": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/a7de950d-d74a-463b-b7f0-096603f5b6bc.mp3",
+  "my hat": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/585c77c5-7dfd-4b18-a23a-75011c383ed4.mp3",
+  "not the hat": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/4a9f76bc-0b5e-4943-80fe-f84d5ef9b9f1.mp3",
+  "nobody saw that": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/7caee250-b414-4f25-abed-9f63b1bee9da.mp3",
+  "too slow": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/3188189a-64e8-4aa0-801b-05ab96ada6ad.mp3",
+  "i need a minute": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/29387ad0-9f7e-4797-9d72-d459514cac4e.mp3",
+  "oh no its you again": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/ffc8f346-78db-493c-a317-b0d28af3f20a.mp3",
+  "my lawyer will be in touch": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/4a8c746f-aca1-4d1a-803f-f368e15f2d0e.mp3",
+  "that was legally questionable": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/d0ccd866-fb0f-42ae-a666-019cfe97e164.mp3",
+  "i am on vacation": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/cce41801-a53f-4fef-be69-1c6117414065.mp3",
+  "worst vacation ever": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/7eeeec80-afac-4a16-bedb-12bf9c76e970.mp3",
+  "there is no way you can find me": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/f79846d1-40a0-460c-92c2-3a80019bff52.mp3",
+  "nothing to see here": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/4f8c54f3-0428-4aed-9f9e-af95715e4a01.mp3",
+  "seriously there were sixteen of us": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/f20c5cd0-953a-4484-833b-5b4860b867fc.mp3",
+  "not even close": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/f9d4e555-e8f1-457f-b252-5c7834cddb09.mp3",
+  "you are doing great you are not": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/513bd2a2-ff79-4cc8-9a79-76879c44d391.mp3",
+  "i have a better idea": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/24d9e71b-0345-415f-81fc-ba4ee1cfbd8e.mp3",
+  "finally goodbye": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/b3801cfd-945b-4482-9c08-219662c9f901.mp3",
+  "they said i was annoying": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/145852c0-135c-4bf0-82a3-fc2c69b63df6.mp3",
+  "maximum security": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/5ba13380-8c0b-4131-97dc-eeacd7c6d705.mp3",
+  "nope still locked": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/335cc609-23ed-4c9c-9b7a-d651bc2e2b9f.mp3",
+  "oh come on": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/2d1bc51e-8228-474f-98d7-4dbb013fc989.mp3",
+  "thats it ive had enough": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/ba83b6ee-db39-4475-b841-8f2d201cc4e0.mp3",
+  "you really wanna press buttons": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/d4c89fa1-5b75-44f6-89d7-105486a43993.mp3",
+  "watch this": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/c28d8a79-b2a8-4ac1-98ce-a37f138b62fa.mp3",
+  "oh no": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/f259326d-8d53-4263-88bc-f30c86dccf56.mp3",
+  "stop poking the air": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/b1c430ec-fa99-4b5c-b97b-2352d51caee3.mp3",
+  "missed me": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/e38a2b2e-d8cd-4754-9231-ae12c51b278e.mp3",
+  "cardio is a scam": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/412d68b3-cadd-4961-867c-d8b9a9151711.mp3",
+  "well": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/2e89d18f-e6b3-4507-bd4d-d84c47ad1248.mp3",
+  "hello": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/55be5e2b-c239-4784-8cca-95dd2f0d466e.mp3",
+  "there you are": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/0235cc66-2d8e-4288-bbbb-6258cd0b2aea.mp3",
+  "whoa": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/cbdd8529-6942-4435-89f4-95d37abf6777.mp3",
+  "shh": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/0688c745-9c90-4007-b42d-5b69f96a9463.mp3",
+  "ahem": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/6dbc2d31-e44d-4df4-a5da-0f1619e3f31d.mp3",
+  "a party popper": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/a037f292-25a0-4d08-8a2e-eed5356cf2c3.mp3",
+  "not another button": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/9bfe5dfc-5e79-495a-a235-338af3f15078.mp3",
+  "please stop poking the portal": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/6a75d05d-4430-41eb-9d44-5b0cecb3ebe0.mp3",
+  "chapter ii is not ready i am": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/d8ea907e-2ada-479f-9cb7-24288ad75acc.mp3",
+  "you werent supposed to get here": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/475ec8ca-3bca-40a7-9408-0a2f9ca60bc6.mp3",
+  "have you tried turning reality off and on again": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/69477eeb-8472-481c-b6da-16fb752c5ef8.mp3"
+});
   let player=null,token=0,curPrio=0;
   const key=t=>t.replace(/\{[^}]*\}/g,'').trim().toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ');
   const busy=()=>!!player;
@@ -612,14 +662,15 @@ const voice=(()=>{
     stop();const my=++token;
     try{const p=new Audio(src);player=p;curPrio=prio;p.volume=.82;
       p.preservesPitch=false;if('webkitPreservesPitch' in p)p.webkitPreservesPitch=false;
-      p.playbackRate=1.30;
+      const mood=o.mood||{},panic=/^oh shit/.test(key(text)),surprise=/^(what the fuck|how|what|whoa)/.test(key(text));
+      p.playbackRate=panic?1.39:surprise?1.38:clamp(1.28+((mood.rate||1)-1)*.38,1.14,1.43);
       const done=()=>{if(token===my)stop()};
       p.onended=done;p.onerror=done;audio.duck(true);p.play().catch(done);
     }catch{stop()}
     return true;
   }
   // Old synthesized grunts, screams and speech-like noises deliberately disabled.
-  function vocal(){return false}
+  function vocal(name,o={}){if(name==='whoa'&&!busy())return say('Whoa!',o);return false}
   return {say,vocal,stop,busy,get usingTTS(){return false},get info(){return{mode:'recorded-clips-or-captions',clips:Object.keys(clips).length}}};
 })();
 
@@ -703,15 +754,15 @@ function emote(glyph,rot){emoteEl.textContent=glyph;emoteEl.style.setProperty('-
 const L={ // line pools never repeat the previous pick
   panic:()=> 'OH SHIT OH SHIT OH SHIT OH SHIT!',
   poke:deck('l.poke',['HOW?!','WHAT?!','You have got to be kidding me!','Personal space!']),
-  spam:deck('l.spam',['Stop poking the air!','That was NOT me.','Missed me!','Rude.']),
-  taunt:deck('l.taunt',['Too slow!','Is that all?','Try the other thumb.','Almost!']),
-  tired:deck('l.tired',['Cardio is a scam.','Can\'t… breathe…','I need a minute.']),
-  wait:deck('l.wait',['Well?','Any time now.','I have all day. (I don\'t.)','Hello?']),
-  again:deck('l.again',['Oh no. It\'s you again.','Oh no. It\'s you again.','Back for more?','Oh no. It\'s you again. Great.']),
-  hatLost:deck('l.hatlost',['My hat!','Not the hat!','Hat. Hat. Hat.']),
-  hatBack:deck('l.hatback',['There you are.','Better.','Don\'t ever leave me.']),
-  trip:deck('l.trip',['{whoa}','WHOA-whoa-WHOA!','{whoa}Nope-nope-nope!']),
-  sneak:deck('l.sneak',['Shh.','Nothing suspicious here.','I\'m a wall.','Still just a website.'])
+  spam:deck('l.spam',["Stop poking the air!","Missed me!","Rude.","Personal space!"]),
+  taunt:deck('l.taunt',["Too slow!","Not even close.","Missed me!"]),
+  tired:deck('l.tired',["Cardio is a scam.","I need a minute."]),
+  wait:deck('l.wait',["Well?","Hello?","Oh, come on."]),
+  again:deck('l.again',["Oh no. It's you again."]),
+  hatLost:deck('l.hatlost',["My hat!","Not the hat!"]),
+  hatBack:deck('l.hatback',["There you are.","Okay, okay!"]),
+  trip:deck('l.trip',["Whoa!","Oh no."]),
+  sneak:deck('l.sneak',["Shh.","Nothing to see here.","You saw nothing."])
 };
 
 /* ── eyes ── */
@@ -1177,7 +1228,7 @@ function advance(t){
   pressAt=t;lastTap=t;pl.lastInput=t;idleFlags={};
   if(phase===0){
     firstClicks++;
-    if(firstClicks===1){hatGag(t);lock=t+1500;return}
+    if(firstClicks===1){say('What the fuck?!',{prio:3,mood:'panicked'});hatGag(t);lock=t+1500;return}
     phaseTo(1,t);slideClicks=0;const q=bounds(),dir=x>W/2?-1:1;
     startSlide(t,[clamp(x+dir*Math.max(108,W*.29),q.l,q.r),clamp(y+(Math.random()-.5)*Math.min(H*.18,80),q.t,q.b)]);
     lock=t+620;
@@ -1384,7 +1435,7 @@ function clones(next){
     restart(real,'cough');voice.vocal('cough',{prio:1});sfx('tick');
     later(500,()=>{
       if(done)return;real.classList.remove('cough');hat.classList.remove('peek');hat.classList.add('hide');sfx('fwip');
-      if(cycle===0){setLine(msg,'Ahem.',{mute:true});later(320,()=>{if(done)return;shuffleGrid(false);setLine(msg,'Nothing to see here.',{mood:'sly'})})}
+      if(cycle===0){setLine(msg,'Ahem.',{mood:'sly'});later(320,()=>{if(done)return;shuffleGrid(false);setLine(msg,'Nothing to see here.',{mood:'sly'})})}
       else if(chance(.5))later(250,()=>{if(!done)shuffleGrid(true)});
       cycle++;
       later(rand(1300,2000),()=>{if(done)return;hat.classList.remove('hide');hat.classList.add('peek');later(520,()=>{if(done)return;hat.classList.remove('peek');hat.classList.add('hide')})});
