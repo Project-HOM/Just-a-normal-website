@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.22.0">
+<meta name="version" content="0.23.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -723,6 +723,21 @@ body.archive-mode{touch-action:pan-y}
 .world .pointer.on-target svg{filter:drop-shadow(0 0 2px #9691bf)}
 .world.zooming .mouse-test{pointer-events:none}
 @media(max-height:500px){.mouse-test header{top:5%;gap:3px}.mouse-test header span{font-size:11px}.mt-document{top:38%;gap:4px}.mt-progress{bottom:3%}}
+/* 0.23 — micro-polish and unindexed anomalies */
+html body #stage #storyLayer.archive-layer{background:#10121a!important;color-scheme:dark!important}
+.ar-brand{cursor:pointer;user-select:none}.ar-brand:focus-visible{outline:2px solid #7ef0b1;outline-offset:3px}
+.ar-anomaly{font:12px/1.35 monospace;border-bottom:1px solid #2e3342;padding:7px 3px;color:#778096}
+.ar-anomaly.found{color:#a7efc1}
+.court-paper[role=button],.s-sun[role=button],.customs-sticker{cursor:pointer;pointer-events:auto}
+.court-paper:focus-visible,.s-sun:focus-visible,.customs-sticker:focus-visible{outline:2px solid #6f79de;outline-offset:3px}
+.s-sun.eclipsed{background:#292633;box-shadow:0 0 0 3px #ffd77d,0 0 23px #dcb660;animation:none!important}
+.eclipse-beach .vac-sea,.eclipse-beach .s-sand{filter:brightness(.7);transition:filter .4s}
+.customs-sticker{white-space:nowrap;max-width:145%;font-size:9px}
+.mouse-test header{z-index:1}.mouse-test .mt-target{z-index:2}
+.world .pointer{z-index:3;pointer-events:none}
+.world .caption{z-index:5}
+.world.surface-view .caption{max-width:min(65%,220px)}
+@media(max-height:500px){.mouse-test header b{font-size:clamp(16px,4vmin,22px)}.mt-dot{width:48px;height:48px}.mt-file{height:64px}}
 </style>
 </head>
 <body>
@@ -769,6 +784,10 @@ const store={
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
 let timeline={coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual'};
+const anomalyIds=Object.keys(anomalyNames);
+let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
+function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
 let runs=+store.get('runs',0)||0;               // completed playthroughs on this device
 
 /* shuffle bag that never repeats the previous pick (also across page loads) */
@@ -786,7 +805,7 @@ function deck(name,items){
 /* rare easter eggs: lower chance once already discovered, so more of them get seen */
 function rare(id,p){
   const seen=store.get('eggs',{});
-  if(Math.random()<(seen[id]?p*.4:p)){seen[id]=(seen[id]||0)+1;store.set('eggs',seen);return true}
+  if(Math.random()<(seen[id]?p*.4:p)){seen[id]=(seen[id]||0)+1;store.set('eggs',seen);discover(id);return true}
   return false;
 }
 
@@ -1751,8 +1770,11 @@ function gagLawyer(next){
   const plate=make('div','court-plate','THE HONORABLE BUTTON'),paper=make('div','court-paper');
   const stamp=make('div','court-stamp','GUILTY'),hammer=make('div','court-hammer');
   paper.innerHTML='<small>CASE NO. 001</small><strong>EXCESSIVE CLICKING</strong><span>Evidence: literally everything.</span>';
-  paper.append(stamp);p.append(wig,brief);bench.append(p,plate,hammer);g.append(bench,paper);storyLayer.append(g);
-  let act=0,done=false;
+  paper.append(stamp);p.append(wig,brief);
+  paper.setAttribute('role','button');paper.tabIndex=0;paper.setAttribute('aria-label','Inspect court document');bench.append(p,plate,hammer);g.append(bench,paper);storyLayer.append(g);
+  let act=0,done=false,inspected=false;
+  function inspectEvidence(){if(done||inspected||!g.classList.contains('ready'))return;inspected=true;discover('appeal');audio.init();sfx('stamp');paper.querySelector('span').textContent='Evidence: the judge is also the plaintiff.';setLine(msg,'You weren’t supposed to read that.',{mute:true});}
+  paper.onclick=inspectEvidence;paper.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectEvidence()}};
   b.setAttribute('aria-label','Challenge the button judge');
   later(160,()=>{brief.classList.add('on');sfx('thud',.1)});
   later(380,()=>{wig.classList.add('on');sfx('hatBonk')});
@@ -1778,7 +1800,11 @@ function gagVacation(next){
   const ad=make('div','vac-ad','<small>EXCLUSIVE GETAWAY</small><strong>BUTTON RESORT</strong><span>0 clicks. 0 problems.</span>');
   const lounger=make('div','vac-lounger'),drink=make('div','s-drink'),towel=make('div','s-towel'),tag=make('div','vac-tag','DO NOT DISTURB');
   p.classList.add('vac-guest');p.append(towel,lounger,drink);beach.append(sea,sun,umb,sand,p,tag,ad);storyLayer.append(beach);
-  let done=false;
+  let done=false,eclipsed=false;
+  sun.setAttribute('role','button');sun.tabIndex=0;sun.setAttribute('aria-label','Sun');
+  function eclipse(){if(done||eclipsed)return;eclipsed=true;discover('sun');audio.init();sun.classList.add('eclipsed');beach.classList.add('eclipse-beach');sfx('fwip');setLine(msg,'I paid extra for the sun.',{mute:true});}
+  sun.onclick=eclipse;sun.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();eclipse()}};
+  later(8200,()=>{if(!done&&!eclipsed){discover('patience');setLine(msg,'Wait. Are you actually letting me relax?',{mute:true});sfx('sparkle',.35)}});
   b.style.animation='s-sway 3.4s ease-in-out infinite';
   later(650,()=>{if(!done){ad.classList.add('depart');setLine(msg,'Finally. Peace.',{mute:true});sfx('sparkle')}});
   later(1050,()=>{if(!done)sfx('whistle',680,780,.32,.022)});
@@ -1843,7 +1869,7 @@ function clones(next){
     storyClick(b,()=>{
       if(done)return;
       if(b===real){
-        done=true;items.forEach(el=>{el.disabled=true;if(el.getAnimations)el.getAnimations().forEach(a=>a.cancel())});hat.classList.remove('hide','peek');foot.textContent='';real.classList.remove('cough');
+        done=true;if(!misses)discover('clone');items.forEach(el=>{el.disabled=true;if(el.getAnimations)el.getAnimations().forEach(a=>a.cancel())});hat.classList.remove('hide','peek');foot.textContent='';real.classList.remove('cough');
         setLine(msg,'Seriously? There were sixteen of us.',{mood:'annoyed'});sfx('sparkle');
         items.filter(el=>el!==real&&!el.classList.contains('pop')).forEach((el,k)=>later(k*28,()=>{el.classList.add('pop');if(k%3===0)sfx('pop')}));
         restart(real,'hop');later(1150,next);
@@ -1908,7 +1934,8 @@ function ufoReturn(next,p){
   const b=p.querySelector('.s-red'),hat=b.querySelector('.s-hat');
   if(p.getAnimations)p.getAnimations().forEach(a=>a.cancel());p.className='s-prop';p.style.cssText='';b.disabled=true;
   if(hat)hat.classList.remove('ufo-wobble');
-  const sticker=make('div','s-sticker customs-sticker','REJECTED');p.append(sticker);storyLayer.append(ship,p);
+  const sticker=make('button','s-sticker customs-sticker','REJECTED');sticker.type='button';sticker.setAttribute('aria-label','Inspect customs sticker');p.append(sticker);storyLayer.append(ship,p);
+  sticker.onclick=()=>{if(b.disabled)return;discover('receipt');audio.init();sfx('tick');sticker.textContent='RETURN TO SENDER';setLine(msg,'They charged me for the return trip.',{mute:true})};
   anim(ship,[{transform:'none'},{transform:'translate(100vw,-70vh) rotate(14deg)'}],{duration:850,fill:'forwards',easing:'ease-in'});
   anim(p,[{transform:'translateY(-36vh) rotate(-24deg) scale(.65)',opacity:1},{transform:'translateY(0) scale(1.22,.72)',offset:.57},{transform:'translateY(-10px) scale(.94,1.1)',offset:.78},{transform:'none'}],{duration:900,easing:'ease-out',fill:'forwards'});
   later(500,()=>{sfx('thud',.14);const c=centre(b);for(let i=0;i<4;i++)fx('puff',c.x+rand(-25,25),c.b,{dx:rand(-30,30),dy:-12,d:.45},storyLayer)});
@@ -1932,7 +1959,7 @@ function safe(next){
   g.append(p,cup);inside.append(g);b.disabled=true;
   storyClick(cup,()=>{
     if(!opened||timeline.coffee==='spilled')return;
-    timeline.coffee='spilled';cup.disabled=true;cup.classList.add('spilled');stain.classList.add('on');
+    timeline.coffee='spilled';discover('coffee');cup.disabled=true;cup.classList.add('spilled');stain.classList.add('on');
     sfx('clunk',.35);later(135,()=>sfx('spit'));restart(b,'shiver');
     setLine(msg,'That was my coffee.',{mute:true});
     later(1050,()=>{foot.textContent='Please leave the crime scene.'});
@@ -2194,7 +2221,7 @@ function afterFalseSurface(t){
     let n=0,done=false;
     storyClick(no,()=>{
       if(done)return;
-      const reply=++n;timeline.refusals++;line(pleas[(reply-1)%pleas.length]);sfx('nope');restart(b,'shiver');no.disabled=true;
+      const reply=++n;timeline.refusals++;if(timeline.refusals>=3)discover('refusal');line(pleas[(reply-1)%pleas.length]);sfx('nope');restart(b,'shiver');no.disabled=true;
       move(foe,58,39,-26,240);
       later(270,()=>{if(!done){move(foe,72,44,12,260);no.disabled=false}});
       later(1650,()=>{if(!done&&reply===n)line('HELP?')});
@@ -2531,7 +2558,7 @@ function cursorWorld(p){
   }
   function registerWheel(){
     if(!active||off||zooming)return;
-    taskWheel=true;if(taskStage===3)nextTask();
+    if(!taskWheel&&taskStage<3)discover('wheel');taskWheel=true;if(taskStage===3)nextTask();
   }
 
   const portal=make('button','cursor-portal','↗ OPEN EXTERNAL PAGE');portal.hidden=true;field.append(portal);
@@ -2552,7 +2579,7 @@ function cursorWorld(p){
   inspectProp(windowProp,'Look through the window',()=>{
     timeline.window=true;sfx('tick');
     if(timeline.light==='off'){
-      timeline.visitor=true;house.classList.add('visitor-seen');const t=++visitorTicket;
+      timeline.visitor=true;discover('visitor');house.classList.add('visitor-seen');const t=++visitorTicket;
       note('...that’s not a reflection.',2400);sfx('creak',.38);
       later(1900,()=>{if(t===visitorTicket)house.classList.remove('visitor-seen')});
     }else note('We’re on the ground floor. Somehow.',2100);
@@ -2664,7 +2691,7 @@ function cursorWorld(p){
   left.onclick=()=>{if(open)knock();else if(!surfaceTaskClick())surfaceClick()};
   pointer.onclick=()=>{if(!surfaceTaskClick())surfaceClick()};close.onclick=()=>zoom(false);right.onclick=()=>{if(open)knock();else surfaceClick()};
   listen(field,'pointermove',e=>{if(e.pointerType!=='mouse'||!active||open||off||zooming)return;const rect=field.getBoundingClientRect();const nx=clamp((e.clientX-rect.left)/rect.width,.11,.89),ny=clamp((e.clientY-rect.top)/rect.height,.23,.87);moveBy((nx-cx)*rect.width/1.65,(ny-cy)*rect.height/1.65)});
-  listen(field,'click',e=>{if(e.detail===0||!active||open||off||zooming||e.target===pointer||pointer.contains(e.target))return;if(e.target.closest('.mouse-test')){if(!surfaceTaskClick())surfaceClick()}});
+  listen(field,'click',e=>{if(e.detail===0||!active||open||off||zooming||e.target===pointer||pointer.contains(e.target))return;if(e.target.closest('.mouse-test')){const direct=e.target.closest('[data-mouse-target]');if(e.pointerType==='mouse'&&direct){activateTarget(direct)}else if(!surfaceTaskClick())surfaceClick()}});
   get('.power-btn').onclick=power;
   house.onclick=knock;house.onkeydown=e=>{if(e.target===house&&(e.key==='Enter'||e.key===' ')){e.preventDefault();knock()}};
   function scroll(dy){
@@ -2844,7 +2871,7 @@ function cursorWorld(p){
         drawToy(end?`<path d="M233 162Q217 139 240 129Q242 103 274 111Q302 88 316 120Q350 122 345 151Q344 166 321 166Z" fill="#9096b8"/><path d="M239 177L229 190M260 182L247 202M291 177L281 191M309 180L294 204M334 180L322 197" stroke="#4987ed" stroke-width="7"/>`:
         `<circle cx="284" cy="147" r="37" fill="#ffca37"/><path d="M284 93V84M284 201V210M230 147H221M338 147H347M247 110L239 102M321 110L329 102M248 184L241 191M320 184L327 191"/><path d="M252 138H316M256 138Q264 169 280 138M287 138Q297 169 311 138" fill="#241f30"/>`);
         sfx(end?'spit':'sparkle');
-        if(end&&timeline.plant===1){timeline.plant=2;house.classList.add('plant-grown');later(300,()=>{if(life==='alive')sfx('sparkle')})}
+        if(end&&timeline.plant===1){timeline.plant=2;discover('kevin');house.classList.add('plant-grown');later(300,()=>{if(life==='alive')sfx('sparkle')})}
       }else if(episode==='saucer'){
         drawToy(`<path d="M267 151L89 216L144 251L300 156" fill="#7cfada" stroke="none" opacity=".55"/><path d="M247 140Q247 99 285 99Q321 99 322 140" fill="#95fce1"/><ellipse cx="285" cy="145" rx="60" ry="15" fill="#a2a3cb"/><path d="M249 145H251M283 147H285M317 145H319" stroke="#fff393" stroke-width="7"/>`);
         if(end){
@@ -2933,14 +2960,17 @@ function cursorWorld(p){
 /* Chapter IV — a fictional site inside the site. No network or shared forum. */
 function archive(){
   phase=4;stage.dataset.phase=4;
-  const {msg,foot}=storyScene('archive');msg.remove();foot.remove();
+  const {msg,foot}=storyScene('archive');msg.remove();foot.remove();discover('archive');replay.classList.remove('show');
   storyLayer.classList.add('archive-layer');document.body.classList.add('archive-mode');
   disposeScene=()=>document.body.classList.remove('archive-mode');
   const shell=make('section','archive-shell');
   shell.innerHTML='<header class="ar-head"><span class="ar-brand">N<span>Ø</span>RMAL<span class="ar-dot">.</span></span><span class="ar-status">● INTERNAL NETWORK</span></header><nav class="ar-nav" aria-label="Internal website"><button data-page="home">Home</button><button data-page="forum">Forum</button><button data-page="files">Files</button><button data-page="door">?</button></nav><main class="ar-content" aria-live="polite"></main><footer class="ar-foot"><span>FICTIONAL NETWORK · LOCAL SESSION</span><button class="ar-replay">Return to surface ↗</button></footer>';
   storyLayer.append(shell);
   const content=shell.querySelector('.ar-content'),tabs=[...shell.querySelectorAll('[data-page]')];
-  let page='home',thread=null,seen=new Set(),doorOpen=false,denials=0;
+  let page='home',thread=null,seen=new Set(),doorOpen=false,denials=0,logoTaps=0;
+  const brand=shell.querySelector('.ar-brand');brand.setAttribute('role','button');brand.tabIndex=0;brand.setAttribute('aria-label','NØRMAL');
+  function brandClick(){if(++logoTaps===3){discover('logo');audio.init();sfx('blip');go('anomalies')}}
+  brand.onclick=brandClick;brand.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();brandClick()}};
   const coffee=timeline.coffee==='spilled',dark=timeline.light==='off',portrait=timeline.portrait;
   const posts=[
     {user:'cursor_tenant',title:'Someone is living inside my mouse.',body:'I opened the cursor. There was a whole apartment. '+(dark?'Someone turned off the light. I think they knew.':'The lamp was still on. Nobody was home.')},
@@ -2954,7 +2984,12 @@ function archive(){
   function add(tag,cl,value){const el=make(tag,cl);el.textContent=value;content.append(el);return el}
   function render(){
     content.replaceChildren();content.scrollTop=0;tabs.forEach(t=>{t.classList.toggle('selected',t.dataset.page===page);t.setAttribute('aria-current',t.dataset.page===page?'page':'false')});
-    if(page==='home'){
+    if(page==='anomalies'){
+      add('small','ar-kicker','UNINDEXED / LOCAL MEMORY');add('h1','','Things that shouldn’t happen.');
+      const count=anomalyIds.filter(id=>discoveries[id]).length;add('p','','Confirmed anomalies: '+count+' / '+anomalyIds.length);
+      anomalyIds.forEach((id,i)=>{const row=add('div','ar-anomaly',String(i+1).padStart(2,'0')+'  '+(discoveries[id]?anomalyNames[id]:'············'));row.classList.toggle('found',!!discoveries[id])});
+      content.append(button('Return to directory',()=>go('home')));
+    }else if(page==='home'){
       add('small','ar-kicker','DIRECTORY / 000');
       add('h1','','Welcome back.');add('p','','You found the other side of a perfectly normal website.');
       add('div','ar-alert','NOTICE: '+(coffee?'One coffee-related incident has been attached to this session.':'No coffee-related incidents have been reported.'));
@@ -2972,7 +3007,7 @@ function archive(){
     }else{
       add('small','ar-kicker','RESTRICTED / UNKNOWN LOCATION');
       if(!doorOpen){add('h1','','A door that shouldn’t exist.');add('p','','Archived records verified: '+[0,1,2].filter(i=>seen.has(i)).length+' / 3');content.append(button('Request access',()=>{if([0,1,2].every(i=>seen.has(i))){doorOpen=true;storyName='archive-unlocked';sfx('sparkle');render()}else{denials++;const alert=content.querySelector('.ar-alert');alert.textContent=denials>1?'Read all three threads. Not just the titles.':'ACCESS DENIED · Incomplete records';sfx('nope')}}));add('div','ar-alert','No permission on file.')}
-      else{add('h1','','You are not the first.');add('p','','The red button was never trying to escape you. It was trying to escape this place.');add('div','ar-alert','DIRECTORY 02 · CONNECTION ESTABLISHED');add('p','ar-muted','End of the current chapter. More doors will appear.');}
+      else{add('h1','','You are not the first.');add('p','','The red button was never trying to escape you. It was trying to escape this place.');add('div','ar-alert','DIRECTORY 02 · CONNECTION ESTABLISHED');add('p','ar-muted','This is where the records stop. It doesn’t mean you found everything.');content.append(button('Inspect unindexed records',()=>go('anomalies')));}
     }
   }
   function go(p){page=p;thread=null;storyName='archive-'+p;render()}
