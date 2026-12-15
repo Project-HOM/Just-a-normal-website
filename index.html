@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.19.0">
+<meta name="version" content="0.20.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -682,6 +682,13 @@ body.archive-mode{touch-action:pan-y}
 .house .window-visitor{transition:opacity .14s;pointer-events:none}
 .house .room-window,.house .tenant,.house .plant{cursor:pointer}
 @media(prefers-reduced-motion:reduce){.house .plant-bloom,.house .plant-flower,.house .window-visitor{transition:none}}
+/* 0.20 — attached cartoon arm and visible physical press */
+.emergency-arm20{position:absolute;inset:0;z-index:8;pointer-events:none}
+.emergency-arm20 svg{display:block;width:100%;height:100%;overflow:visible}
+.emergency-arm20 .arm-outline{fill:none;stroke:#262222;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.emergency-arm20 .arm-light{fill:none;stroke:#f2eee9;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
+.emergency-arm20 .arm-shoulder{fill:#f33420;stroke:#262222;stroke-width:2}
+.s-case .emergency-latched{animation:none!important;transition:none;transform:translateY(4px) scale(1.03,.96)}
 </style>
 </head>
 <body>
@@ -1960,16 +1967,32 @@ function finale(){
     later(450,()=>{box.classList.add('on');sfx('clunk');setLine(msg,'You really wanna press buttons?')});
     later(1150,()=>{box.classList.add('open');sfx('switchFlip');mini.classList.add('glow');setLine(msg,'Watch this.');audio.loop('rumble');audio.loopGain('rumble',.12)});
     later(1850,()=>{setLine(msg,'',{mute:true});audio.stopAll();
-      const stageRect=storyLayer.getBoundingClientRect(),a=centre(b),t=centre(mini);
-      const hand=make('div','emergency-hand');storyLayer.append(hand);
-      const sx=a.r-stageRect.left-8,sy=a.y-stageRect.top,ex=t.x-stageRect.left,ey=t.y-stageRect.top;
-      const dx=ex-sx,dy=ey-sy,ang=Math.atan2(dy,dx)*180/Math.PI;
-      hand.style.left=sx+'px';hand.style.top=sy+'px';hand.style.width=Math.hypot(dx,dy)+'px';hand.style.setProperty('--angle',ang+'deg');
-      hand.classList.add('windup');
-      anim(p,[{transform:'none'},{transform:'rotate(-12deg) translateX(-8px) scale(.96,1.04)'},{transform:'rotate(8deg) translateX(4px) scale(1.04,.96)'}],{duration:900,fill:'forwards',easing:'ease-in-out'});
-      later(900,()=>{
-        hand.classList.remove('windup');hand.classList.add('strike');mini.classList.remove('glow');mini.classList.add('emergency-latched');S.slam();sfx('down');
-        const origin={x:ex,y:ey},wave=make('div','reality-wave');wave.style.left=ex+'px';wave.style.top=ey+'px';storyLayer.append(wave);
+      const hand=make('div','emergency-arm20','<svg aria-hidden="true"><path class="arm-outline"/><path class="arm-light"/><circle class="arm-shoulder" r="5"/><g class="arm-glove"><path d="M-9 -25 Q-15 -28 -15 -19 L-15 -12 Q-13 -6 -5 -8 L-5 -3 Q-5 2 0 2 Q5 2 5 -3 L5 -15 Q12 -12 14 -18 Q16 -25 10 -30 Q4 -35 -3 -31Z" fill="#fffdf8" stroke="#262222" stroke-width="2.8" stroke-linejoin="round"/><path d="M-9 -25 L6 -29 L10 -22 L-5 -19Z" fill="#f33a22" stroke="#262222" stroke-width="2.4" stroke-linejoin="round"/><path d="M-10 -15Q-7 -12 -5 -15M5 -15L5 -20" stroke="#a9a4a8" stroke-width="1.5" fill="none"/></g></svg>');storyLayer.append(hand);
+      const outline=hand.querySelector('.arm-outline'),light=hand.querySelector('.arm-light'),glove=hand.querySelector('.arm-glove'),shoulder=hand.querySelector('.arm-shoulder');
+      function armFrame(progress){
+        const rect=storyLayer.getBoundingClientRect(),a=centre(b),t=centre(mini);
+        const sx=a.r-rect.left-7,sy=a.y-rect.top+5,tx=t.x-rect.left,ty=t.y-rect.top;
+        const u=Math.min(1,progress/.69),reach=u*u*(3-2*u),strike=Math.max(0,(progress-.69)/.31);
+        const lift=Math.min(46,Math.max(28,a.h*.48));
+        const hx=sx+(tx-sx)*reach,hy=sy+(ty-sy-lift)*reach+lift*strike*strike;
+        const wristY=hy-26;
+        const elbowX=sx+(hx-sx)*.44,elbowY=Math.min(sy-8,wristY-9)-12*reach;
+        const d='M '+sx+' '+sy+' Q '+elbowX+' '+elbowY+' '+hx+' '+wristY;
+        outline.setAttribute('d',d);light.setAttribute('d',d);
+        shoulder.setAttribute('cx',sx);shoulder.setAttribute('cy',sy);
+        glove.setAttribute('transform','translate('+hx+' '+hy+')');
+        return {x:tx,y:ty};
+      }
+      armFrame(0);
+      anim(p,[{transform:'none'},{transform:'rotate(-9deg) translateX(-5px) scale(.98,1.03)'},{transform:'none'}],{duration:820,easing:'ease-in-out'});
+      if(!reduced){for(let i=1;i<30;i++)later(i*28,()=>armFrame(i/30))}
+      else armFrame(.69);
+      later(570,()=>sfx('fwip',.5));
+      later(850,()=>{
+        const origin=armFrame(1),ex=origin.x,ey=origin.y;
+        mini.classList.remove('glow');mini.classList.add('emergency-latched');S.slam();sfx('down');
+        glove.setAttribute('transform','translate('+ex+' '+(ey+4)+')');
+        const wave=make('div','reality-wave');wave.style.left=ex+'px';wave.style.top=ey+'px';storyLayer.append(wave);
         later(240,()=>{setLine(msg,'…',{mute:true});S.crack();const cracks=fracture(origin);
           later(720,()=>{restart(b,'shiver');audio.loop('rumble');audio.loopGain('rumble',.35);S.crack();cracks.classList.add('charged')});
           later(1350,()=>{hand.remove();breakReality({wrap,p,b,box,cracks,msg})});
@@ -2852,6 +2875,7 @@ resize();reset();
 if(location.hash==='#evil-finger')fakeSurface(true);
 if(location.hash==='#behind')room();
 if(location.hash==='#archive')archive();
+if(location.hash==='#finale'){phase=4;stage.dataset.phase=4;finale()}
 if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
   get st(){return{scene:storyName,phase,x,y,vx,vy,z,mood,energy,heat,man:man&&man.name,hat:hat.state,live:live.size,P:{...P},lastMan:lastMan.slice(),runs}},
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,
