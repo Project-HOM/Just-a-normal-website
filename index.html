@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.30.0">
+<meta name="version" content="0.31.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -772,6 +772,19 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .opening-fault #cap{filter:saturate(.25) brightness(.75);transition:filter .12s}
 .opening-parcel{position:absolute;width:42px;height:34px;transform:translate(-50%,-50%) rotate(-7deg);border:1px solid #9c724c;border-radius:4px;background:linear-gradient(120deg,#e9bd89,#c8935d);box-shadow:0 4px 5px #0002;pointer-events:none}
 .opening-parcel i{position:absolute;left:45%;top:0;width:10%;height:100%;background:#ffe5a7}
+/* 0.31 — optional prop reactions and mechanical polish */
+.optional-prop{cursor:pointer;pointer-events:auto!important}
+.optional-prop:focus-visible{outline:2px solid #7765df;outline-offset:3px}
+.s-umb.folded{transform:scaleX(.22) rotate(-8deg)}
+.vacation81[data-weather=breezy] .s-umb:not(.flip):not(.folded){animation:resortBreeze 3.8s ease-in-out infinite}
+@keyframes resortBreeze{0%,100%{rotate:-2deg}50%{rotate:3deg}}
+.vacation81[data-weather=golden] .s-sun:not(.eclipsed){background:radial-gradient(circle,#fff6ba,#ffad49);box-shadow:0 0 34px #ffae6680}
+.ufo-planet{position:absolute;top:24%;left:58%;width:17%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 26%,#b5f5ff,#4779b5 58%,#253b65);opacity:.28;transition:opacity .3s,scale .4s}
+.ufo-window.planet-seen .ufo-planet{opacity:1;scale:1.35;box-shadow:0 0 10px #c5eaff88}
+.safe-rating.optional-prop{z-index:2}
+.s-dial:not(.drag){transition:transform .19s cubic-bezier(.2,.8,.25,1)}
+.s-dial:not(.drag) b{transition:transform .19s cubic-bezier(.2,.8,.25,1)}
+@media(prefers-reduced-motion:reduce){.vacation81[data-weather=breezy] .s-umb{animation:none!important}.s-dial,.s-dial b,.ufo-planet{transition:none!important}}
 </style>
 </head>
 <body>
@@ -817,9 +830,9 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none'}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0}}
 let timeline=freshTimeline();
-const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking'};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
 function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
@@ -1871,6 +1884,12 @@ function storyClick(b,fn){
   b.onpointercancel=b.onpointerleave=()=>{b.__d=0};
   b.onclick=()=>{if(b.disabled||!storyLayer.contains(b))return;audio.init();if(!b.__d)sfx('down');b.__d=0;sfx('up');fn()};
 }
+// Optional props never advance a mandatory scene or consume the main button click.
+function optionalProp(el,label,action){
+  el.classList.add('optional-prop');el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',label);
+  const run=e=>{e.stopPropagation();if(!storyLayer.contains(el))return;audio.init();action()};
+  el.onclick=run;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();run(e)}};
+}
 const centre=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height,l:r.left,r:r.right,t:r.top,b:r.bottom}};
 
 /* E · faster, interactive comedy scenes */
@@ -1886,6 +1905,7 @@ function gagLawyer(next){
   paper.append(stamp);p.append(wig,brief);
   paper.setAttribute('role','button');paper.tabIndex=0;paper.setAttribute('aria-label','Inspect court document');bench.append(p,plate,hammer);g.append(bench,paper);storyLayer.append(g);
   let act=0,done=false,inspected=false;
+  optionalProp(hammer,'Judge’s gavel',()=>{if(done||!g.classList.contains('ready')||timeline.gavel)return;timeline.gavel=true;playStyle.inspections++;discover('gavel');restart(hammer,'bang');sfx('thud',.12);setLine(msg,'I am supposed to do that.',{mute:true});});
   function inspectEvidence(){if(done||inspected||!g.classList.contains('ready'))return;inspected=true;timeline.courtRead=true;playStyle.inspections++;discover('appeal');audio.init();sfx('stamp');paper.querySelector('span').textContent='Evidence: the judge is also the plaintiff.';setLine(msg,'You weren’t supposed to read that.',{mute:true});}
   paper.onclick=inspectEvidence;paper.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectEvidence()}};
   b.setAttribute('aria-label','Challenge the button judge');
@@ -1894,7 +1914,7 @@ function gagLawyer(next){
   later(620,()=>{g.classList.add('ready');sfx('unfold')});
   const verdict=()=>{
     if(done)return;done=true;b.disabled=true;g.classList.add('dismissed');stamp.textContent='CASE DISMISSED';
-    setLine(msg,'Wait. I am the judge?!',{mute:true});sfx('nope');restart(b,'shiver');wig.classList.add('fly');
+    setLine(msg,timeline.gavel?'Fine. You can have the court.':inspected?'Objection. Against myself.':'Wait. I am the judge?!',{mute:true});sfx('nope');restart(b,'shiver');wig.classList.add('fly');
     later(1150,next);
   };
   storyClick(b,()=>{
@@ -1914,12 +1934,14 @@ function gagVacation(next){
   const lounger=make('div','vac-lounger'),drink=make('div','s-drink'),towel=make('div','s-towel'),tag=make('div','vac-tag','DO NOT DISTURB');
   p.classList.add('vac-guest');p.append(towel,lounger,drink);beach.append(sea,sun,umb,sand,p,tag,ad);storyLayer.append(beach);
   let done=false,eclipsed=false;
+  const resortWeather=pick(['calm','breezy','golden']);beach.dataset.weather=resortWeather;
+  optionalProp(umb,'Beach umbrella',()=>{if(done)return;timeline.shade=true;playStyle.inspections++;discover('shade');const closed=umb.classList.toggle('folded');sfx('fwip',.5);setLine(msg,closed?'I am turning into a tomato.':'Shade. Finally.',{mute:true});});
   sun.setAttribute('role','button');sun.tabIndex=0;sun.setAttribute('aria-label','Sun');
   function eclipse(){if(done||eclipsed)return;eclipsed=true;timeline.eclipse=true;playStyle.inspections++;discover('sun');audio.init();sun.classList.add('eclipsed');beach.classList.add('eclipse-beach');sfx('fwip');setLine(msg,'I paid extra for the sun.',{mute:true});}
   sun.onclick=eclipse;sun.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();eclipse()}};
   later(8200,()=>{if(!done&&!eclipsed){discover('patience');setLine(msg,'Wait. Are you actually letting me relax?',{mute:true});sfx('sparkle',.35)}});
   b.style.animation='s-sway 3.4s ease-in-out infinite';
-  later(650,()=>{if(!done){ad.classList.add('depart');if(!eclipsed)setLine(msg,pick(['Finally. Peace.','No notifications. No fingers.','This is the life.']),{mute:true});sfx('sparkle')}});
+  later(650,()=>{if(!done){ad.classList.add('depart');if(!eclipsed&&!timeline.shade)setLine(msg,pick(['Finally. Peace.','No notifications. No fingers.','This is the life.']),{mute:true});sfx('sparkle')}});
   later(1050,()=>{if(!done)sfx('whistle',680,780,.32,.022)});
   storyClick(b,()=>{
     if(done)return;done=true;b.disabled=true;b.style.animation='';ad.classList.add('depart');
@@ -1928,7 +1950,7 @@ function gagVacation(next){
     const c=centre(b);
     for(let i=0;i<5;i++)fx('puff',c.x+rand(-30,30),c.b-6,{dy:-18,dx:rand(-35,35),d:.55,bg:'#e8c97d'},storyLayer);
     anim(p,[{transform:'none'},{transform:'translateY(-13px) rotate(13deg)',offset:.28},{transform:'translateY(5px) rotate(-8deg) scale(1.05,.94)',offset:.7},{transform:'none'}],{duration:570,easing:'ease-out'});
-    setLine(msg,eclipsed?'FIRST THE SUN. NOW THIS.':pick(['I JUST CHECKED IN.','THAT WAS NON-REFUNDABLE.','I HAD ONE DAY OFF.']),{mute:true});
+    setLine(msg,eclipsed?'FIRST THE SUN. NOW THIS.':timeline.shade?'I EVEN LOST MY SHADE.':pick(['I JUST CHECKED IN.','THAT WAS NON-REFUNDABLE.','I HAD ONE DAY OFF.']),{mute:true});
     later(1250,next);
   });
 }
@@ -1940,10 +1962,11 @@ function clones(next){
   const grid=make('div','s-grid'),items=[];let real=null,hat=null,done=false,misses=0,cycle=0;const ti=cloneDeck();
   function shuffleGrid(partial){
     const live_=items.filter(b=>!b.disabled),first=new Map(live_.map(b=>[b,b.getBoundingClientRect()]));
-    const slots=items.slice().sort((a,b)=>(+a.style.order)-(+b.style.order));
+    const slots=live_.slice().sort((a,b)=>(+a.style.order)-(+b.style.order)),orders=slots.map(b=>b.style.order);
+    if(slots.length<2)return;
     if(partial){for(let k=0;k<3;k++){const i=Math.floor(Math.random()*slots.length),j=Math.floor(Math.random()*slots.length);[slots[i],slots[j]]=[slots[j],slots[i]]}}
     else for(let i=slots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
-    slots.forEach((b,i)=>b.style.order=String(i));sfx('fwip');
+    slots.forEach((b,i)=>b.style.order=orders[i]);sfx('fwip');
     if(reduced)return;
     live_.forEach(b=>{const a=first.get(b),c=b.getBoundingClientRect(),dx=a.left-c.left,dy=a.top-c.top;if(dx||dy)anim(b,[{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:440,easing:'cubic-bezier(.3,1.25,.5,1)'})});
   }
@@ -1983,11 +2006,11 @@ function clones(next){
       if(done)return;
       if(b===real){
         done=true;if(!misses)discover('clone');items.forEach(el=>{el.disabled=true;if(el.getAnimations)el.getAnimations().forEach(a=>a.cancel())});hat.classList.remove('hide','peek');foot.textContent='';real.classList.remove('cough');
-        setLine(msg,'Seriously? There were sixteen of us.',{mood:'annoyed'});sfx('sparkle');
+        setLine(msg,misses===0?'FIRST TRY?!':misses>=10?'You could have just asked.':pick(['Seriously? There were sixteen of us.','Who gave me away?','That was my best disguise.']),{mood:'annoyed'});sfx('sparkle');
         items.filter(el=>el!==real&&!el.classList.contains('pop')).forEach((el,k)=>later(k*28,()=>{el.classList.add('pop');if(k%3===0)sfx('pop')}));
         restart(real,'hop');later(1150,next);
       }else{
-        misses++;b.disabled=true;b.classList.add('pop');sfx('pop');
+        misses++;timeline.cloneMisses++;b.disabled=true;b.classList.add('pop');sfx('pop');
         if(misses===3)setLine(msg,'Not even close.',{mood:'confident'});
         if(misses===4){foot.textContent='Listen for the tiny cough.';restart(real,'cough');sfx('coughHint');later(600,()=>real.classList.remove('cough'))}
         if(misses===6)setLine(msg,'You are doing great. (You are not.)',{mood:'sly'});
@@ -2029,11 +2052,14 @@ function ufoInspection(next,p){
   header.querySelector('small').textContent='SECTOR '+String(Math.floor(rand(1,99))).padStart(2,'0');
   machine.append(p,pad,scan,arm);cabin.append(window_,header,alienL,alienR,machine,status,hatch);storyLayer.append(cabin);
   audio.loop('ufo');audio.loopGain('ufo',.16);
+  const planet=make('i','ufo-planet');window_.append(planet);
+  const scanVariant=pick(['UNAUTHORIZED STACKING','DUPLICATE BUTTON DETECTED','HAT LICENSE MISSING']);
+  optionalProp(window_,'Look through spacecraft window',()=>{if(timeline.ufoWindow)return;timeline.ufoWindow=true;playStyle.inspections++;discover('ufoWindow');window_.classList.add('planet-seen');sfx('blip',.3);});
   later(160,()=>{machine.classList.add('scanning');sfx('blip')});
   later(550,()=>{label.textContent='RED BUTTON';meta.textContent='OBJECT 01 · VERIFIED';sfx('detent')});
   later(1120,()=>{machine.classList.add('hat-scan');label.textContent='HAT: ALSO A BUTTON';meta.textContent='OBJECT 02 · CONFLICT';sfx('blip')});
   later(1750,()=>{
-    cabin.classList.add('error');machine.classList.remove('scanning');label.textContent='UNAUTHORIZED STACKING';meta.textContent='CLASSIFICATION FAILED';sfx('nope');restart(b,'shiver');
+    cabin.classList.add('error');machine.classList.remove('scanning');label.textContent=scanVariant;meta.textContent='CLASSIFICATION FAILED';sfx('nope');restart(b,'shiver');
   });
   later(2370,()=>{
     label.textContent='REJECTED';meta.textContent='RETURN TO SENDER';cabin.classList.add('reject');sfx('stamp');
@@ -2070,6 +2096,7 @@ function safe(next){
   cup.type='button';cup.disabled=true;cup.setAttribute('aria-label','Touch the coffee cup');
   const stain=make('i','coffee-stain'),plate=make('div','safe-rating','MINIMUM SECURITY · ★☆☆☆☆');inside.append(stain,plate);
   for(let i=0;i<2;i++){const s=make('i','s-steam');s.style.left=(8+i*9)+'px';s.style.top='-8px';s.style.animationDelay=(i*.9)+'s';cup.append(s)}
+  optionalProp(plate,'Safe manufacturer rating',()=>{if(!opened||timeline.seal)return;timeline.seal=true;playStyle.inspections++;discover('seal');plate.textContent='WARRANTY VOID IF OPENED';sfx('tick');setLine(msg,'Great. There goes the warranty.',{mute:true});});
   g.append(p,cup);inside.append(g);b.disabled=true;
   storyClick(cup,()=>{
     if(!opened||timeline.coffee==='spilled')return;
@@ -2081,14 +2108,14 @@ function safe(next){
   vault.append(inside,door,make('i','s-hinge a'),make('i','s-hinge b'));storyLayer.append(vault);
   const sizeDial=()=>{if(dial.isConnected)dial.style.setProperty('--R',(dial.offsetWidth*.4).toFixed(1))};sizeDial();
   const safeResize=new AbortController();window.addEventListener('resize',sizeDial,{signal:safeResize.signal});disposeScene=()=>safeResize.abort();
-  const targets=safeCombo();let value=Math.floor(Math.random()*10);if(value===targets[0])value=(value+3)%10;
+  const targets=safeCombo();let value=Math.floor(Math.random()*10);if(value===targets[0])value=(value+3)%10;let rotation=-value*36;
   let step=0,pointer=null,lastAngle=0,acc=0,opened=false;const label=dial.querySelector('b');
-  function show(){dial.style.transform='rotate('+(-value*36)+'deg)';label.style.transform='rotate('+(value*36)+'deg)';label.textContent=value}
+  function show(){dial.style.transform='rotate('+rotation+'deg)';label.style.transform='rotate('+(-rotation)+'deg)';label.textContent=value}
   function hintText(){foot.textContent=step<3?'CODE '+(step+1)+'/3 · '+targets[step]+' · Press OK':'';ok.classList.toggle('match',!opened&&value===targets[step]);}
-  function turn(d){if(opened)return;value=(value+d+10)%10;show();sfx('tick');if(value===targets[step])sfx('detent');hintText()}
+  function turn(d){if(opened)return;value=(value+d+10)%10;rotation-=d*36;show();sfx('tick');if(value===targets[step])sfx('detent');hintText()}
   function check(){
     if(opened)return;
-    if(value!==targets[step]){setLine(msg,pick(['Still locked.','Nope.','Minimum security, remember?']),{mute:true});sfx('nope');restart(vault,'shake');const l=leds.children[Math.min(step,2)];l.classList.add('bad');later(420,()=>l.classList.remove('bad'));return}
+    if(value!==targets[step]){timeline.safeErrors++;setLine(msg,timeline.safeErrors>=3?'It is literally written below.':pick(['Still locked.','Nope.','Minimum security, remember?']),{mute:true});sfx('nope');restart(vault,'shake');const l=leds.children[Math.min(step,2)];l.classList.add('bad');later(420,()=>l.classList.remove('bad'));return}
     leds.children[step].classList.add('ok');step++;sfx('detent');later(70,()=>sfx('detent'));
     if(step<3){setLine(msg,'...',{mute:true});hintText();return}
     opened=true;left.disabled=right.disabled=ok.disabled=dial.disabled=true;foot.textContent='';setLine(msg,'',{mute:true});
@@ -2732,6 +2759,7 @@ function cursorWorld(p){
   function syncPortal(){portal.hidden=!(portalReady&&active&&open&&!off&&!zooming&&life==='alive');}
   function inspectProp(el,label,action){el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label',label);el.classList.add('inspectable');el.addEventListener('click',e=>{e.stopPropagation();if(active&&open&&!off&&!zooming&&life==='alive'){playStyle.inspections++;audio.init();action()}});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})}
   inspectProp(lamp,'Switch the lamp',()=>{const dark=timeline.light!=='off';timeline.light=dark?'off':'on';house.classList.toggle('lights-out',dark);sfx('switchFlip');note(dark?'Well. Now they can’t see us.':'Oh good. Electricity.',2100)});
+  inspectProp(mug,'Inspect the mug',()=>{if(!timeline.roomMug){timeline.roomMug=true;discover('roomMug');sfx('clunk',.22);note(coffeeEcho?'Please. Not the coffee again.':'World’s smallest coffee break.',2200);if(!reduced)anim(mug,[{rotate:'0deg'},{rotate:'-10deg'},{rotate:'0deg'}],{duration:380})}else note('It is still coffee.',1400)});
   inspectProp(pic,'Inspect the picture',()=>{timeline.portrait=true;sfx('tick');note('That’s the previous owner. He never moved out.',2400);pic.classList.add('portrait-seen')});
   const windowProp=get('.room-window');
   let plantTaps=0,visitorTicket=0;
@@ -3152,6 +3180,7 @@ function archive(){
     {user:'previous_owner',title:'Please stop pressing the red button.',body:portrait?'You looked at my photograph. Good. Remember that face.':'I used to live inside the cursor. Nobody looks at the picture anymore.'}
   ];
   if(timeline.courtRead||timeline.eclipse||timeline.receipt)posts.push({user:'incident_review',title:'Unusual complaints from the surface',body:[timeline.courtRead?'The evidence file was opened without the judge’s permission.':'',timeline.eclipse?'A resort has submitted a missing-sun report.':'',timeline.receipt?'A customs return receipt is being disputed.':''].filter(Boolean).join(' ')});
+  if(timeline.gavel||timeline.shade||timeline.ufoWindow||timeline.seal||timeline.roomMug)posts.push({user:'quality_control',title:'Miscellaneous property damage',body:[timeline.gavel?'Unauthorized operation of judicial equipment.':'',timeline.shade?'Resort shade equipment interfered with.':'',timeline.ufoWindow?'A planet was identified by a passenger.':'',timeline.seal?'The safe warranty is no longer valid.':'',timeline.roomMug?'The apartment’s coffee inventory was inspected.':''].filter(Boolean).join(' ')});
   if(timeline.openingIncident==='double')posts.push({user:'copy_02',title:'There were two of us.',body:'One appeared before the clone army. That was not part of the plan.'});
   if(timeline.visitor)posts.push({user:'outside_the_window',title:'I saw you too.',body:'The light went out. You looked through the window. I looked back. Please leave it off.'});
   if(timeline.plant===2)posts.push({user:'kevin',title:'🌱',body:'Thank you for the rain. I can reach the window now.'});
@@ -3181,7 +3210,7 @@ function archive(){
       }else{const post=posts[thread];add('h1','',post.title);add('small','ar-kicker','@'+post.user+' / fictional post');add('p','ar-message',post.body);add('p','ar-muted','[This discussion has been archived.]');content.append(button('← All threads',()=>{thread=null;render()}))}
     }else if(page==='files'){
       add('small','ar-kicker','LOCAL SESSION / INCIDENT REPORT');add('h1','','It remembers.');
-      [['SAFE',coffee?'CUP SPILLED':'CUP LEFT ALONE'],['HELP',timeline.refusals+' REFUSALS'],['CURSOR LIGHT',timeline.light.toUpperCase()],['PORTRAIT',portrait?'INSPECTED':'UNSEEN'],['PLANT',['UNSEEN','NAMED','BLOOMING'][timeline.plant]],['WINDOW',timeline.visitor?'CONTACT':timeline.window?'INSPECTED':'UNSEEN'],['OCCUPANT CHANGES',String(timeline.tenants)],['RECURSION',timeline.loop?'RESOLVED':'UNSEEN']].forEach(([k,v])=>{const row=make('div','ar-record');const a=make('span',''),b=make('b','');a.textContent=k;b.textContent=v;row.append(a,b);content.append(row)});
+      [['SAFE',coffee?'CUP SPILLED':'CUP LEFT ALONE'],['HELP',timeline.refusals+' REFUSALS'],['CURSOR LIGHT',timeline.light.toUpperCase()],['PORTRAIT',portrait?'INSPECTED':'UNSEEN'],['PLANT',['UNSEEN','NAMED','BLOOMING'][timeline.plant]],['WINDOW',timeline.visitor?'CONTACT':timeline.window?'INSPECTED':'UNSEEN'],['OCCUPANT CHANGES',String(timeline.tenants)],['RECURSION',timeline.loop?'RESOLVED':'UNSEEN'],['CLONE MISMATCHES',String(timeline.cloneMisses)],['SAFE ERRORS',String(timeline.safeErrors)]].forEach(([k,v])=>{const row=make('div','ar-record');const a=make('span',''),b=make('b','');a.textContent=k;b.textContent=v;row.append(a,b);content.append(row)});
       add('p','ar-muted','These are fictional story flags from this playthrough, not personal data.');
     }else{
       add('small','ar-kicker','RESTRICTED / UNKNOWN LOCATION');
