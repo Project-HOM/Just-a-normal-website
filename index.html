@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.7.0">
+<meta name="version" content="0.7.1">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff;overscroll-behavior:none}
+html,body{color-scheme:only light;margin:0;width:100%;height:100%;overflow:hidden;background:#fff;overscroll-behavior:none}
 body{font-family:Arial,Helvetica,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 #stage{position:fixed;inset:0;isolation:isolate;overflow:hidden;background:#fff}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 
 /* ───────────── the button (actor) ───────────── */
 #actor{position:absolute;top:0;left:0;width:110px;height:110px;margin:-55px 0 0 -55px;will-change:transform;pointer-events:none;z-index:3;
-  --color:#ef253b;--dark:#a20820;--light:#ff5965;--leg:#26232a;--detail:1}
+  --color:#f20c23;--dark:#b2081b;--light:#ff4652;--leg:#26232a;--detail:1}
 #shadow{position:absolute;left:15px;top:88px;width:80px;height:16px;border-radius:50%;background:#000;filter:blur(8px);opacity:.2;transform-origin:50% 50%}
 #legs{position:absolute;left:0;top:72px;width:110px;height:55px;overflow:visible;stroke:var(--leg);stroke-width:6.5;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;pointer-events:none}
 #actor.running #legs,#actor.sneak #legs{opacity:1}
@@ -30,7 +31,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #rim{position:absolute;inset:7px 0 5px;border-radius:50%;background:linear-gradient(170deg,var(--light),var(--color) 40%,var(--dark));opacity:var(--detail)}
 #cap{position:absolute;inset:0 3px 12px;border-radius:50%;background:var(--color);will-change:transform,background}
 #cap::before{content:'';position:absolute;inset:0;border-radius:inherit;
-  background:radial-gradient(ellipse at 32% 15%,#ffffff45,transparent 58%),linear-gradient(180deg,var(--light),var(--color) 44%,var(--dark));
+  background:radial-gradient(ellipse at 32% 15%,#ffffff45,transparent 58%),linear-gradient(180deg,var(--light),var(--color) 38%,var(--color) 72%,var(--dark));
   box-shadow:inset 0 2px 2px #ffffff90,inset 0 -3px 6px #00000029;opacity:var(--detail)}
 #spec{position:absolute;left:18%;top:11%;width:43%;height:17%;background:#fff;border-radius:50%;filter:blur(3px);opacity:calc(.22 * var(--detail));transform:rotate(-18deg)}
 #actor.sneak #spec{opacity:0}
@@ -87,7 +88,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #replay.show{opacity:.5;pointer-events:auto}
 #replay:focus-visible{outline:2px solid #6f79de}
 #vignette{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#0000 40%,#3a0610 120%);transition:opacity 1.4s}
-#vignette.on{opacity:.55}
+#vignette.on{opacity:0}
 
 /* ───────────── story layer ───────────── */
 #storyLayer{position:absolute;inset:0;z-index:6;background:white;display:none;place-items:center;overflow:hidden;touch-action:manipulation;color:#222;isolation:isolate}
@@ -101,7 +102,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 
 /* story buttons */
 .s-red{position:relative;display:block;width:100%;aspect-ratio:1.13;border:0;border-radius:50%;padding:0;
-  background:radial-gradient(ellipse at 32% 20%,#ff8290 0%,#ef253b 43%,#c50e2b 82%);
+  background:radial-gradient(ellipse at 32% 20%,#ff5360 0%,#f20c23 45%,#f20c23 72%,#cc1024 100%);
   box-shadow:0 6px 0 #a20820,0 11px 12px #0002,inset 0 2px 2px #fff7,inset 0 -4px 6px #0000001f;cursor:pointer;touch-action:manipulation;
   transition:transform .16s,opacity .2s,box-shadow .16s;-webkit-tap-highlight-color:transparent;--lid:.15;--tilt:0;--lx:0;--ly:0;--open:1;--pup:1}
 .s-red:active{transform:translateY(5px);box-shadow:0 1px 0 #a20820,0 4px 8px #0002,inset 0 2px 2px #fff7}
@@ -272,15 +273,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .s-flash{position:absolute;inset:0;background:#fff;z-index:6;pointer-events:none;opacity:0}
 .s-flash.on{animation:flash .5s ease-out}
 @keyframes flash{0%{opacity:.85}100%{opacity:0}}
-.s-rift{background:radial-gradient(ellipse,#6141a0 0%,#23183c 44%,#0b0c14 80%)!important}
+.s-rift{background:#fff!important}
 .s-shard{position:absolute;background:white;inset:0;pointer-events:none;animation:s-break 1.55s cubic-bezier(.35,.03,.7,1) both;transform-origin:50% 50%}
 @keyframes s-break{0%,14%{transform:none}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.65);opacity:0}}
 .s-falling{animation:s-fall 1.9s cubic-bezier(.5,0,.9,.6) both}
 @keyframes s-fall{0%{transform:translateY(0)}12%{transform:translateY(-14px) scale(1.06,.94)}100%{transform:translateY(80vh) rotate(160deg) scale(.22);opacity:0}}
 
 /* control room */
-.s-room{background:radial-gradient(ellipse at 50% 50%,#263242,#0c101a 74%)!important}
-#storyLayer.s-room{color:#e5e8ff}
+.s-room{background:#fff!important}
+#storyLayer.s-room{color:#222} .s-room .s-console{color:#e5e8ff}
 .s-console{width:min(88vw,390px);border:1px solid #536478;border-radius:12px;padding:23px 16px;background:#111922;box-shadow:0 15px 40px #0009;text-align:center;font:12px/1.5 monospace;position:relative}
 .s-console h2{color:#86efac;font-size:15px;letter-spacing:2px;margin:0 0 8px}
 .s-console .blink{display:inline-block;width:7px;height:7px;border-radius:50%;background:#86efac;margin-right:6px;animation:cBlink 2.4s infinite}
@@ -290,7 +291,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 @keyframes portal{50%{box-shadow:0 0 38px #8955d8;transform:scale(1.03)}}
 .s-console .s-next{background:#304659;margin:6px}
 .s-console p{margin:6px 0}
-.s-room .s-sub{color:#a7adbd}
+.s-room .s-sub{color:#74717a}
 
 @media(max-height:480px){.s-console{padding:10px 14px}.s-console h2{margin:0 0 3px}.s-portal{width:42px;height:58px;margin:7px auto}.s-console p{margin:2px 0}.s-console .s-next{min-height:38px;padding:8px 18px}.s-line{top:3%}}
 @media(prefers-reduced-motion:reduce){
@@ -324,7 +325,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <script>
 (()=>{'use strict';
 /* ════════════════════════════════════════════════════════════════
-   JUST A NORMAL WEBSITE · v0.7 "The Personality Update"
+   JUST A NORMAL WEBSITE · v0.7.1 "Classic White Hotfix"
    Single file, no dependencies, works from file:// (offline).
    Sections:  1 core · 2 audio+voice · 3 character · 4 story · 5 boot
    ════════════════════════════════════════════════════════════════ */
@@ -414,8 +415,8 @@ const audio=(()=>{
       const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
       ac=new C({latencyHint:'interactive'});
       comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=12;comp.ratio.value=10;comp.attack.value=.003;comp.release.value=.22;
-      master=ac.createGain();master.gain.value=1.6;
-      sfxBus=ac.createGain();voxBus=ac.createGain();voxBus.gain.value=1.5;
+      master=ac.createGain();master.gain.value=.95;
+      sfxBus=ac.createGain();voxBus=ac.createGain();voxBus.gain.value=.42;
       sfxBus.connect(master);voxBus.connect(master);master.connect(comp);comp.connect(ac.destination);
       noiseBuf=ac.createBuffer(1,Math.floor(ac.sampleRate*1.6),ac.sampleRate);
       const d=noiseBuf.getChannelData(0);let b=0;
@@ -583,114 +584,64 @@ const S=audio.S;
 /* shortcuts that only act once the user interacted (audio.init was called) */
 const sfx=(name,...a)=>{try{S[name]&&S[name](...a)}catch{}};
 
-/* ───────────── VOICE QUEUE ─────────────
-   One voice channel, never overlapping. Order of preference:
-   1) system TTS (best local English voice, per-chunk prosody, stutter, emphasis)
-   2) built-in formant babble when TTS is missing, offline-only-network voice, or silent
-   Non-verbal bits (sigh, gasp, cough …) are always synthesised, so they work everywhere. */
+/* ───────────── VOICE QUEUE · V0.7.1 ─────────────
+   Restore the V0.6 single natural utterance and voice preference.
+   No artificial stutter, fragmented speech or robotic speech fallback.
+   Captions remain available on devices without working English TTS. */
 const voice=(()=>{
-  let q=[],cur=null,token=0,curPrio=0,timer=0,watch=0,fails=0,dead=false,chosen=null,noEnglish=false;
+  let token=0,cur=null,curPrio=0,watch=0,chosen=null,protectedUntil=0,fails=0,dead=false,noEnglish=false,lastVocal=-Infinity;
   const synth=(()=>{try{return window.speechSynthesis||null}catch{return null}})();
   const hasTTS=!!(synth&&window.SpeechSynthesisUtterance);
   function pickVoice(){
     if(!hasTTS)return null;
     try{
-      const all=synth.getVoices();
-      if(!all.length){noEnglish=false;return null}
-      const vs=all.filter(v=>/^en([-_]|$)/i.test(v.lang));
-      noEnglish=!vs.length;if(noEnglish)return null;
-      const rank=v=>{let s=0;
-        if(v.localService)s+=20;
-        if(/natural|enhanced|premium|neural|siri/i.test(v.name))s+=10;
-        if(/espeak|festival|robot|compact|novelty/i.test(v.name))s-=30;
-        if(/en[-_]US/i.test(v.lang))s+=6;else if(/en[-_](GB|AU|IE)/i.test(v.lang))s+=2;
-        if(/google|samantha|daniel|aaron|microsoft|alex|zira|david|karen|junior/i.test(v.name))s+=3;
-        if(!v.localService&&navigator.onLine===false)s-=100;
-        return s};
-      return vs.sort((a,b)=>rank(b)-rank(a))[0];
+      const all=synth.getVoices(),vs=all.filter(v=>/^en(?:[-_]|$)/i.test(v.lang));
+      noEnglish=all.length>0&&!vs.length;
+      const rank=v=>(v.localService?20:0)+(/natural|enhanced|premium|neural/i.test(v.name)?10:0)+(/google|samantha|daniel|microsoft|alex/i.test(v.name)?4:0)-(/espeak|festival|robot/i.test(v.name)?30:0);
+      return vs.sort((a,b)=>rank(b)-rank(a))[0]||null;
     }catch{return null}
   }
-  if(hasTTS){chosen=pickVoice();try{synth.addEventListener('voiceschanged',()=>{chosen=pickVoice()})}catch{}}
-
-  const busy=()=>!!cur||q.length>0;
+  if(hasTTS){chosen=pickVoice();try{synth.addEventListener('voiceschanged',()=>{chosen=pickVoice();dead=false;fails=0})}catch{}}
+  const busy=()=>!!cur;
   function stop(){
-    token++;q=[];cur=null;curPrio=0;clearTimeout(timer);clearTimeout(watch);
+    token++;cur=null;curPrio=0;protectedUntil=0;clearTimeout(watch);
     try{synth&&synth.cancel()}catch{}
     audio.cut();audio.duck(false);
   }
-  function next(my){
-    if(my!==token)return;
-    clearTimeout(timer);clearTimeout(watch);cur=null;
-    if(q.length)setTimeout(()=>pump(my),it0(my));else{curPrio=0;audio.duck(false)}
-  }
-  const it0=()=>12;
-  function pump(my){
-    if(my!==token||cur||!q.length)return;
-    const it=cur=q.shift();audio.duck(true);
-    const done=()=>{if(cur===it)next(my)};
-    try{
-      if(it.k==='pause'){timer=setTimeout(done,it.ms)}
-      else if(it.k==='voc'){const d=audio.voc(it.name,it.p);timer=setTimeout(done,d*1000+30)}
-      else if(it.k==='syn'){const d=audio.babble(it.text,{pitch:it.pitch,rate:it.rate,base:it.base,vol:it.vol});timer=setTimeout(done,d*1000+30)}
-      else tts(it,done,my);
-    }catch{done()}
-  }
-  function fallbackSyn(it,done){
-    const d=audio.babble(it.text,{pitch:clamp(it.pitch*1.0,.7,1.7),rate:it.rate,base:it.base,vol:.17});
-    timer=setTimeout(done,d*1000+30);
-  }
-  function tts(it,done,my){
-    if(!hasTTS||dead||noEnglish)return fallbackSyn(it,done);
-    let u;
-    try{
-      u=new SpeechSynthesisUtterance(it.text);
-      if(chosen)u.voice=chosen;u.lang=chosen?.lang||'en-US';
-      u.rate=clamp(it.rate,.6,1.5);u.pitch=clamp(it.pitch,.5,1.9);u.volume=clamp(it.vol,.2,.9);
-    }catch{return fallbackSyn(it,done)}
-    let started=false,ended=false;
-    const fin=()=>{if(ended)return;ended=true;clearTimeout(watch);if(my===token)done()};
-    u.onstart=()=>{started=true;fails=0;clearTimeout(watch);watch=setTimeout(()=>{try{synth.cancel()}catch{}fin()},it.text.length*130/it.rate+2500)};
-    u.onend=fin;
-    u.onerror=e=>{if(e&&(e.error==='canceled'||e.error==='interrupted'))return;if(!started){failed()}else fin()};
-    function failed(){if(ended)return;fails++;if(fails>=2)dead=true;try{synth.cancel()}catch{}if(my===token){ended=true;fallbackSyn(it,done)}}
-    watch=setTimeout(()=>{if(!started)failed()},1400);     // silent / blocked TTS → fall back to babble
-    try{synth.speak(u)}catch{failed()}
-  }
-
-  /* text → queue items */
-  const TOK=/(\{[a-z]+(?::\d+)?\})/i;
-  function consonantStutter(raw){const w=(raw.split(/\s+/)[0]||'').replace(/[^a-z']/gi,'').toLowerCase();return/^[bcdfghjklmnpqrstvwxyz]/.test(w)?w[0]+'uh':w}
+  function finish(my){if(my!==token)return;clearTimeout(watch);cur=null;curPrio=0;protectedUntil=0;audio.duck(false)}
   function say(text,o={}){
-    const prio=o.prio||1;
-    if(busy()){if(prio<curPrio)return false;stop()}
-    const my=++token,mood=Object.assign({rate:1,pitch:1.1,vol:.75,base:225,stutter:0},o.mood||{});
-    curPrio=prio;q=[];
-    const useSyn=!hasTTS||dead||noEnglish;
-    text.split(TOK).filter(Boolean).forEach(part=>{
-      const m=part.match(/^\{([a-z]+)(?::(\d+))?\}$/i);
-      if(m){if(m[1]==='pause')q.push({k:'pause',ms:+m[2]||320});else q.push({k:'voc',name:m[1],p:mood.pitch/1.1});return}
-      const chunks=part.match(/[^.!?…,;]+[.!?…,;]*/g)||[];
-      let first=true;
-      chunks.forEach(ch=>{
-        const raw=ch.trim();if(!raw)return;
-        const emph=/\b[A-Z]{2,}\b/.test(raw),end=raw.slice(-1);
-        let txt=raw.replace(/…/g,',');
-        const base={rate:mood.rate*rand(.94,1.06)*(emph?.93:1),pitch:mood.pitch*rand(.95,1.07)*(emph?1.1:1)*(end==='?'?1.06:1),vol:mood.vol*(emph?1.12:1),base:mood.base};
-        if(first&&mood.stutter&&chance(mood.stutter)){
-          const pre=consonantStutter(raw);
-          for(let i=0;i<2;i++){q.push({k:useSyn?'syn':'tts',text:pre,rate:base.rate*1.15,pitch:base.pitch*(1+.05*i),vol:base.vol,base:base.base});q.push({k:'pause',ms:rand(40,90)})}
-        }
-        first=false;
-        q.push({k:useSyn?'syn':'tts',text:useSyn?raw:txt.toLowerCase(),...base});
-        q.push({k:'pause',ms:/[.!?]$/.test(end)?rand(110,230):end==='…'?420:/[,;]/.test(end)?rand(60,120):20});
-      });
-    });
-    if(q.length)pump(my);return true;
+    const prio=o.prio||1,clean=text.replace(/\{[^}]*\}/g,'').trim();
+    if(!clean)return true;
+    if(busy()&&(prio<curPrio||performance.now()<protectedUntil))return false;
+    stop();
+    if(!hasTTS||dead||noEnglish)return true;
+    const my=++token,m=o.mood||{},panic=/^OH SHIT(?:\s+OH SHIT)+!?$/i.test(clean);
+    curPrio=prio;cur='speech';
+    protectedUntil=performance.now()+(panic?2300:650);
+    try{
+      chosen=chosen||pickVoice();
+      if(noEnglish){finish(my);return true}
+      const u=new SpeechSynthesisUtterance(panic?'Oh shit, oh shit, oh shit, oh shit!':clean);
+      cur=u;if(chosen)u.voice=chosen;u.lang=chosen?.lang||'en-US';
+      const fast=panic||m.rate>1.15;
+      u.rate=panic?1.22:fast?rand(1.12,1.22):rand(.93,1.07);
+      u.pitch=panic?1.15:fast?rand(1.09,1.17):rand(.98,1.10);
+      u.volume=.72;
+      let started=false;
+      u.onstart=()=>{if(my!==token)return;started=true;fails=0;clearTimeout(watch);watch=setTimeout(()=>{if(my===token){stop()}},Math.max(3000,clean.length*125+1800))};
+      u.onend=()=>finish(my);
+      u.onerror=()=>{if(my!==token)return;if(!started&&++fails>=2)dead=true;finish(my)};
+      watch=setTimeout(()=>{if(my===token&&!started){if(++fails>=2)dead=true;stop()}},1800);
+      audio.duck(true);synth.speak(u);
+    }catch{finish(my)}
+    return true;
   }
   function vocal(name,o={}){
-    const prio=o.prio||1;
-    if(busy()){if(prio<curPrio)return false;stop()}
-    const my=++token;curPrio=prio;q=[{k:'voc',name,p:o.pitch||1}];pump(my);return true;
+    // Occasional soft, short physical reactions only; never interrupt dialogue.
+    if(busy()||performance.now()-lastVocal<1700||!['cough','gasp','pant','sigh','oof','snore'].includes(name))return false;
+    lastVocal=performance.now();const my=++token;cur='effect';curPrio=o.prio||1;
+    try{const d=audio.voc(name,clamp(o.pitch||1,.85,1.12));watch=setTimeout(()=>finish(my),Math.max(100,d*1000+30))}catch{finish(my)}
+    return true;
   }
   return{say,vocal,stop,busy,get usingTTS(){return hasTTS&&!dead&&!noEnglish},get info(){return{hasTTS,dead,noEnglish,fails,voice:chosen&&chosen.name}}};
 })();
@@ -703,7 +654,7 @@ let tx=0,ty=0,turnAt=0,stride=0,lastDust=0,runStyle=0,runFactor=1,runOrigin=0;
 let energy=1,heat=0,annoy=0,mood='relaxed',moodUntil=0,lastSpeak=-1e5,lastRest=0,lastSlow=0,lastTap=0;
 let firstClicks=0,slideClicks=0,runClicks=0,face=1,proudUntil=0,sneakFreezeUntil=0,nextManAt=0,man=null;
 const colors=['#a98af6','#77daca','#ff9fb2','#f4c769','#86b2fa','#ef95dc'];
-const red=[239,37,59],darkRed=[162,8,32],lightRed=[255,89,101],black=[38,35,42];
+const red=[242,12,35],darkRed=[178,8,27],lightRed=[255,70,82],black=[38,35,42];
 const blend=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 const rgb=c=>'rgb('+c.map(n=>Math.round(clamp(n,0,255))).join(',')+')';
 const css=(k,v)=>actor.style.setProperty(k,v);
@@ -763,7 +714,7 @@ function bubble(text){
 }
 function say(text,o={}){
   const t=performance.now(),prio=o.prio||1;
-  if(prio<2&&t-lastSpeak<(o.gap??3200))return false;
+  if(prio<2&&t-lastSpeak<Math.max(4700,o.gap??0))return false;
   if(o.p!==undefined&&!chance(o.p))return false;
   const m=MOODS[o.mood||mood];
   if(!voice.say(text,{prio,mood:{rate:m.rate,pitch:m.pitch,vol:m.vol,base:m.base,stutter:o.stutter??m.stutter}}))return false;
@@ -773,7 +724,7 @@ function vocal(name,o={}){if(performance.now()-lastSpeak<(o.gap??900)&&!(o.prio>
 let emoteTimer=0;
 function emote(glyph,rot){emoteEl.textContent=glyph;emoteEl.style.setProperty('--er',(rot??rand(-9,9))+'deg');emoteEl.classList.remove('show');void emoteEl.offsetWidth;emoteEl.classList.add('show')}
 const L={ // line pools never repeat the previous pick
-  panic:deck('l.panic',['{gasp}OH SHIT OH SHIT OH SHIT!','{gasp}NO NO NO NO!','OH CRAP, RUN!','{eep}NOT AGAIN!']),
+  panic:()=> 'OH SHIT OH SHIT OH SHIT OH SHIT!',
   poke:deck('l.poke',['HOW?!','WHAT?!','You have got to be kidding me!','Personal space!']),
   spam:deck('l.spam',['Stop poking the air!','That was NOT me.','Missed me!','Rude.']),
   taunt:deck('l.taunt',['Too slow!','Is that all?','Try the other thumb.','Almost!']),
@@ -1274,7 +1225,7 @@ function startRun(t){
   phaseTo(2,t);actor.classList.add('running');wake();stride=0;vx=vy=0;slide=null;man=null;energy=1;heat=1;annoy=0;
   newRun(t);chooseTarget(t);lastRest=t;lastSlow=t;nextManAt=t+1500;idleFlags={};
   hit.setAttribute('aria-label','Running button');
-  setMood('panicked',1600);say(L.panic(),{prio:2,mood:'panicked'});startMan('startle',t);
+  setMood('panicked',1600);voice.stop();say(L.panic(),{prio:3,mood:'panicked'});startMan('startle',t);
 }
 function disguiseGag(t){
   phaseTo(5,t);actor.classList.remove('running');man=null;vx=vy=0;lock=t+700;nextWhistle=t+4200;idleFlags={};
