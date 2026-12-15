@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.31.0">
+<meta name="version" content="0.32.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -785,6 +785,10 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .s-dial:not(.drag){transition:transform .19s cubic-bezier(.2,.8,.25,1)}
 .s-dial:not(.drag) b{transition:transform .19s cubic-bezier(.2,.8,.25,1)}
 @media(prefers-reduced-motion:reduce){.vacation81[data-weather=breezy] .s-umb{animation:none!important}.s-dial,.s-dial b,.ufo-planet{transition:none!important}}
+/* 0.32 — physical detail pass */
+.clone-imitation{opacity:.9;filter:saturate(.65);transform:rotate(14deg) scale(.85)}
+.mouse-test .nl-button:active:not(:disabled){transform:translate(-50%,-50%) scale(1.025,.965)}
+@media(prefers-reduced-motion:reduce){.clone-imitation{transition:none}}
 </style>
 </head>
 <body>
@@ -830,9 +834,9 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false}}
 let timeline=freshTimeline();
-const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu'};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
 function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
@@ -1215,7 +1219,7 @@ const hat={state:'off',pop:1,slip:0,loose:0,free:null,fly:null,wiggleAt:0,crown:
 const hxS=new Spring(230,11),hrS=new Spring(170,9),hyS=new Spring(260,14);
 const HEAD=()=>({x:x+hxS.x,y:y-52-z+hyS.x});          // world position of the hat centre
 function hatShow(on,popAnim=false){
-  hat.state=on?'on':'off';hat.pop=popAnim?0:1;hatEl.style.opacity=on?1:0;
+  hat.state=on?'on':'off';hat.fly=null;hat.free=null;hatFree.style.opacity=0;hat.pop=popAnim?0:1;hatEl.style.opacity=on?1:0;
   hat.slip=0;hat.loose=0;hxS.snap(0);hrS.snap(0);hyS.snap(0);
   if(!on)hatFree.style.opacity=0;
 }
@@ -1234,7 +1238,7 @@ function hatLose(){
 }
 function hatFlyTo(from,dur,kind,onDone,spin=0){hat.state='fly';hat.fly={t0:performance.now(),dur,from,kind,onDone,spin};hatFree.style.opacity=1;hatEl.style.opacity=0}
 function hatAttach(bounce=1){
-  hat.state='on';hat.fly=null;hat.free=null;hat.pop=1;hat.slip=0;hat.loose=Math.max(0,hat.loose-.3);
+  hat.state='on';hat.fly=null;hat.free=null;hat.pop=1;hat.slip=0;hat.wiggleAt=performance.now()+rand(4800,7600);hat.loose=Math.max(0,hat.loose-.3);
   hatFree.style.opacity=0;hatEl.style.opacity=1;
   hyS.snap(0);hyS.kick(180*bounce);hrS.kick(-90*bounce);sqS.kick(-2.4*bounce);sfx('hatBonk');
 }
@@ -1254,10 +1258,10 @@ function hatStep(dt,t){
     if(f.y>=f.ground&&f.vy>0){
       f.y=f.ground;f.bounces++;const imp=Math.abs(f.vy);
       if(imp>90)sfx('hatLand',clamp(imp/600,.4,1))
-      f.vy=-imp*.38;f.vx*=.55;f.vr*=.5;
+      f.vy=-imp*.38;f.vx*=.55;f.vr*=.5;if(imp>220&&!reduced)fx('puff',f.x,f.ground+5,{dy:-7,dx:Math.sign(f.vx)*8,d:.35});
       if(f.bounces>=3||imp<130){f.vy=0;f.vx=0;f.vr=0;f.landed=f.landed||t;f.r=((f.r%360)+360)%360;f.rt=f.r>180?360:0}
     }
-    f.x=clamp(f.x,20,W-20);
+    if(f.x<20||f.x>W-20){f.vx*=-.42;f.vr*=-.5}f.x=clamp(f.x,20,W-20);
     if(f.landed){f.vy=0;f.y=f.ground;f.r+=(f.rt-f.r)*Math.min(1,dt*10)}
     hatFree.style.transform=`translate(${f.x.toFixed(1)}px,${f.y.toFixed(1)}px) rotate(${f.r.toFixed(1)}deg)`;
   }else if(hat.state==='fly'&&hat.fly){
@@ -1533,7 +1537,7 @@ function idleStep(dt,t){      // standing button: phases 0, 1 (after sliding) an
     openingIdle(t,f);
     if(!f.sleepChecked&&firstClicks===0&&!pressDown&&idle>32000){f.sleepChecked=1;if(rare('sleep',.6)){f.sleep=1;f.sleepUntil=t+4000;vocal('snore',{gap:0,prio:2})}}
     if(f.sleepUntil&&t<f.sleepUntil){ctl.sq=Math.sin(t*.003)*.025;if(t-(f.z||0)>1200){f.z=t;fx('txt',x+34,y-52,{txt:'z',dy:-26,d:1.4})}}
-    if(f.sleepUntil&&pl.has&&idle<500&&t<f.sleepUntil&&!f.woke){f.woke=1;f.sleepUntil=0;vz=300;sqS.kick(2.5);emote('!');vocal('eep',{gap:0})}
+    if(f.sleepUntil&&pl.has&&idle<500&&t<f.sleepUntil&&!f.woke){f.woke=1;f.sleepUntil=0;openingWake=false;vz=300;sqS.kick(2.5);emote('!');vocal('eep',{gap:0})}
     return;
   }
   if(phase===1&&!slide){
@@ -1553,22 +1557,23 @@ function idleStep(dt,t){      // standing button: phases 0, 1 (after sliding) an
 /* phase 1 slides: four different ways to get away */
 function startSlide(t,to){
   const kind=slideKind(),dist=Math.hypot(to[0]-x,to[1]-y),delay=reduced?40:rand(P.react[0],P.react[1])*.6;
-  slide={kind,from:[x,y],to,ts:t,t0:t+delay,dur:(reduced?320:({dash:520,sidestep:780,hopaway:860,whirl:760}[kind]))+dist*.25,dirx:sign(to[0]-x),last:-1};
+  slide={kind,from:[x,y],to,ts:t,t0:t+delay,dur:(reduced?320:({dash:520,sidestep:780,hopaway:860,whirl:760,feint:720}[kind]))+dist*.25,dirx:sign(to[0]-x),last:-1};
   emote(slideClicks>0?'?!':'!');if(reduced)return;vocal(slideClicks>0?'whoa':'eep',{gap:0});sqS.kick(-2);
 }
-const slideKind=deck('slide',['dash','sidestep','hopaway','whirl']);
+const slideKind=deck('slide',['dash','sidestep','hopaway','whirl','feint']);
 function slideStep(dt,t){
   const s=slide;if(!s)return;
   if(pressDown){s.t0+=dt*1000;s.ts+=dt*1000;vx=vy=ax=ay=0;return}
   if(t<s.t0){const a=clamp((t-s.ts)/Math.max(1,s.t0-s.ts),0,1);ctl.sq=-.1*a;ctl.lean=-s.dirx*8*a;ctl.look='pointer';return}
   const u=clamp((t-s.t0)/s.dur,0,1);let v=u;
   switch(s.kind){
+    case'feint':{v=u<.22?-.12*Math.sin(u/.22*Math.PI):ease((u-.22)/.78);ctl.lean=s.dirx*(u<.22?-7:8*Math.sin(u*Math.PI));if(u>=.22&&s.last<0){s.last=0;sfx('fwip');puff(x,y+50,s.dirx,2)}break}
     case'dash':{v=1-Math.pow(1-u,3);const wob=reduced?0:Math.sin(u*Math.PI*3)*(1-u);ctl.sq=.12*wob;ctl.lean=wob*9*s.dirx;if(s.last<0){s.last=0;sfx('fwip');puff(x,y+50,s.dirx,2)}break}
     case'sidestep':{const n=3,k=u*n,i=Math.min(n-1,Math.floor(k)),fr=k-i;v=(i+ease(fr))/n;ctl.zSet=Math.sin(fr*Math.PI)*12;ctl.lean=Math.sin(fr*Math.PI)*8*(i%2?-1:1);if(i!==s.last){s.last=i;sfx('step','run',.8);sqS.kick(-1.2)}break}
     case'hopaway':{const n=2,k=u*n,i=Math.min(n-1,Math.floor(k)),fr=k-i;v=(i+fr)/n;ctl.zSet=Math.sin(fr*Math.PI)*52;ctl.sq=fr<.5?.1:-.04;ctl.lean=s.dirx*6;if(i!==s.last){s.last=i;sfx('boing');if(i>0)landFx(450)}break}
     case'whirl':{v=1-Math.pow(1-u,2.4);ctl.leanAbs=360*v*s.dirx;ctl.sq=.04*Math.sin(u*Math.PI);if(s.last<0){s.last=0;sfx('whistle',500,1200,.4)}if(u>=1&&!s.d){s.d=1;dizzyUntil=t+700;vocal('squeal',{gap:0})}break}
   }
-  const px=x,py=y;x=lerp(s.from[0],s.to[0],v);y=lerp(s.from[1],s.to[1],v);
+  const px=x,py=y,q=bounds();x=clamp(lerp(s.from[0],s.to[0],v),q.l,q.r);y=clamp(lerp(s.from[1],s.to[1],v),q.t,q.b);
   const ivx=(x-px)/Math.max(dt,.001),ivy=(y-py)/Math.max(dt,.001);ax=(ivx-vx)/Math.max(dt,.001);ay=(ivy-vy)/Math.max(dt,.001);vx=ivx;vy=ivy;
   if(u>=1){slide=null;vx=vy=ax=ay=0;if(s.kind==='whirl'||s.kind==='hopaway')sqS.kick(-1.4);setMood('suspicious',2000)}
 }
@@ -1680,10 +1685,11 @@ function prepareOpening(t){
 function openingIdle(t,f){
   if(firstClicks||pressDown)return;
   const profile=openingProfiles[opening],age=t-started;
+  if(openingWake&&f.sleepUntil&&t>=f.sleepUntil){f.sleepUntil=0;openingWake=false;}
   if(!reduced){ctl.lean=profile.lean*Math.sin(age*.0017);ctl.sq=Math.sin(age*.0023)*.008}
-  if(!openingActed&&t>=openingDue){
+  if(!openingActed&&t>=openingDue&&!document.hidden){
     openingActed=true;
-    if(opening==='sleepy'){f.sleepChecked=1;f.sleepUntil=t+4000;openingWake=true;discover('sleep');}
+    if(opening==='sleepy'){f.sleepChecked=1;f.sleepUntil=t+4000;openingWake=true;discover('sleep');vocal('snore',{gap:0,prio:2});}
     else if(opening==='impatient'){say('Well?',{prio:2});}
     else if(opening==='confident'){emote('♪');if(!reduced)sqS.kick(.9)}
     else if(opening==='nervous'){emote('!');if(!reduced){vz=155;sqS.kick(-1.5)}}
@@ -1790,7 +1796,7 @@ function pressStart(id){
   pressDown=true;pressId=id;pressAt=performance.now();holdReady=false;heldDepth=0;actor.classList.remove('hold-ready','holding');pressSound();if(!reduced)sqS.kick(-1.3);return true;
 }
 function release(){
-  if(!pressDown)return;recordPress(performance.now(),performance.now()-pressAt);releaseDepth=Math.max(heldDepth,5);pressDown=false;pressId=null;actor.classList.remove('holding','hold-ready');sfx('up');if(!reduced)sqS.kick(.85);advance(performance.now());
+  if(!pressDown)return;const now=performance.now(),held=Math.max(0,now-pressAt);recordPress(now,held);releaseDepth=Math.max(heldDepth,5);pressDown=false;pressId=null;actor.classList.remove('holding','hold-ready');sfx('up');if(!reduced)sqS.kick(.85+Math.min(.7,held/1500));advance(now);
 }
 hit.addEventListener('pointerdown',e=>{
   audio.init();watchMove(e);
@@ -1901,7 +1907,8 @@ function gagLawyer(next){
   const plate=make('div','court-plate','THE HONORABLE BUTTON'),paper=make('div','court-paper');
   const stamp=make('div','court-stamp','GUILTY'),hammer=make('div','court-hammer');
   const style=classifyPlay(playStyle);if(style==='rapid')discover('impatient');else if(style==='patient')discover('gentle');
-  paper.innerHTML='<small>CASE NO. 001</small><strong>EXCESSIVE CLICKING</strong><span>'+behaviorLine('Evidence: literally everything.',{rapid:'Evidence: an unreasonable number of clicks.',patient:'Evidence: suspiciously long pauses.',curious:'Evidence: unauthorized investigations.'})+'</span>';
+  const charge=behaviorLine(pick(['EXCESSIVE CLICKING','UNAUTHORIZED BUTTON PRESS','DISTURBING THE BUTTON']),{rapid:'AGGRAVATED CLICKING',patient:'SUSPICIOUS PATIENCE',curious:'UNAUTHORIZED INSPECTION'});
+  paper.innerHTML='<small>CASE NO. 001</small><strong>'+charge+'</strong><span>'+behaviorLine('Evidence: literally everything.',{rapid:'Evidence: an unreasonable number of clicks.',patient:'Evidence: suspiciously long pauses.',curious:'Evidence: unauthorized investigations.'})+'</span>';
   paper.append(stamp);p.append(wig,brief);
   paper.setAttribute('role','button');paper.tabIndex=0;paper.setAttribute('aria-label','Inspect court document');bench.append(p,plate,hammer);g.append(bench,paper);storyLayer.append(g);
   let act=0,done=false,inspected=false;
@@ -1960,6 +1967,8 @@ const cloneDeck=deck('clone',Array.from({length:16},(_,i)=>i));
 function clones(next){
   const{msg,foot}=storyScene('clones','Ctrl+C. Ctrl+V.','Find the original.',{mute:true});
   const grid=make('div','s-grid'),items=[];let real=null,hat=null,done=false,misses=0,cycle=0;const ti=cloneDeck();
+  const cloneProfiles=[['whistle','look','stretch'],['sweat','shiver','look'],['hop','tiptoe','stretch'],['look','whistle','shiver']];
+  const decoyIndex=(ti+1+Math.floor(Math.random()*15))%16,hasDecoy=chance(.22);let decoyUsed=false;
   function shuffleGrid(partial){
     const live_=items.filter(b=>!b.disabled),first=new Map(live_.map(b=>[b,b.getBoundingClientRect()]));
     const slots=live_.slice().sort((a,b)=>(+a.style.order)-(+b.style.order)),orders=slots.map(b=>b.style.order);
@@ -1986,7 +1995,8 @@ function clones(next){
     if(done)return;
     const c=items.filter(b=>b!==real&&!b.disabled);
     if(c.length){
-      const b=pick(c),k=pick(['whistle','sweat','tiptoe','look','stretch','shiver','hop']),r=centre(b),cls=b.classList;
+      const b=pick(c),k=pick(cloneProfiles[Number(b.dataset.temper)||0]),r=centre(b),cls=b.classList;
+      if(hasDecoy&&!decoyUsed&&Number(b.dataset.cloneIndex)===decoyIndex){decoyUsed=true;const imitation=make('i','s-hat clone-imitation');b.append(imitation);later(680,()=>imitation.remove());}
       const once=(n,ms)=>{restart(b,n);later(ms,()=>cls.remove(n))};
       if(k==='whistle'){once('sway',1100);fx('txt',r.x+r.w*.3,r.y-r.h*.4,{txt:'♪',dy:-26,d:1.1},storyLayer);sfx('whistle',rand(650,800),rand(800,1000),.3)}
       else if(k==='sweat')fx('sweat',r.x-r.w*.25,r.y-r.h*.45,{dy:r.h*.5,d:.8},storyLayer);
@@ -2000,7 +2010,7 @@ function clones(next){
     later(rand(520,1100),quirk);
   }
   for(let i=0;i<16;i++){
-    const b=redButton('Button '+(i+1));b.style.order=String(i);b.classList.add('clone-arrive');b.style.setProperty('--clone-delay',(i%4*36+Math.floor(i/4)*34)+'ms');grid.append(b);items.push(b);
+    const b=redButton('Button '+(i+1));b.style.order=String(i);b.dataset.cloneIndex=String(i);b.dataset.temper=String(Math.floor(Math.random()*cloneProfiles.length));b.classList.add('clone-arrive');b.style.setProperty('--clone-delay',(i%4*36+Math.floor(i/4)*34)+'ms');grid.append(b);items.push(b);
     if(i===ti){real=b;hat=make('i','s-hat');b.append(hat)}
     storyClick(b,()=>{
       if(done)return;
@@ -2010,7 +2020,7 @@ function clones(next){
         items.filter(el=>el!==real&&!el.classList.contains('pop')).forEach((el,k)=>later(k*28,()=>{el.classList.add('pop');if(k%3===0)sfx('pop')}));
         restart(real,'hop');later(1150,next);
       }else{
-        misses++;timeline.cloneMisses++;b.disabled=true;b.classList.add('pop');sfx('pop');
+        misses++;timeline.cloneMisses++;if(b.querySelector('.clone-imitation')){timeline.decoy=true;discover('decoy');setLine(msg,'Counterfeit hat. Sorry.',{mute:true});}b.disabled=true;b.classList.add('pop');sfx('pop');
         if(misses===3)setLine(msg,'Not even close.',{mood:'confident'});
         if(misses===4){foot.textContent='Listen for the tiny cough.';restart(real,'cough');sfx('coughHint');later(600,()=>real.classList.remove('cough'))}
         if(misses===6)setLine(msg,'You are doing great. (You are not.)',{mood:'sly'});
@@ -3181,6 +3191,7 @@ function archive(){
   ];
   if(timeline.courtRead||timeline.eclipse||timeline.receipt)posts.push({user:'incident_review',title:'Unusual complaints from the surface',body:[timeline.courtRead?'The evidence file was opened without the judge’s permission.':'',timeline.eclipse?'A resort has submitted a missing-sun report.':'',timeline.receipt?'A customs return receipt is being disputed.':''].filter(Boolean).join(' ')});
   if(timeline.gavel||timeline.shade||timeline.ufoWindow||timeline.seal||timeline.roomMug)posts.push({user:'quality_control',title:'Miscellaneous property damage',body:[timeline.gavel?'Unauthorized operation of judicial equipment.':'',timeline.shade?'Resort shade equipment interfered with.':'',timeline.ufoWindow?'A planet was identified by a passenger.':'',timeline.seal?'The safe warranty is no longer valid.':'',timeline.roomMug?'The apartment’s coffee inventory was inspected.':''].filter(Boolean).join(' ')});
+  if(timeline.decoy)posts.push({user:'clone_union',title:'Counterfeit hats',body:'One of us tried making a hat. The original insists this is a copyright violation.'});
   if(timeline.openingIncident==='double')posts.push({user:'copy_02',title:'There were two of us.',body:'One appeared before the clone army. That was not part of the plan.'});
   if(timeline.visitor)posts.push({user:'outside_the_window',title:'I saw you too.',body:'The light went out. You looked through the window. I looked back. Please leave it off.'});
   if(timeline.plant===2)posts.push({user:'kevin',title:'🌱',body:'Thank you for the rain. I can reach the window now.'});
