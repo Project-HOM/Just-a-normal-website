@@ -1,8 +1,8 @@
 # MASTER POLISH — existing content only
-Baseline: v0.30.0. Current implementation pass: v0.32.0.
+Baseline: v0.30.0. Current implementation pass: v0.33.0.
 No new chapters. Preserve the white opening, hidden discovery, mobile virtual mouse, and once-per-run recursion. All story/achievement storage remains local.
 
-Legend: [x] implementation in v0.31–0.32 (browser acceptance still pending); [ ] remaining refinement. Earlier implementations are not marked complete merely because they already exist.
+Legend: [x] implementation in v0.31–0.33 (browser acceptance still pending); [ ] remaining refinement. Earlier implementations are not marked complete merely because they already exist.
 
 ## Opening
 - [ ] 01. More individual greetings and timing.
@@ -32,8 +32,8 @@ Legend: [x] implementation in v0.31–0.32 (browser acceptance still pending); [
 ## UFO
 - [x] 21. Three scan-error variants.
 - [x] 22. Inspectable window and planet.
-- [ ] 23. Better sound layering, no alien speech.
-- [ ] 24. Return trajectories and sticker continuity.
+- [x] 23. Better sound layering, no alien speech.
+- [x] 24. Return trajectories and sticker continuity.
 ## Safe
 - [x] 25. Cumulative dial rotation (no full spin at 9→0).
 - [x] 26. Wrong-code feedback adapts after repeated errors.
@@ -41,8 +41,8 @@ Legend: [x] implementation in v0.31–0.32 (browser acceptance still pending); [
 - [ ] 28. Mechanical bolt/hinge timing and alignment.
 ## Finale / Evil Finger
 - [ ] 29. Scene transitions and pacing.
-- [ ] 30. Hand contact alignment and frame-driven arm movement.
-- [ ] 31. More dynamic, fair responses in existing duel.
+- [x] 30. Hand contact alignment and frame-driven arm movement.
+- [x] 31. More dynamic, fair responses in existing duel.
 - [ ] 32. Impact audio timing and cleanup.
 ## Mouse / Cursor
 - [ ] 33. More natural resident activity and interruptions.
@@ -60,3 +60,6 @@ Syntax checked. Five new timeline flags verified independent across resets. Dial
 
 ## v0.32 acceptance evidence
 Added sleep/wake handling, hold-dependent release spring, bounded feint trajectory, hat landing/wall bounce, alternate charges, clone temperament profiles and optional counterfeit hat incident. Syntax, anomaly registry count (27), and fresh timeline reset passed. Browser acceptance pending.
+
+## v0.33 acceptance evidence
+Added optional role reversal (30% per run), pointer/touch/keyboard controls with bounded duration and cleanup, outcome callback in archive, RAF-driven emergency arm, UFO sound fade and alternate exit paths. Syntax and registry count (28) and timeline reset checked. Interactive browser acceptance pending.
