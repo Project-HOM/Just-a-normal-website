@@ -46,3 +46,13 @@ The player goes from tormenting the button in Chapter I to protecting it in Chap
 ## Cross-chapter quality gate and integration plan (2026-12-15)
 User priority: develop carefully from the start, not as a pile of disconnected features. The button must remain excellent in every scene, not just the opening. Wait for Claude's V0.7 work before extending gameplay.
 Proposed architecture: a shared character system for appearance, pose, locomotion, emotional state, voice/button-language, effects and interaction; scene-specific scripts orchestrate it without creating inconsistent replacements. Inspect Claude's actual implementation before deciding whether extraction or refactoring is needed. Maintain the same visual identity and press feedback across scenes. Controlled randomness must not break narrative order, puzzle fairness or replay. Test each scene and its transitions, on touch/mobile and local ZIP, with reset/audio cleanup. Do not merge or modify Claude's branch until his work is reviewed. Plan first, implement a small coherent slice, test, then proceed. No new gameplay in this documentation commit.
+
+## Hidden website idea — A world inside the cursor (2026-12-15)
+User concept, not yet implemented; exact placement in the hidden website is open.
+- Ask the player: "Do you want a mouse and a cursor?" YES. Then: "Do you want to create a new world?" YES. Reply simply "OK."
+- Nothing visibly changes outside the cursor. Inside it, however, a miniature house and a tiny person now exist.
+- Moving the cursor shakes the person's world; faster movement causes stronger shaking and progressively more damage/disorder inside the house. The occupant talks or screams as the cursor moves.
+- Expressive animated subtitles appear outside the cursor, scaling in size and intensity according to movement speed. The player initially hears the occupant without seeing them.
+- The house and person are revealed only when the player zooms in and the cursor opens.
+- Proposed implementation details, pending user approval: simulated pointer on touchscreens, normalized movement speed, damping and recovery when stationary; short non-overlapping dialogue, capped subtitle size and audio volume, reduced-motion alternative. Keep the outside visually minimal and the reveal surprising. No real mouse or external services required.
+- Optional gags: furniture rattles, objects slide, occupant complains about coffee or furniture, quiet movement lets the person relax. Exact dialogue and ending remain open.
