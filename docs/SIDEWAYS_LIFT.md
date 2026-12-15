@@ -1,0 +1,2 @@
+# v0.65 — Sideways lift
+The secret floor unlocks a lift leading to three more compact rooms: sock immigration, tomorrow's post office and weather department. Every room has a distinct decision; all three open a final roof scene. Vending choice changes the post office dialogue, rain can grow the already-inspected apartment plant, and return dialogue reflects prior room choices. State is session-local and back navigation never requires completing a puzzle. Original chapter and apartment intact. Pure engine checked; full CI pending.
