@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.7.7">
+<meta name="version" content="0.8.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -312,6 +312,28 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 .room-survivor{width:64px!important;margin:0 auto 15px}
 @media(max-height:500px) and (orientation:landscape){.s-safe{width:min(45vw,68vh,270px)}.s-safe-help{bottom:4%;gap:5px}.s-safe-help button{padding:4px 9px;min-height:36px;min-width:36px}.s-line{top:3%;font-size:clamp(13px,3.8vh,19px)}.s-sub{bottom:3%;font-size:12px}.s-grid{width:min(66vw,75vh,430px);gap:8px}.room-survivor{width:40px!important;margin-bottom:8px}}
 @media(prefers-reduced-motion:reduce){.emergency-hand.windup,.reality-wave,.reality-line,.reality-fracture.burst .reality-piece{animation-duration:.16s!important;animation-delay:0ms!important}}
+
+/* False finale: stay on the white canvas, no fake browser chrome. */
+.finale-survivor{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(30vw,22vh,116px);z-index:3;transition:transform .35s ease}
+.finale-survivor.false-anticipation .s-red{animation:falseAnticipation .32s ease-in-out infinite alternate}
+@keyframes falseAnticipation{from{transform:scale(.99,1.01)}to{transform:scale(1.05,.95) translateY(2px)}}
+.finale-survivor.false-sidestep{transform:translate(calc(-50% - min(31vw,145px)),calc(-50% + 50px)) rotate(-9deg)}
+.false-reveal{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;pointer-events:none;opacity:0;z-index:4}
+.false-reveal.on{opacity:1}
+.false-hand{width:min(38vw,40vh,180px);transform:translateY(45vh) scale(.3);opacity:0}
+.false-hand svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 5px #0002)}
+.false-reveal.on .false-hand{animation:middleReveal .43s cubic-bezier(.15,1.5,.4,1) forwards}
+@keyframes middleReveal{to{transform:none;opacity:1}}
+.false-caption{color:#222;font:1000 clamp(20px,7vw,46px)/1 Arial,sans-serif;letter-spacing:-.05em;opacity:0}
+.false-reveal.on .false-caption{animation:falseText .24s .34s ease-out forwards}
+@keyframes falseText{from{transform:scale(.72);opacity:0}to{transform:scale(1);opacity:1}}
+.buttonroll-card{position:relative;width:min(78vw,380px);height:min(58vh,300px);display:grid;place-items:center;overflow:hidden;border:4px solid #252225;border-radius:4px;background:linear-gradient(140deg,#fbd0d9,#e5ceff 55%,#c2e6ff);box-shadow:0 12px 0 #0001}
+.buttonroll-floor{position:absolute;inset:60% -30% -15%;background:repeating-conic-gradient(#28212c 0 25%,#fff 0 50%) 0 0/54px 32px;transform:perspective(100px) rotateX(28deg);transform-origin:top;opacity:.7}
+.buttonroll-spot{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,#fff9,transparent 58%)}
+.buttonroll-title{position:absolute;bottom:7%;left:3%;right:3%;z-index:4;color:#fff;font:900 clamp(14px,4vw,25px)/1 Arial,sans-serif;text-align:center;text-shadow:0 2px 3px #000,1px 0 #000}
+.buttonroll-dancer{width:min(28vw,23vh,100px);animation:buttonDance .33s ease-in-out infinite alternate}
+@keyframes buttonDance{from{transform:translate(-12px,-3px) rotate(-13deg) scale(1.04,.96)}to{transform:translate(12px,-13px) rotate(13deg) scale(.94,1.08)}}
+@media(prefers-reduced-motion:reduce){.finale-survivor,.false-hand,.false-caption{transition:none!important;animation-duration:.16s!important}.finale-survivor.false-anticipation .s-red,.buttonroll-dancer{animation:none}}
 </style>
 </head>
 <body>
@@ -334,7 +356,7 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 <script>
 (()=>{'use strict';
 /* ════════════════════════════════════════════════════════════════
-   JUST A NORMAL WEBSITE · v0.7.7 "Reality Break"
+   JUST A NORMAL WEBSITE · v0.8.0 "All For This?"
    Single file, no dependencies, works from file:// (offline).
    Sections:  1 core · 2 audio+voice · 3 character · 4 story · 5 boot
    ════════════════════════════════════════════════════════════════ */
@@ -459,6 +481,8 @@ const audio=(()=>{
 
   /* — sound effects — */
   const S={
+    rollHit(v=.7){nz(.045*v,.075,{f1:2100,f2:900,q:.65});osc('triangle',[165,88],.028*v,.06,{lp:700})},
+    gagBeat(i){osc('sine',[110,55],.13,.14,{lp:400});nz(.018,.04,{f1:5000,q:.6});if(i%2===1)osc('triangle',[390,290],.045,.16,{lp:1800})},
     down(){osc('sine',[145,62],.22,.11,{lp:650,att:.004});osc('triangle',[320,165],.047,.048,{lp:1150,att:.002});nz(.038,.033,{f1:1900,f2:700,q:.8});osc('sine',[95,52],.08,.07,{at:.021,att:.003})},
     up(){osc('sine',[245,145],.105,.075,{lp:800,att:.003});nz(.024,.027,{f1:1950,f2:850,q:.8});osc('triangle',[530,310],.022,.038,{at:.012,lp:1800})},
     step(kind='run',sp=1){
@@ -1194,6 +1218,7 @@ function advance(t){
   }
   else if(phase===5)startSneak(t);
   else if(phase===3)enterStory(t);
+  else if(phase===6||phase===7)afterFalseSurface(t);
 }
 function startRun(t){
   phaseTo(2,t);actor.classList.add('running');stride=0;vx=vy=0;slide=null;man=null;energy=1;heat=1;annoy=0;
@@ -1244,7 +1269,7 @@ stage.addEventListener('pointerdown',e=>{
   audio.init();watchMove(e);
   if(phase===4||e.target===hit||hit.contains(e.target))return;
   const d=Math.hypot(e.clientX-x,e.clientY-y);
-  if((phase<=2||phase===5)&&d<=70){if(pressStart(e.pointerId))e.preventDefault();return}
+  if((phase<=2||phase===5||phase===6||phase===7)&&d<=70){if(pressStart(e.pointerId))e.preventDefault();return}
   if(phase===2)missTap(d);
 });
 function missTap(d){
@@ -1270,7 +1295,7 @@ function resize(){
   let old=null;if(ow&&canvas.width){old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;old.getContext('2d').drawImage(canvas,0,0)}
   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   if(old){ctx.drawImage(old,0,0,old.width,old.height,0,0,W,H);const q=bounds();x=clamp(x/ow*W,q.l,q.r);y=clamp(y/oh*H,q.t,q.b)}else{x=W/2;y=H/2}
-  if(phase===0){x=W/2;y=H/2}
+  if(phase===0||phase===6||phase===7){x=W/2;y=H/2}
   if(slide){const q=bounds();slide.from=[x,y];slide.to=[clamp(slide.to[0]/ow*W,q.l,q.r),clamp(slide.to[1]/oh*H,q.t,q.b)]}
   if(hat.free)hat.free.ground=clamp(hat.free.ground/oh*H,40,H-14);
   chooseTarget(performance.now());
@@ -1567,8 +1592,68 @@ function breakReality(state){
   if(box)anim(box,[{transform:'none',opacity:1},{transform:'translate(100vw,22vh) rotate(140deg)',opacity:0}],{duration:1050,fill:'forwards',easing:'ease-in'});
   anim(p,[{transform:'none'},{transform:'translateX(-22px) rotate(-17deg) scale(1.08,.87)',offset:.25},{transform:'translateX(-10px) rotate(10deg) scale(.94,1.08)',offset:.55},{transform:'none'}],{duration:1100,fill:'forwards',easing:'ease-out'});
   later(1200,()=>{audio.loopStop('rumble',.55);if(box)box.remove();wrap.classList.add('survivor-centered');restart(b,'hop');sfx('hatBonk')});
-  later(1850,()=>{cracks.remove();if(msg)setLine(msg,'Well. That happened.',{mute:true});});
-  later(3400,()=>room(p));
+  later(1850,()=>{cracks.remove();if(msg)setLine(msg,'',{mute:true});});
+  later(2300,()=>falseFinale(p));
+}
+/* V0.8: a deliberately absurd fake ending. No additional spoken dialogue. */
+function falseFinale(survivor=null){
+  phase=4;stage.dataset.phase=4;
+  const{msg}=storyScene('false-finale','','',{mute:true});
+  replay.classList.remove('show');
+  const p=survivor||prop().p;p.className='s-prop finale-survivor';p.style.cssText='';
+  if(p.getAnimations)p.getAnimations().forEach(a=>a.cancel());
+  const b=p.querySelector('.s-red');b.disabled=true;storyLayer.append(p);
+  const reveal=make('div','false-reveal');
+  const hand=make('div','false-hand','<svg viewBox="0 0 170 220" role="img" aria-label="Cartoon hand showing a middle finger"><path d="M47 151 C33 139 25 122 22 107 C19 93 26 84 36 88 L48 101 L48 82 Q48 68 61 68 Q69 68 72 77 L72 29 Q72 13 87 13 Q102 13 102 29 L102 77 Q109 64 121 72 Q130 77 130 91 Q140 80 150 88 Q157 94 156 112 L153 142 Q151 163 134 176 L133 200 Q92 212 56 200 L56 178 Q49 170 47 151Z" fill="#ffffff" stroke="#262222" stroke-width="5.5" stroke-linejoin="round"/><path d="M49 103 Q56 115 67 114 M72 78 L72 102 Q84 112 102 103 L102 78 M103 91 Q107 116 130 107 L130 91 M58 174 Q92 186 134 175" fill="none" stroke="#262222" stroke-width="4" stroke-linecap="round"/><path d="M56 178 L133 178 L133 200 Q93 214 56 200Z" fill="#ff1800" stroke="#262222" stroke-width="4"/></svg>');
+  const caption=make('div','false-caption','ALL FOR THIS?');reveal.append(hand,caption);storyLayer.append(reveal);
+  // A short quiet beat, followed by a drumroll assembled from original sound effects.
+  later(350,()=>{
+    p.classList.add('false-anticipation');
+    let elapsed=0;
+    for(let i=0;i<20;i++){elapsed+=Math.max(47,145-i*5);later(elapsed,()=>sfx('rollHit',.45+i*.025))}
+    later(elapsed+100,()=>{
+      p.classList.remove('false-anticipation');reveal.classList.add('on');p.classList.add('false-sidestep');sfx('slam');sfx('pop');
+      later(2600,()=>buttonRoll());
+    });
+  });
+}
+function buttonRoll(){
+  const{msg}=storyScene('buttonroll','','',{mute:true});replay.classList.remove('show');
+  const gag=make('div','buttonroll-card');
+  const title=make('div','buttonroll-title','YOU GOT BUTTONROLLED.');
+  const floor=make('div','buttonroll-floor'),spot=make('div','buttonroll-spot'),{p,b}=prop();
+  b.disabled=true;p.classList.add('buttonroll-dancer');gag.append(spot,floor,p,title);storyLayer.append(gag);
+  // Original short percussion gag, not a recording or melody from the Rickroll song.
+  for(let i=0;i<6;i++)later(i*330,()=>sfx('gagBeat',i));
+  later(2300,()=>fakeSurface());
+}
+function fakeSurface(){
+  // No reset(): preserve completed chapter and run state. The original actor
+  // is restored only visually, with a different input phase.
+  voice.stop();audio.stopAll();fxClear();storyClear();storyName='false-surface';
+  runs++;store.set('runs',runs);
+  phase=6;stage.dataset.phase=6;started=performance.now();lock=started+450;
+  pressAt=-1e5;pressId=null;pressDown=false;releaseDepth=heldDepth=0;holdReady=false;
+  paintOn=false;painting=false;prev=null;ctx.clearRect(0,0,W,H);
+  x=W/2;y=H/2;vx=vy=ax=ay=z=vz=0;man=null;slide=null;nextManAt=0;forceNext=null;
+  mood='relaxed';moodUntil=0;Object.assign(P,MOODS.relaxed);idleFlags={};proudUntil=0;stride=0;face=1;
+  actor.className='';actor.style.opacity='1';disguise.className='';hatClear();
+  [sqS,leanS,oxS,skewS,hxS,hrS,hyS].forEach(s=>s.snap(0));
+  speech.classList.remove('show');emoteEl.classList.remove('show');hint.classList.remove('show');replay.classList.remove('show');
+  original();asmKey='';shKey='';pressV=-1;actor.style.setProperty('--hold-progress','0');
+  hit.disabled=false;hit.setAttribute('aria-label','Red button');
+  actor.style.transform='translate3d('+x+'px,'+y+'px,0)';startLoop();
+}
+function afterFalseSurface(t){
+  // The next chapter now has its own persistent-in-session state.
+  // V0.9 will replace this small reaction with the Evil Finger sequence.
+  if(phase===6){
+    phaseTo(7,t);storyName='chapter-two-ready';setMood('annoyed',1600);
+    sqS.kick(-2.2);leanS.kick(-90);sfx('nope');emote('!');lock=t+850;
+    later(280,()=>say('Seriously?',{prio:2}));
+  }else{
+    setMood('annoyed',1000);sqS.kick(-1.6);leanS.kick(rand(-100,100));sfx('nope');lock=t+550;
+  }
 }
 const portalLines=deck('portal',['DESTINATION LOCKED · MORE WORLDS AHEAD','ACCESS DENIED · TRY BEING NICER','LOADING CHAPTER II … 0%','PORTAL BUSY · PLEASE HOLD']);
 const portalMsg=deck('portalmsg',['Not another button.','Please stop poking the portal.','Chapter II is not ready. I am.']);
@@ -1599,7 +1684,7 @@ resize();reset();
 if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
   get st(){return{scene:storyName,phase,x,y,vx,vy,z,mood,energy,heat,man:man&&man.name,hat:hat.state,live:live.size,P:{...P},lastMan:lastMan.slice(),runs}},
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,
-  goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,room,start:startStory})[n]()},
+  goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,start:startStory})[n]()},
   skipTo(n){const t=performance.now();lock=0;if(n>=1){firstClicks=1;hatShow(true)}},
   get pl(){return pl}};
 })();
