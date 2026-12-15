@@ -1,5 +1,5 @@
 # JUST A NORMAL WEBSITE — Updated roadmap
-2026-12-15. Current version V0.21.0. Jump to Chapter III with #behind. To jump to Chapter II, open the site with #evil-finger and tap the red button.
+2026-12-15. Current version V0.22.0. Jump to Chapter III with #behind. To jump to Chapter II, open the site with #evil-finger and tap the red button.
 
 ## Permanent design rules
 - Pure white background, bright Ferrari-inspired Rosso red faceless button.
@@ -48,10 +48,10 @@ Next design opportunity — let choices in the early scenes alter the contents o
 - V0.21 — independent resident routine (coffee, reading, sleeping), movement and clicks interrupt rest, routine persists while zoomed out. Timers disposed on scene exit.
 
 ## Next proposed development sequence
-- V0.22 — richer environment interactions, hidden events, mobile usability polish.
+- V0.22 — implemented ordinary mouse setup: virtual cursor target hit testing, three switches, two-click file and wheel test that naturally reveals the apartment. Early discovery remains possible; task state survives zoom. More hidden events and mobile polish remain open.
 - V0.23 — broader delayed consequences and alternate outcomes; no mandatory choice hints.
 - V0.24 — alternative residents and cursor worlds.
 - V0.25 — polish transition into NØRMAL.
 - V0.26–0.30 — expand fictional site, forum and puzzles; separate genuine community backend only if explicitly desired.
 
-V0.16–V0.21 JavaScript syntax checked; full browser/device regression remains pending. These version targets are provisional, not completion estimates.
+V0.16–V0.22 JavaScript syntax checked; full browser/device regression remains pending. These version targets are provisional, not completion estimates.
