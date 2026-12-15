@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.27.0">
+<meta name="version" content="0.28.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -767,6 +767,11 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .ar-content{scrollbar-width:thin;scrollbar-color:#55596c transparent}
 .customs-sticker:active{filter:brightness(.92)}
 @media(max-height:500px){.s-safe-help{gap:4px}.s-safe-help button{min-width:40px}}
+/* 0.28 — fleeting alternate beginnings, no extra mandatory clicks */
+.opening-echo{position:absolute;width:62px;height:53px;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(#ff644c,#ff2104 45%,#e21505);box-shadow:0 6px 0 #a70700,0 11px 12px #0002,inset 0 2px 2px #fff7;pointer-events:none}
+.opening-fault #cap{filter:saturate(.25) brightness(.75);transition:filter .12s}
+.opening-parcel{position:absolute;width:42px;height:34px;transform:translate(-50%,-50%) rotate(-7deg);border:1px solid #9c724c;border-radius:4px;background:linear-gradient(120deg,#e9bd89,#c8935d);box-shadow:0 4px 5px #0002;pointer-events:none}
+.opening-parcel i{position:absolute;left:45%;top:0;width:10%;height:100%;background:#ffe5a7}
 </style>
 </head>
 <body>
@@ -813,7 +818,7 @@ const store={
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
 let timeline={coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false};
-const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before'};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
 function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
@@ -1634,9 +1639,13 @@ const openingProfiles={
   nervous:{delay:[1800,3500],first:['WHAT WAS THAT?!','Already?!'],reaction:'!',lean:3,escape:1.12}
 };
 let opening='quiet',openingDue=0,openingActed=false,openingSide=1,openingWake=false;
+let openingEvent='none',openingCount=0;
+function chooseOpeningEvent(n,roll){if(n>1&&roll<.055)return 'recognition';if(roll<.12&&roll>=.055)return 'double';if(roll>=.12&&roll<.18)return 'fault';if(roll>=.18&&roll<.24)return 'misplaced';return 'none'}
 function prepareOpening(t){
   opening=openingDeck();const profile=openingProfiles[opening];
   openingDue=t+rand(...profile.delay);openingActed=false;openingWake=false;openingSide=chance(.5)?1:-1;
+  openingCount=(Number(store.get('openingVisits',0))||0)+1;store.set('openingVisits',openingCount);
+  openingEvent=chooseOpeningEvent(openingCount,Math.random());
 }
 function openingIdle(t,f){
   if(firstClicks||pressDown)return;
@@ -1652,6 +1661,31 @@ function openingIdle(t,f){
     else{if(!reduced)sqS.kick(.65);}
   }
   if(opening==='suspicious'&&pl.has&&distPl()<110&&!f.closeWatch){f.closeWatch=true;emote('…');if(!reduced)sqS.kick(-.8)}
+}
+function openingEcho(){
+  discover('double');
+  const ghost=make('div','opening-echo');ghost.setAttribute('aria-hidden','true');
+  ghost.style.left=clamp(x+openingSide*Math.min(W*.25,104),35,W-35)+'px';ghost.style.top=clamp(y+Math.min(H*.12,44),30,H-30)+'px';fxLayer.append(ghost);live.add(ghost);
+  anim(ghost,[{opacity:0,scale:'.65'},{opacity:1,scale:'1',offset:.22},{opacity:1,scale:'1',offset:.65},{opacity:0,scale:'.45'}],{duration:890,fill:'both'});
+  later(900,()=>{live.delete(ghost);ghost.remove()});sfx('pop',.35);
+}
+function openingFirst(t){
+  if(openingEvent==='recognition'){
+    discover('recognition');say(pick(['You again?','Oh. You came back.','This feels familiar.']),{prio:3,mood:'suspicious'});hatGag(t);return 1500;
+  }
+  if(openingEvent==='double'){
+    say('Wait. Which one of us?',{prio:3,mood:'panicked'});openingEcho();later(280,()=>hatGag(t));return 1700;
+  }
+  if(openingEvent==='fault'){
+    discover('fault');say('Out of order.',{prio:3,mood:'sly'});actor.classList.add('opening-fault');sfx('nope');
+    later(440,()=>{actor.classList.remove('opening-fault');say('Just kidding.',{prio:3,mood:'confident'});hatGag(t+440)});return 1900;
+  }
+  if(openingEvent==='misplaced'){
+    discover('misplaced');say('Special delivery?',{prio:3,mood:'suspicious'});
+    const parcel=make('div','opening-parcel','<i></i>');parcel.setAttribute('aria-hidden','true');parcel.style.left=clamp(x-openingSide*90,30,W-30)+'px';parcel.style.top=y+'px';fxLayer.append(parcel);live.add(parcel);
+    anim(parcel,[{translate:'0 -80px',opacity:0},{translate:'0 0',opacity:1,offset:.35},{translate:'0 0',opacity:1,offset:.7},{translate:'0 18px',opacity:0}],{duration:1000,fill:'both'});later(280,()=>sfx('clunk',.3));later(680,()=>{hatGag(t+680);sfx('fwip')});later(1020,()=>{live.delete(parcel);parcel.remove()});return 2200;
+  }
+  const line=opening==='sleepy'&&!openingWake?'Oh. Hello.':pick(openingProfiles[opening].first);say(line,{prio:3,mood:'panicked'});hatGag(t);return 1500;
 }
 function proudPose(){
   proudUntil=performance.now()+1900;hrS.kick(-260);sqS.kick(2.4);sfx('sparkle');
@@ -1669,7 +1703,7 @@ function advance(t){
   pressAt=t;lastTap=t;pl.lastInput=t;idleFlags={};
   if(phase===0){
     firstClicks++;
-    if(firstClicks===1){const line=opening==='sleepy'&&!openingWake?'Oh. Hello.':pick(openingProfiles[opening].first);say(line,{prio:3,mood:'panicked'});hatGag(t);lock=t+1500;return}
+    if(firstClicks===1){lock=t+openingFirst(t);return}
     phaseTo(1,t);slideClicks=0;const q=bounds(),dir=openingSide;
     startSlide(t,[clamp(x+dir*Math.max(108,W*rand(.25,.33)*openingProfiles[opening].escape),q.l,q.r),clamp(y+(Math.random()-.5)*Math.min(H*.28,115),q.t,q.b)]);
     lock=t+620;
@@ -3150,7 +3184,7 @@ if(location.hash==='#behind')room();
 if(location.hash==='#archive')archive();
 if(location.hash==='#finale'){phase=4;stage.dataset.phase=4;finale()}
 if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
-  get st(){return{scene:storyName,phase,opening,x,y,vx,vy,z,mood,energy,heat,man:man&&man.name,hat:hat.state,live:live.size,P:{...P},lastMan:lastMan.slice(),runs}},
+  get st(){return{scene:storyName,phase,opening,openingEvent,x,y,vx,vy,z,mood,energy,heat,man:man&&man.name,hat:hat.state,live:live.size,P:{...P},lastMan:lastMan.slice(),runs}},
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,
   goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,archive,start:startStory})[n]()},
   skipTo(n){const t=performance.now();lock=0;if(n>=1){firstClicks=1;hatShow(true)}},
