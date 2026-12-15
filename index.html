@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.58.0">
+<meta name="version" content="0.59.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -981,6 +981,11 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 @keyframes creatureIdle58{50%{translate:0 -7px;rotate:4deg}}@keyframes portalEye58{50%{translate:9px 0}}@keyframes echoSpeak58{to{scale:1 1.65}}@keyframes creatureHappy58{30%{translate:0 -15px;rotate:-9deg}65%{translate:0 2px;rotate:8deg}}@keyframes creatureAlternate58{25%{rotate:-13deg}55%{rotate:14deg}85%{rotate:-3deg}}
 @media(max-height:500px){.portal-scene58{gap:4px}.portal-field58{height:clamp(105px,35vh,155px)}.creature58{width:min(110px,29vh)}.portal-status58{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.portal-scene58 *{animation:none!important;transition:none!important}}
+/* v0.59 — a small physical incident, not a menu. */
+.continuity59{width:min(90vw,450px);display:grid;justify-items:center;gap:8px;max-height:68vh;text-align:center}.continuity-belt59{position:relative;width:100%;height:clamp(115px,33vh,220px);overflow:hidden;border:1px solid #d5d5db;border-radius:12px;background:linear-gradient(#fafafa 0 70%,#e0e0e3 70% 76%,#8a8b91 76% 88%,#f1f1f2 88%)}.continuity-belt59:after{content:'';position:absolute;inset:76% 0 12%;background:repeating-linear-gradient(90deg,transparent 0 30px,#68696d 30px 33px);animation:belt59 2s linear infinite}.continuity-item59{position:absolute;z-index:2;left:46%;top:30%;width:58px;height:58px;background:#fff;border:1px solid #b5b5bc;box-shadow:0 6px 12px #0001;border-radius:8px;cursor:pointer;font:bold 29px Arial;color:#333;translate:-180px 0;opacity:0;transition:translate .65s,opacity .45s,rotate .3s}.continuity-arrived59 .continuity-item59{translate:0 0;opacity:1}.continuity-inspected59 .continuity-item59{rotate:8deg}.continuity-sent59 .continuity-item59{translate:200px 0;opacity:0;rotate:90deg}.continuity-worker59{position:absolute;left:17%;top:17%;width:40px;height:58px;background:#a0bdc0;border:2px solid #526c6e;border-radius:16px 16px 6px 6px;animation:worker59 2s ease-in-out infinite}.continuity-worker59 i{position:absolute;top:-7px;left:-4px;right:-4px;height:13px;border-radius:7px;background:#e6c45e;border:1px solid #8a743b}.continuity-worker59 b{position:absolute;right:-17px;top:-11px;color:#444;font:800 21px monospace}.continuity-label59{font:12px/1.35 monospace;color:#57575e;margin:0;min-height:1.3em}.continuity-slots59{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.echo-prop59{position:absolute;z-index:7;right:4%;bottom:4%;width:38px;height:38px;background:#fff;border:1px solid #96989b;border-radius:9px;color:#3b4247;font:bold 21px Arial;box-shadow:0 3px 6px #0002;cursor:pointer;animation:echoDrop59 .6s ease both}.echo-prop59[data-place=safe]{top:3%;bottom:auto;right:3%}.echo-taken59{opacity:0;translate:0 -16px;transition:opacity .4s,translate .4s}.portal-window59{position:absolute;top:15%;right:15%;font:800 14px Arial;color:#aeff85;animation:portalSpin58 3s linear infinite}.nested-portal59{position:absolute;z-index:5;right:7%;bottom:10%;width:42px;height:42px;border-radius:50%;border:3px solid #8ed765;background:#2c853f;color:#c9ffba;box-shadow:0 0 8px #90e47f88;font:22px Arial;cursor:pointer}.nested-open59 .nested-portal59{scale:1.25;transition:scale .3s}.nested-ghost59{left:72%;top:60%;width:30%;opacity:.6;filter:hue-rotate(95deg);pointer-events:none;animation:worker59 1s infinite}
+@keyframes belt59{to{background-position:33px 0}}@keyframes worker59{50%{rotate:-7deg}}@keyframes echoDrop59{from{translate:0 -28px;opacity:0}to{translate:0 0;opacity:1}}
+@media(max-height:500px){.continuity59{gap:4px}.continuity-belt59{height:clamp(100px,32vh,145px)}.continuity-item59{width:44px;height:44px;font-size:23px}.continuity-worker59{height:44px}.continuity-label59{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.continuity59 *,.echo-prop59,.portal-window59,.nested-ghost59{animation:none!important;transition:none!important}}
 /* 0.48 — autonomous room events, returning characters and fair clue chain */
 .house .room-guest48,.house .room-case48,.house .guest-visor48,.house .guest-hat48,.house .case-code48,.house .radio-notes48{display:none}
 .house.guest-wait48 .room-guest48,.house.guest-in48 .room-guest48{display:block}
@@ -1061,7 +1066,7 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal',roomGuest:'none',guestParcel:false,guestCode:false,roomRadio:false,roomBroadcast:false,adventureOne:'none',adventureTwo:'none',gravityFixed:false,holeRecovered:false,constructionPath:'none',cleanerChoice:'none',railTicket:false,floodKey:false,deliveryChoice:'none',timeChoice:'none',drawingChoice:'none',nightChoice:'none',portalDimension:'none',portalChoice:'none',portalGuest:false}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal',roomGuest:'none',guestParcel:false,guestCode:false,roomRadio:false,roomBroadcast:false,adventureOne:'none',adventureTwo:'none',gravityFixed:false,holeRecovered:false,constructionPath:'none',cleanerChoice:'none',railTicket:false,floodKey:false,deliveryChoice:'none',timeChoice:'none',drawingChoice:'none',nightChoice:'none',portalDimension:'none',portalChoice:'none',portalGuest:false,continuityItem:'none',continuityResult:'none',portalNested:false,callbackSeen:false}}
 /* WORLD ENGINE v0.50 — local event ledger and causal cases. */
 function createWorld(initial){
  const state={...initial}, events=[], decisions=Object.create(null); let scene='surface',seq=0;
@@ -2230,7 +2235,7 @@ function gagVacation(next){
   const ad=make('div','vac-ad','<small>EXCLUSIVE GETAWAY</small><strong>BUTTON RESORT</strong><span>0 clicks. 0 problems.</span>');
   const lounger=make('div','vac-lounger'),drink=make('div','s-drink'),towel=make('div','s-towel'),tag=make('div','vac-tag','DO NOT DISTURB');
   const foam=make('div','resort-foam40'),puddle=make('i','resort-puddle40');foam.setAttribute('aria-hidden','true');puddle.setAttribute('aria-hidden','true');
-  p.classList.add('vac-guest');p.append(towel,lounger,drink);beach.append(sea,sun,umb,sand,puddle,p,foam,tag,ad);storyLayer.append(beach);
+  p.classList.add('vac-guest');p.append(towel,lounger,drink);beach.append(sea,sun,umb,sand,puddle,p,foam,tag,ad);storyLayer.append(beach);if(timeline.adventureOne!=='none'||timeline.portalGuest)echoProp59('beach',beach,msg);
   let done=false,eclipsed=false,disturbed=false,acted=false,drag=null,ignoreTap=0,partyMode=0,partyPrompt=null;
   beach.dataset.weather=pick(['calm','breezy','golden']);
   function sayResort(line){acted=true;setLine(msg,line,{mute:true})}
@@ -2406,8 +2411,8 @@ function ufoInspection(next){
   header.querySelector('small').textContent='SECTOR '+String(Math.floor(rand(1,99))).padStart(2,'0');
   machine.append(p,pad,scan,arm);cabin.append(window_,header,alienL,alienR,machine,status,hatch);storyLayer.append(cabin);
   audio.loop('ufo');audio.loopGain('ufo',.16);
-  const planet=make('i','ufo-planet');window_.append(planet);
-  const scanVariant=timeline.courtOutcome==='reversed'?'WANTED: FORMER JUDGE':pick(['UNAUTHORIZED STACKING','DUPLICATE BUTTON DETECTED','HAT LICENSE MISSING']);
+  const planet=make('i','ufo-planet');window_.append(planet);if(timeline.portalGuest){const anomaly=make('i','portal-window59','✳');anomaly.setAttribute('aria-hidden','true');window_.append(anomaly)}
+  const scanVariant=timeline.courtOutcome==='reversed'?'WANTED: FORMER JUDGE':timeline.portalGuest?'UNDECLARED DIMENSIONAL CARGO':pick(['UNAUTHORIZED STACKING','DUPLICATE BUTTON DETECTED','HAT LICENSE MISSING']);
   optionalProp(window_,'Look through spacecraft window',()=>{if(timeline.ufoWindow)return;timeline.ufoWindow=true;playStyle.inspections++;discover('ufoWindow');window_.classList.add('planet-seen');sfx('blip',.3);});
   const console_=make('div','ufo-console47'),gravity=make('button','','<i>↓</i><small>GRAVITY</small>'),identity=make('button','','<i>?</i><small>IDENTITY</small>'),eject=make('button','','<i>↑</i><small>EJECT</small>');
   for(const [el,name] of [[gravity,'Toggle spacecraft gravity'],[identity,'Change specimen classification'],[eject,'Eject specimen']]){el.type='button';el.setAttribute('aria-label',name);console_.append(el)}
@@ -2484,7 +2489,7 @@ function safe(next){
     setLine(msg,'That was my coffee.',{mute:true});
     later(1050,()=>{foot.textContent='Please leave the crime scene.'});
   });
-  vault.append(inside,door,make('i','s-hinge a'),make('i','s-hinge b'));storyLayer.append(vault);
+  vault.append(inside,door,make('i','s-hinge a'),make('i','s-hinge b'));storyLayer.append(vault);if(timeline.adventureOne!=='none'||timeline.portalGuest)echoProp59('safe',vault,msg);
   const sizeDial=()=>{if(dial.isConnected)dial.style.setProperty('--R',(dial.offsetWidth*.4).toFixed(1))};sizeDial();
   const safeResize=new AbortController();window.addEventListener('resize',sizeDial,{signal:safeResize.signal});disposeScene=()=>safeResize.abort();
   const targets=safeCombo();let value=Math.floor(Math.random()*10);if(value===targets[0])value=(value+3)%10;let rotation=-value*36;
@@ -3658,7 +3663,7 @@ function gateway45(){
 }
 function normalEnd56(){
   phase=4;stage.dataset.phase=4;const {msg,foot}=storyScene('normal-end','Congratulations.','',{mute:true});
-  const end=make('div','normal-end56'),{p,b}=prop(),receipt=make('p','end-receipt56',timeline.portalGuest?'You successfully pressed a button. Something else came with you.':'You successfully pressed a button.'),replay_=make('button','s-next','Do it again');end.append(p,receipt,replay_);storyLayer.append(end);
+  const end=make('div','normal-end56'),{p,b}=prop(),receipt=make('p','end-receipt56',timeline.continuityResult==='misdelivered'?'You successfully pressed a button. Your parcel has been delivered to the wrong universe.':timeline.portalGuest?'You successfully pressed a button. Something else came with you.':'You successfully pressed a button.'),replay_=make('button','s-next','Do it again');end.append(p,receipt,replay_);storyLayer.append(end);
   let presses=0;storyClick(b,()=>{presses++;setLine(msg,['Please stop.','You are already inside.','There is nothing to unlock.','I should have stayed in space.'][Math.min(presses-1,3)],{mute:true});restart(b,'shiver');sfx('fidget')});
   replay_.onclick=()=>reset();later(900,()=>{if(!presses){setLine(msg,'That was a perfectly normal website.',{mute:true});sfx('tick',.2)}}); 
 }
@@ -3863,17 +3868,64 @@ function portal58(kind,next){
   if(state!=='opening')return;state='inside';scene.classList.add('portal-entered58');sfx('fwip',.5);setLine(msg,d.name,{mute:true});status.textContent=d.line;controls.replaceChildren();
   add(d.action,()=>{creature.classList.add('creature-happy58');sfx('boing',.4);finish('helped',d.good)});
   add(d.other,()=>{creature.classList.add('creature-alternate58');sfx('pop',.4);finish('alternate',d.alt)});
+  const nested=make('button','nested-portal59','◉');nested.type='button';nested.setAttribute('aria-label','Investigate the smaller portal');world_.append(nested);storyClick(nested,()=>{if(done||timeline.portalNested)return;timeline.portalNested=true;nested.disabled=true;world_.classList.add('nested-open59');status.textContent='A portal to the same universe, but three seconds earlier.';const ghost=creature.cloneNode(true);ghost.classList.add('nested-ghost59');world_.append(ghost);sfx('fwip',.4);later(900,()=>{ghost.remove();world_.classList.remove('nested-open59');nested.remove()})});
  }
  add('Look through the portal',enter);
  add('Close the portal',()=>finish('closed','That was probably for the best.'));
  later(500,()=>{scene.classList.add('portal-open58');sfx('sparkle',.35);restart(b,'shiver')});
+}
+/* v0.59 — continuity incidents: real props follow the fictional timeline. */
+function continuity59(s){
+ const props=[];
+ if(s.gravityFixed)props.push({id:'gravity',icon:'↕',name:'Gravity licence',line:'A licence to fall in the correct direction.',target:'office'});
+ if(s.holeRecovered)props.push({id:'hole',icon:'◉',name:'Missing pixel',line:'Recovered from the hole. It is still missing.',target:'void'});
+ if(s.constructionPath==='tunnel')props.push({id:'tunnel',icon:'▣',name:'Tunnel door',line:'The construction crew accidentally built a portable door.',target:'office'});
+ if(s.constructionPath==='patched')props.push({id:'patch',icon:'▧',name:'Spare wall',line:'The wall has requested another wall.',target:'office'});
+ if(s.cleanerChoice==='old')props.push({id:'old',icon:'▤',name:'Ancient homepage',line:'This page has been loading since before the internet.',target:'office'});
+ if(s.cleanerChoice==='white')props.push({id:'paint',icon:'◩',name:'White paint',line:'The background would like its colour back.',target:'office'});
+ if(s.railTicket)props.push({id:'ticket',icon:'▱',name:'Return ticket',line:'A return ticket to a place that does not exist.',target:'office'});
+ if(s.floodKey)props.push({id:'key',icon:'⚿',name:'Fish key',line:'The fish has reported it stolen.',target:'water'});
+ if(s.deliveryChoice!=='none'&&s.deliveryChoice)props.push({id:'parcel',icon:'▢',name:'Tiny universe',line:'The parcel is complaining about the postage.',target:'void'});
+ if(s.timeChoice==='rewound')props.push({id:'clock',icon:'◷',name:'Yesterday',line:'A spare yesterday. Keep away from tomorrow.',target:'void'});
+ if(s.drawingChoice==='door')props.push({id:'door',icon:'▯',name:'Drawn door',line:'A door with nowhere to open.',target:'office'});
+ if(s.drawingChoice==='creature')props.push({id:'drawing',icon:'♧',name:'Doodle animal',line:'It is looking for a new sheet of paper.',target:'void'});
+ if(s.nightChoice==='stayed')props.push({id:'lamp',icon:'☼',name:'Night shift lamp',line:'It has been working unpaid overtime.',target:'office'});
+ if(s.nightChoice==='left')props.push({id:'sign',icon:'▰',name:'Closed sign',line:'It refuses to work during opening hours.',target:'office'});
+ if(s.portalGuest)props.push({id:'visitor',icon:'✳',name:'Unregistered visitor',line:'The creature has followed the wrong person home.',target:'void'});
+ if(s.coffee==='spilled')props.push({id:'coffee',icon:'☕',name:'Coffee evidence',line:'The floor has filed a missing coffee report.',target:'water'});
+ if(s.resortDrink)props.push({id:'juice',icon:'▥',name:'Minibar invoice',line:'The price of the invoice now exceeds the price of the drink.',target:'office'});
+ return props;
+}
+function continuityScene59(next,forced){
+ const items=continuity59(timeline);if(!items.length&&!forced){next();return}
+ const item=forced||pick(items);
+ const {msg,foot}=storyScene('continuity','Excuse me. Is this yours?','',{mute:true});
+ const scene=make('section','continuity59'),belt=make('div','continuity-belt59'),itemEl=make('button','continuity-item59'),worker=make('div','continuity-worker59','<i></i><b>?</b>'),label=make('p','continuity-label59'),slots=make('div','continuity-slots59');
+ itemEl.type='button';itemEl.setAttribute('aria-label','Inspect '+item.name);itemEl.textContent=item.icon;belt.append(worker,itemEl);scene.append(belt,label,slots);storyLayer.append(scene);scene.dataset.item=item.id;
+ label.textContent='LOST & FOUND / '+item.name.toUpperCase();let done=false,selected=false;
+ const routes=[['office','RETURN TO OFFICE','▤'],['water','RETURN TO WATER','≈'],['void','RETURN TO SENDER','◉']];
+ function resolve(dest){
+  if(done)return;done=true;timeline.continuityItem=item.id;timeline.continuityResult=dest===item.target?'returned':'misdelivered';itemEl.disabled=true;slots.querySelectorAll('button').forEach(b=>b.disabled=true);
+  scene.classList.add('continuity-sent59');scene.dataset.destination=dest;
+  if(dest===item.target){setLine(msg,'That is where it was supposed to go. I think.',{mute:true});label.textContent='DELIVERY ACCEPTED';sfx('detent',.35)}
+  else{setLine(msg,'Well. It lives there now.',{mute:true});label.textContent='DELIVERY ACCEPTED · WRONG UNIVERSE';sfx('nope',.3)}
+  later(reduced?300:1100,next)
+ }
+ storyClick(itemEl,()=>{if(selected||done)return;selected=true;scene.classList.add('continuity-inspected59');label.textContent=item.line;foot.textContent='Choose where to send it.';sfx('unfold');routes.forEach(([id,title,icon])=>{const b=make('button','adv-action57');b.textContent=icon+' '+title;b.setAttribute('aria-label',title);storyClick(b,()=>resolve(id));slots.append(b)})});
+ later(250,()=>{scene.classList.add('continuity-arrived59');sfx('clunk',.2)});
+}
+function echoProp59(place,container,msg){
+ const entries=continuity59(timeline);if(!entries.length)return;
+ const item=entries.find(x=>x.id==='visitor')||entries[0];
+ const echo=make('button','echo-prop59');echo.type='button';echo.textContent=item.icon;echo.title=item.name;echo.setAttribute('aria-label','Inspect misplaced '+item.name);echo.dataset.place=place;container.append(echo);
+ storyClick(echo,()=>{if(echo.disabled)return;echo.disabled=true;timeline.callbackSeen=true;echo.classList.add('echo-taken59');setLine(msg,item.line,{mute:true});sfx('fwip',.35);later(450,()=>echo.remove())});
 }
 /* order of the compatible in-between scenes changes from run to run */
 const gagOrder=deck('gagorder',['lv','vl']),midOrder=deck('midorder',['us','su']);
 function startStory(){
   const g=gagOrder()==='lv'?['lawyer','vacation']:['vacation','lawyer'];
   const pair=adventureCycle57.plan();store.set('adventure.deck57',adventureCycle57.remaining());
-  const second=()=>adventure57(pair[1],()=>{timeline.adventureTwo=pair[1];if(adventureCycle57.commit(pair))store.set('adventure.deck57',adventureCycle57.remaining());finale()});
+  const second=()=>adventure57(pair[1],()=>{timeline.adventureTwo=pair[1];if(adventureCycle57.commit(pair))store.set('adventure.deck57',adventureCycle57.remaining());continuityScene59(finale)});
   const toEnd=midOrder()==='us'?()=>ufo(()=>safe(second)):()=>safe(()=>ufo(second));
   gag(g[0],()=>adventure57(pair[0],()=>{timeline.adventureOne=pair[0];clones(()=>portal58(dimensionDeck58(),()=>gag(g[1],toEnd)))}));
 }
@@ -3891,7 +3943,7 @@ if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,
   goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,archive,gateway:gateway45,end:normalEnd56,start:startStory})[n]()},
   skipTo(n){const t=performance.now();lock=0;if(n>=1){firstClicks=1;hatShow(true)}},
-  adventure(id){phase=4;stage.dataset.phase=4;adventure57(id,()=>normalEnd56())}, dimension(id){phase=4;stage.dataset.phase=4;portal58(id,()=>normalEnd56())}, get pl(){return pl},get world(){return world}};
+  continuity(id){phase=4;stage.dataset.phase=4;const item=continuity59({gravityFixed:true,holeRecovered:true,constructionPath:'tunnel',cleanerChoice:'old',railTicket:true,floodKey:true,deliveryChoice:'open',timeChoice:'rewound',drawingChoice:'creature',nightChoice:'stayed',portalGuest:true,coffee:'spilled',resortDrink:true}).find(x=>x.id===id);continuityScene59(()=>normalEnd56(),item)}, adventure(id){phase=4;stage.dataset.phase=4;adventure57(id,()=>normalEnd56())}, dimension(id){phase=4;stage.dataset.phase=4;portal58(id,()=>normalEnd56())}, get pl(){return pl},get world(){return world}};
 })();
 </script>
 </body>
