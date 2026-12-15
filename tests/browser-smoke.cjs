@@ -123,6 +123,15 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await page.locator('.party-stay43').click();
    assert.equal(await page.locator('.vac-tag').textContent(),'PARTY OVER');
    await page.evaluate(()=>window.__jnw.reset());
+   // Every adventure has a playable touch/keyboard-friendly path.
+   const adventurePaths={gravity:['↶ Rotate left'],hole:['Pull the page back','Pull the page back'],construction:['Switch on the drill','Look inside'],cleaner:['Let him clean','Keep the old page'],railway:['Train to Nowhere'],flood:['Catch the key','Open the drain'],delivery:['Open package','Leave the lid open'],time:['Rewind time','Let time continue'],illustrator:['Draw a door'],afterhours:['Stay after closing','Turn on the light']};
+   for(const [id,path] of Object.entries(adventurePaths)){
+    await page.evaluate(id=>window.__jnw.adventure(id),id);
+    await page.locator('.adventure57[data-adventure="'+id+'"]').waitFor();
+    for(const label of path)await page.getByRole('button',{name:label,exact:true}).click();
+    await page.locator('.normal-end56').waitFor();
+   }
+   await page.evaluate(()=>window.__jnw.reset());
    await page.evaluate(()=>window.__jnw.goto('gateway'));
    await page.getByRole('button',{name:'Open the real website'}).click();
    await page.locator('.normal-end56').waitFor({state:'visible'});
