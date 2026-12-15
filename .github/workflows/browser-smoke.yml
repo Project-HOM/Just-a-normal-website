@@ -6,8 +6,6 @@ on:
       - index.html
       - tests/browser-smoke.cjs
       - tests/world-engine.cjs
-      - tests/society-engine.cjs
-      - tests/access-engine.cjs
       - .github/workflows/browser-smoke.yml
   workflow_dispatch:
 permissions:
@@ -23,6 +21,4 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright@1.58.2
       - run: node tests/world-engine.cjs
-      - run: node tests/society-engine.cjs
-      - run: node tests/access-engine.cjs
       - run: node tests/browser-smoke.cjs

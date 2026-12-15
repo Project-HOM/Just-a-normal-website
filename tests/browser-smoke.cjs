@@ -125,38 +125,11 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await page.evaluate(()=>window.__jnw.reset());
    await page.evaluate(()=>window.__jnw.goto('gateway'));
    await page.getByRole('button',{name:'Open the real website'}).click();
-   await page.locator('.access53').waitFor();
-   async function solveAccess(){
-    const panel=page.locator('.access53');const kind=await panel.getAttribute('data-kind');
-    if(kind==='dock'){
-     const cells=panel.locator('.access-cell53');const goal=Number(await panel.locator('.target53').getAttribute('data-cell'));
-     let pos=Number(await cells.filter({hasText:'🛸'}).getAttribute('data-cell'));
-     while(pos%3!==goal%3){const left=pos%3>goal%3;await panel.getByRole('button',{name:'Move '+(left?'left':'right')}).click();pos+=left?-1:1}
-     while(Math.floor(pos/3)!==Math.floor(goal/3)){const up=pos>goal;await panel.getByRole('button',{name:'Move '+(up?'up':'down')}).click();pos+=up?-3:3}
-    }else{
-     const targets=await panel.locator('.access-reference53 span').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')));
-     if(kind==='circuit'){const buttons=panel.locator('.access-options53 button');for(let i=0;i<6;i++){const btn=buttons.nth(i),label=await btn.getAttribute('aria-label'),on=(await btn.getAttribute('aria-pressed'))==='true';if(on!==targets.includes(label))await btn.click()}}
-     else for(const label of targets)await panel.getByRole('button',{name:label,exact:true}).click();
-    }
-   }
-   await solveAccess();
-   await page.locator('.archive-shell').waitFor({state:'visible'});
-   assert.equal(await page.locator('.ar-content h1').textContent(),'You made it.');
-   assert.equal(await page.locator('.normal-app55').count(),8);
-   await page.getByRole('button',{name:'Ask Red'}).click();
-   await page.locator('.guide55:not([hidden])').waitFor();
-   await page.getByRole('button',{name:'Next tip',exact:true}).click();
-   assert.ok((await page.locator('.guide-line55').textContent()).includes('live network'));
-   await page.locator('.guide55').getByRole('button',{name:'Close',exact:true}).click();
-   await page.getByRole('button',{name:'NØRMAL Radio',exact:true}).click();
-   await page.getByRole('button',{name:'Switch radio on',exact:true}).click();
-   assert.equal(await page.locator('.radio55.tuned55').count(),1);
-   await page.getByRole('button',{name:'Next frequency',exact:true}).click();
-   assert.equal(await page.locator('.radio-channel55').textContent(),'404.0 FM');
-   await page.getByRole('button',{name:'← Home',exact:true}).click();
-   await page.getByRole('button',{name:'Toggle decorative animations'}).click();
-   assert.equal(await page.locator('.normal55.motion-off55').count(),1);
-   await page.getByRole('button',{name:'Toggle decorative animations'}).click();
+   await page.locator('.normal-end56').waitFor({state:'visible'});
+   assert.equal(await page.locator('.end-receipt56').textContent(),'You successfully pressed a button.');
+   assert.equal(await page.locator('.archive-shell').count(),0);
+   await page.locator('.normal-end56 .s-red').click();
+   assert.equal(await page.locator('.s-line').textContent(),'Please stop.');
    await page.evaluate(()=>window.__jnw.reset());
    assert.equal(await page.locator('#entry45 strong').textContent(),'Press to enter.');
    // Observe an autonomous room visitor, then discover the clue chain.
@@ -175,38 +148,10 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await tap('.room-radio48');
    assert.equal(await page.locator('.house.radio-on48').count(),1);
    await page.evaluate(()=>window.__jnw.reset());
-   for(const [hash,selector] of [['#behind','.lab-prompt'],['#archive','.access53'],['#finale','.s-finale'],['#evil-finger','#hit']]){
+   for(const [hash,selector] of [['#behind','.lab-prompt'],['#archive','.normal-end56'],['#finale','.s-finale'],['#evil-finger','#hit']]){
     await page.goto(url+'?preview='+hash.slice(1)+hash);
     await page.locator(selector).first().waitFor({state:'visible'});
    }
-   await page.goto(url+'#debug');
-   await page.evaluate(()=>window.__jnw.goto('archive'));
-   await page.getByRole('button',{name:'Live',exact:true}).click();
-   await page.locator('.live-post51').first().waitFor({timeout:15000});
-   await page.getByRole('button',{name:'Meet the residents →'}).click();
-   await page.getByRole('button',{name:/Kevin · Plant/}).click();
-   await page.getByRole('button',{name:'Offer help',exact:true}).click();
-   assert.equal(await page.locator('.ar-reply').textContent(),'🌿');
-   await page.evaluate(()=>window.__jnw.goto('backstage'));
-   await page.getByRole('button',{name:'Look behind it'}).click();
-   await page.locator('.archive-shell').waitFor();
-   assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.backstage),'exposed');
-   await page.evaluate(()=>{for(let i=0;i<6;i++)window.__jnw.society.advance(5)});
-   await page.getByRole('button',{name:'NØRMAL News',exact:true}).click();
-   assert.ok(await page.getByText('EXCLUSIVE: Website has a back',{exact:true}).count());
-   await page.getByRole('button',{name:'← Home',exact:true}).click();
-   await page.getByRole('button',{name:'NØRMAL Mail',exact:true}).click();
-   await page.getByRole('button',{name:'Open message',exact:true}).first().click();
-   assert.ok(await page.locator('.dispatch54 article p').count());
-   await page.getByRole('button',{name:'Home',exact:true}).click();
-   await page.getByRole('button',{name:'Explore the district →'}).click();
-   assert.equal(await page.locator('.district-card52').count(),6);
-   await page.getByRole('button',{name:'Open request board →'}).click();
-   await page.getByRole('button',{name:'Defend Milo',exact:true}).click();
-   await page.waitForFunction(()=>document.querySelector('[data-job52="rent"]')?.textContent.includes('visit anytime'),{},{timeout:15000});
-   assert.equal(await page.evaluate(()=>window.__jnw.society.jobs().find(j=>j.id==='rent').status),'closed');
-   await page.evaluate(()=>window.__jnw.reset());
-   assert.equal(await page.evaluate(()=>window.__jnw.society.feed().length),0);
    assert.deepEqual(errors,[],JSON.stringify({viewport,errors}));
    await context.close();
    console.log('PASS',viewport);
