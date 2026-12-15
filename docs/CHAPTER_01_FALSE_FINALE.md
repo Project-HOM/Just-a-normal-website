@@ -8,7 +8,7 @@ Status: concept approved by user; not implemented. Claude is working on V0.7 per
 - Reveal a hand giving the middle finger, with the caption "ALL FOR THIS?" for about 2–3 seconds.
 - Immediately follow with a surprise Rickroll for about 2–3 seconds. Use licensed/authorized media if actual song/video is used; otherwise design an original non-infringing visual gag. Keep local ZIP mode functional; avoid autoplay/network dependencies.
 - Everything contracts/reassembles into an empty white page with the original red button.
-- This is not a reset. The story continues differently from this point. The exact Chapter II content is still undecided.
+- This is not a reset. The story continues differently from this point. Chapter II now follows the approved Evil Finger storyline below.
 
 ## Optional design suggestions (not yet user-approved)
 - Brief dramatic silence before the reveal; avoid flashing and excessive volume.
@@ -19,3 +19,20 @@ Status: concept approved by user; not implemented. Claude is working on V0.7 per
 
 ## Implementation boundary
 This document is a design record only. No changes to index.html or Claude's V0.7 branch. Actual implementation to follow after coordination.
+
+## Chapter II — The Evil Finger (user-approved concept, 2026-12-15)
+1. After the false finale and return to the white screen, the player presses the red button. It turns around, points accusingly at the player, and angrily scolds them in invented button language: expressive combinations of click, clack, pop and switch sounds, with the rhythm and emotion of swearing but no intelligible words.
+2. A villainous finger enters the screen. The button recognizes it as a threat and becomes genuinely scared. A comic chase follows, with varied routes and reactions.
+3. The button quickly builds something elevated and hides on top of it, out of reach. It asks the human player for help.
+4. A short interactive finger-fight mini-game lets the human defend the button against the evil finger. Exact controls and fight choreography remain open. Prioritize readable touch controls, cartoon comedy, and no frustrating fail states.
+5. After the finger is defeated or driven away, the button is visibly relieved and grateful. It offers the human a gift, and for the first time willingly allows itself to be pressed.
+6. That voluntary press unlocks a genuinely cool hidden website behind the original website. Its contents and visual theme remain undecided.
+
+### Narrative intention
+The player goes from tormenting the button in Chapter I to protecting it in Chapter II. The change in their relationship makes the gift and voluntary press meaningful. Preserve the surprise and minimalist opening; no menus or spoilers. The finger may be foreshadowed by the middle-finger gag, but its identity and exact appearance are not fixed.
+
+### Optional ideas, not yet approved
+- A tiny improvised tower made from UI objects or blocks, with the button peeking over its edge.
+- The player's touch repels the villain using short taps or swipes, with readable wind-ups and harmless slapstick.
+- Other button fears for possible later scenes: a vacuum cleaner, a giant stamp, a screwdriver, a delete cursor, or a childlike toy hammer.
+- The final gift could be a key, a portal, or the button itself unlocking the hidden world; no decision yet.
