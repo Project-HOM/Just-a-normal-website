@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.44.0">
+<meta name="version" content="0.45.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -893,12 +893,32 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .court-hammer.optional-prop:after{content:'';position:absolute;inset:-16px -5px}
 @media(max-height:500px) and (orientation:landscape){.court-controls44 button{min-height:36px;padding:5px 8px}.court-stage:has(.court-controls44:not([hidden])) .court-bench{height:34vh}}
 @media(prefers-reduced-motion:reduce){.court-stage.reversed44 .court-bench{animation:none}}
+/* 0.45 — the first and last press share one purpose */
+#entry45{position:absolute;top:clamp(16px,9vh,70px);left:50%;transform:translateX(-50%);width:min(90vw,340px);display:grid;justify-items:center;gap:7px;pointer-events:none;color:#28232a;text-align:center;z-index:1}
+#entry45 small{font:800 10px/1 monospace;letter-spacing:.13em;color:#827d87}
+#entry45 strong{font:800 clamp(18px,5vmin,29px)/1.1 Arial,sans-serif;letter-spacing:-.04em}
+#entry45 span{font:700 10px/1.2 monospace;color:#948c96}
+#entry45.denied45 span{color:#cc3021}#entry45.denied45 strong{color:#c72e20}
+#stage:not([data-phase="0"]) #entry45{display:none}
+.gate45{position:absolute;inset:0;background:#11141d;display:grid;place-items:center;overflow:hidden}
+.gate-wing45{position:absolute;inset:0 50% 0 0;background:linear-gradient(110deg,#f9f9fb,#dcdde4);border-right:1px solid #b9bac5;transition:transform .85s cubic-bezier(.66,0,.25,1);z-index:1}
+.gate-wing45.right{inset:0 0 0 50%;background:linear-gradient(250deg,#f9f9fb,#dcdde4);border-left:1px solid #b9bac5;border-right:0}
+.gate-core45{z-index:2;display:grid;place-items:center;transition:transform .6s,opacity .45s}
+.gate-status45{position:absolute;z-index:2;bottom:19%;display:grid;gap:7px;text-align:center;color:#307b56;font:800 13px/1.3 monospace;transition:opacity .45s}
+.gate-status45 small{color:#706c78;font-size:10px;letter-spacing:.13em}
+.gate45.opening45 .left{transform:translateX(-101%)}.gate45.opening45 .right{transform:translateX(101%)}
+.gate45.opening45 .gate-core45{transform:scale(1.7);opacity:0}.gate45.opening45 .gate-status45{color:#8cf0b8;opacity:.85}
+#storyLayer:has(.gate45) .s-line,#storyLayer:has(.gate45) .s-sub{z-index:4}
+#storyLayer:has(.gate45.opening45) .s-line{color:#f3f5fc;text-shadow:0 1px 5px #111}
+@media(max-height:500px){#entry45{top:3%;gap:3px}.gate-status45{bottom:15%}}
+@media(prefers-reduced-motion:reduce){.gate-wing45,.gate-core45,.gate-status45{transition:none}}
 </style>
 </head>
 <body>
 <main id="stage" data-phase="0" aria-label="Interactive comedy scene">
 <canvas id="paint" aria-label="Paintable background"></canvas>
 <div id="hint"></div>
+<div id="entry45"><small>JUST A NORMAL WEBSITE.</small><strong>Press to enter.</strong><span>● ACCESS LOCKED</span></div>
 <div id="hatFree" class="hat" aria-hidden="true"></div>
 <div id="actor">
   <div id="shadow"></div><div id="holdRing" aria-hidden="true"></div>
@@ -938,9 +958,9 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none'}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false}}
 let timeline=freshTimeline();
-const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement',resortParty:'An all-inclusive incident',randomWorld:'A questionable travel agent',courtSwap:'Exhibit B',courtReverse:'Judge, jury and defendant'};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement',resortParty:'An all-inclusive incident',randomWorld:'A questionable travel agent',courtSwap:'Exhibit B',courtReverse:'Judge, jury and defendant',siteEntered:'Get cool with the button'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
 function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
@@ -1861,7 +1881,7 @@ function advance(t){
   pressAt=t;lastTap=t;pl.lastInput=t;idleFlags={};
   if(phase===0){
     firstClicks++;
-    if(firstClicks===1){lock=t+openingFirst(t);return}
+    if(firstClicks===1){const entry=$('entry45');entry.classList.add('denied45');entry.querySelector('strong').textContent='Access denied.';entry.querySelector('span').textContent='● BUTTON REFUSES';lock=t+openingFirst(t);return}
     phaseTo(1,t);slideClicks=0;const q=bounds(),dir=openingSide;
     startSlide(t,[clamp(x+dir*Math.max(108,W*rand(.25,.33)*openingProfiles[opening].escape),q.l,q.r),clamp(y+(Math.random()-.5)*Math.min(H*.28,115),q.t,q.b)]);
     lock=t+620;
@@ -1990,7 +2010,7 @@ function resize(){
   actor.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
 }
 function reset(){
-  rememberIncident();timeline=freshTimeline();truceOffer=false;truceUntil=0;hatHelpOffered=false;
+  rememberIncident();timeline=freshTimeline();const entry=$('entry45');entry.classList.remove('denied45');entry.querySelector('strong').textContent='Press to enter.';entry.querySelector('span').textContent='● ACCESS LOCKED';truceOffer=false;truceUntil=0;hatHelpOffered=false;
   endPaint();cancelPress();laterClear();voice.stop();audio.stopAll();fxClear();storyClear();
   phase=0;stage.dataset.phase=0;started=performance.now();prepareOpening(started);lock=0;pressAt=-1e5;pressId=null;pressDown=false;paintOn=false;painting=false;prev=null;brush=0;
   ctx.clearRect(0,0,W,H);Object.assign(pl,{x:W/2,y:H/2,has:false,lastInput:performance.now(),speed:0,taps:[],t:0});x=W/2;y=H/2;vx=vy=ax=ay=z=vz=0;man=null;slide=null;nextManAt=0;forceNext=null;energy=1;heat=0;annoy=0;
@@ -2698,9 +2718,9 @@ function afterFalseSurface(t,skipSwap=false){
     box.classList.remove('duel');friend.remove();score.remove();foe.remove();move(p,50,53,0,520,1.08);line(timeline.refusals>=3?'Eventually. Thank you.':timeline.hatReturned?'You even saved my hat. We are cool.':timeline.truce==='accepted'?'This time I mean it. We are cool.':timeline.buttonHold?'Maybe we are cool after all.':timeline.buttonCarry?'My personal chauffeur. Thank you.':behaviorLine('Thank you.',{rapid:'You finally clicked the right thing.',patient:'Thank you for staying.'}));
     later(660,()=>{
       const key=make('div','ef-gift',`<svg viewBox="0 0 124 72" fill="#ffcf39" stroke="#26202c" stroke-width="4" stroke-linejoin="round"><g transform="rotate(-16 62 36)"><path d="M56 27H114V56H102V44H92V52H81V44H56A25 25 0 1 1 56 27Z"/><circle cx="31" cy="35" r="10" fill="white"/><path d="M65 33H107" stroke="#fff1a7" stroke-linecap="round"/></g></svg>`);
-      box.append(key);sfx('sparkle');jump();line('This is yours.');
+      box.append(key);sfx('sparkle');jump();timeline.accessKey=true;line('You wanted the website, right?');
       later(1250,()=>{
-        storyName='invitation';line('Go on. Press me.','I mean it this time.');
+        storyName='invitation';line('I’m the key.','Go on. Press me. I mean it this time.');
         p.classList.add('invite');b.disabled=false;b.setAttribute('aria-label','Press the button to go behind the page');
         storyClick(b,()=>{
           b.disabled=true;p.classList.remove('invite');line();sfx('switchFlip');
@@ -2774,7 +2794,7 @@ function room(survivor){
   const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
   const question=mobile?'Do you want a mouse and a cursor?':'Do you want a virtual mouse?';
   let refusals=0,printing=false,questionStamp=0;
-  setLine(msg,question);foot.textContent='';audio.loop('room');
+  setLine(msg,question);foot.textContent=timeline.accessKey?'The entrance is on the other side.':'';audio.loop('room');
   anim(machine,[{clipPath:'circle(2% at 50% 50%)'},{clipPath:'circle(75% at 50% 50%)'}],{duration:540,easing:'ease-out'});
   storyClick(no,()=>{
     const answers=['Fair. You already have a finger.','I kept the receipt.','It’s house-trained.'];
@@ -3006,8 +3026,8 @@ function cursorWorld(p){
     if(!taskWheel&&taskStage<3)discover('wheel');taskWheel=true;if(taskStage===3)nextTask();
   }
 
-  const portal=make('button','cursor-portal','↗ OPEN EXTERNAL PAGE');portal.hidden=true;field.append(portal);
-  portal.onclick=()=>{if(!active||!open||off||life!=='alive'||!portalReady)return;audio.init();sfx('switchFlip');archive()};
+  const portal=make('button','cursor-portal','↗ OPEN THE WEBSITE');portal.hidden=true;field.append(portal);
+  portal.onclick=()=>{if(!active||!open||off||life!=='alive'||!portalReady)return;audio.init();sfx('switchFlip');gateway45()};
   function syncPortal(){portal.hidden=!(portalReady&&active&&open&&!off&&!zooming&&life==='alive');}
   function inspectProp(el,label,action){el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label',label);el.classList.add('inspectable');el.addEventListener('click',e=>{e.stopPropagation();if(active&&open&&!off&&!zooming&&life==='alive'){playStyle.inspections++;roomIdleSince=performance.now();audio.init();action()}});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})}
   inspectProp(lamp,'Switch the lamp',()=>{const dark=timeline.light!=='off';timeline.light=dark?'off':'on';house.classList.toggle('lights-out',dark);sfx('switchFlip');note(dark?'Well. Now they can’t see us.':'Oh good. Electricity.',2100)});
@@ -3289,7 +3309,7 @@ function cursorWorld(p){
     if(!open){surfaceClick();return}
     roomIdleSince=performance.now();wakeResident(false);restart(hero,'hop');sfx('detent');later(115,()=>{if(life==='alive')sfx('bonk')});
     if(!beat){
-      clearToy();episode=parcels%6===5?'nested':deliveries();const k=ticket;
+      clearToy();episode=(timeline.accessKey&&parcels===2)||parcels%6===5?'nested':deliveries();const k=ticket;
       drawToy(`<g transform="rotate(8 282 148)"><path d="M239 123L280 104L326 122V172L286 193L239 170Z" fill="#d79a5e"/><path d="M239 123L285 144L326 122M285 144V193"/><path d="M258 115L305 135V151" stroke="#ffe0a2" stroke-width="10"/><path d="M249 146L273 157V175L249 163Z" fill="white" stroke-width="2"/><path d="M254 155L266 161" stroke-width="3"/><path d="M230 132L218 128M248 105L243 94M324 108L332 97"/></g>`);
       later(2500,()=>{if(k===ticket&&beat===1&&open&&life==='alive')sfx('tick')});
     }else{
@@ -3315,7 +3335,7 @@ function cursorWorld(p){
             stops[0].setAttribute('stop-color',a);stops[1].setAttribute('stop-color',b);
             house.style.setProperty('--shirt',c);mess=0;pose();
             if(!off)sfx('sparkle');restart(hero,'hop');toy.replaceChildren();
-            if(!portalReady){portalReady=true;syncPortal();note('That phone has an external link. Should we open it?',3000);sfx('blip')}
+            if(!portalReady){portalReady=true;syncPortal();note('There it is. The actual website.',3000);sfx('blip')}
           });
         }
       }else if(episode==='vacation'){
@@ -3414,6 +3434,13 @@ function cursorWorld(p){
   }
 }
 /* Chapter IV — a fictional site inside the site. No network or shared forum. */
+function gateway45(){
+  phase=4;stage.dataset.phase=4;const{msg,foot}=storyScene('gateway','We’re cool now.','One last press.',{mute:true});
+  const gate=make('div','gate45'),left=make('div','gate-wing45 left'),right=make('div','gate-wing45 right'),core=make('div','gate-core45'),{p,b}=prop(false),status=make('div','gate-status45','<small>JUST A NORMAL WEBSITE</small><strong>ACCESS GRANTED</strong>');
+  gate.append(left,right,core,status);core.append(p);storyLayer.append(gate);replay.classList.remove('show');let opening=false;
+  b.setAttribute('aria-label','Open the real website');sfx('detent',.5);
+  storyClick(b,()=>{if(opening)return;opening=true;b.disabled=true;timeline.siteEntered=true;discover('siteEntered');setLine(msg,'Welcome to the other side.',{mute:true});foot.textContent='';gate.classList.add('opening45');status.querySelector('strong').textContent='CONNECTION ESTABLISHED';sfx('clunk',.5);later(180,()=>sfx('rumble',.35));later(reduced?380:1000,()=>{sfx('sparkle');archive()})});
+}
 function archive(){
   phase=4;stage.dataset.phase=4;rememberIncident();
   const {msg,foot}=storyScene('archive');msg.remove();foot.remove();discover('archive');replay.classList.remove('show');
@@ -3465,7 +3492,7 @@ function archive(){
       content.append(button('Return to directory',()=>go('home')));
     }else if(page==='home'){
       add('small','ar-kicker','DIRECTORY / 000');
-      add('h1','','Welcome back.');add('p','','You found the other side of a perfectly normal website.');add('p','ar-muted','GET COOL WITH THE BUTTON.');
+      add('h1','',timeline.siteEntered?'You made it.':'Welcome back.');add('p','',timeline.siteEntered?'The button let you in. Welcome to the actual website.':'You found the other side of a perfectly normal website.');add('p','ar-muted','GET COOL WITH THE BUTTON.');
       add('div','ar-alert','NOTICE: '+(coffee?'One coffee-related incident has been attached to this session.':'No coffee-related incidents have been reported.'));
       add('p','ar-muted','There are three records that do not belong here. Find them.');
       content.append(button('Open community forum →',()=>go('forum')));
@@ -3503,11 +3530,12 @@ resize();reset();
 if(location.hash==='#evil-finger')fakeSurface(true);
 if(location.hash==='#behind')room();
 if(location.hash==='#archive')archive();
+if(location.hash==='#gateway')gateway45();
 if(location.hash==='#finale'){phase=4;stage.dataset.phase=4;finale()}
 if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
   get st(){return{scene:storyName,phase,opening,openingEvent,playStyle:classifyPlay(playStyle),x,y,vx,vy,z,mood,energy,heat,man:man&&man.name,hat:hat.state,live:live.size,P:{...P},lastMan:lastMan.slice(),runs}},
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,
-  goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,archive,start:startStory})[n]()},
+  goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,archive,gateway:gateway45,start:startStory})[n]()},
   skipTo(n){const t=performance.now();lock=0;if(n>=1){firstClicks=1;hatShow(true)}},
   get pl(){return pl}};
 })();
