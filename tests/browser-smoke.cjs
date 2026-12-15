@@ -30,7 +30,11 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
        for(let j=0;j<10;j++){if(Number(await page.locator('.s-dial b').textContent())===target)break;await page.locator('.s-safe-help button').last().click();}
        await page.locator('.s-safe-help button').nth(1).click();
       }
-      await page.waitForTimeout(2250);
+      await page.locator('.vault-prank46.thrust46').waitFor({state:'visible'});
+      await page.locator('.vault-caption46.on').waitFor({state:'visible'});
+      assert.equal(await page.locator('.vault-caption46').textContent(),'ALL FOR THIS?');
+      await page.locator('.vault-prank46').waitFor({state:'detached'});
+      await page.waitForFunction(()=>!document.querySelector('.s-coffee').disabled);
       assert.equal(await page.locator('.s-coffee').isEnabled(),true);
     }
     await page.evaluate(()=>window.__jnw.reset());
