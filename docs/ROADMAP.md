@@ -1,5 +1,5 @@
 # JUST A NORMAL WEBSITE — Updated roadmap
-2026-12-15. Current version V0.28.0. Jump to Chapter III with #behind. To jump to Chapter II, open the site with #evil-finger and tap the red button.
+2026-12-15. Current version V0.30.0. Jump to Chapter III with #behind. To jump to Chapter II, open the site with #evil-finger and tap the red button.
 
 ## Permanent design rules
 - Pure white background, bright Ferrari-inspired Rosso red faceless button.
@@ -62,3 +62,7 @@ V0.16–V0.22 JavaScript syntax checked; full browser/device regression remains 
 - 0.25–0.26: timing, animation, input and dialogue polish.
 - 0.27: six shuffled opening personalities with nonrepeating profiles and variable escape directions.
 - 0.28: four alternate first-click incidents, local returning-visit recognition and 19 registered anomalies. Syntax and probability boundaries checked; physical device and browser regression remain open.
+
+## V0.29–V0.30 — behavior and connections
+- 0.29: local per-run behavior signals influence dialogue, court evidence and optional archive posts; 21 tracked anomalies.
+- 0.30: emergency arm geometry corrected; room-only overload, countdown pauses while room is hidden, caption animation cleanup, fresh timeline factory, court/eclipse/receipt/opening callbacks in the archive. Syntax, geometry and timeline reset checks passed. Browser/device regression not completed; direct network access to the site unavailable in test container.
