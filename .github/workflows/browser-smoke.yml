@@ -8,6 +8,7 @@ on:
       - tests/world-engine.cjs
       - tests/adventure-cycle.cjs
       - tests/continuity-engine.cjs
+      - tests/travel-deck.cjs
       - .github/workflows/browser-smoke.yml
   workflow_dispatch:
 permissions:
@@ -25,4 +26,5 @@ jobs:
       - run: node tests/world-engine.cjs
       - run: node tests/adventure-cycle.cjs
       - run: node tests/continuity-engine.cjs
+      - run: node tests/travel-deck.cjs
       - run: node tests/browser-smoke.cjs

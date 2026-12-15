@@ -116,7 +116,8 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await tap('.vac-guest .s-red');
    await page.locator('.party-prompt43').waitFor({state:'visible'});
    const go=page.locator('.party-go43');
-   assert.ok(['https://cat-bounce.com/','https://pointerpointer.com/','https://puginarug.com/','https://bongo.cat/'].includes(await go.getAttribute('href')));
+   assert.ok(["https://www.google.com/","https://en.wikipedia.org/wiki/Special:Random","https://www.nasa.gov/","https://archive.org/","https://www.ikea.com/","https://www.openstreetmap.org/","https://cat-bounce.com/","https://pointerpointer.com/","https://puginarug.com/","https://bongo.cat/","https://www.koalastothemax.com/","https://longdogechallenge.com/","https://checkboxrace.com/","https://theuselessweb.com/","https://neal.fun/","https://radio.garden/","https://zoomquilt.org/","https://sandspiel.club/","https://www.windows93.net/","https://weavesilk.com/","https://www.mapcrunch.com/","https://www.submarinecablemap.com/","https://xkcd.com/","https://www.spacejam.com/1996/","https://quickdraw.withgoogle.com/","https://neal.fun/deep-sea/","https://binarypiano.com/","https://www.asciiart.eu/"].includes(await go.getAttribute('href')));
+   assert.equal(await go.getAttribute('referrerpolicy'),'no-referrer');
    assert.equal(await go.getAttribute('target'),'_blank');
    assert.equal(await go.getAttribute('rel'),'noopener noreferrer');
    assert.equal(context.pages().length,1,'External navigation must not occur without consent');

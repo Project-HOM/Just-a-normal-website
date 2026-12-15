@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.60.0">
+<meta name="version" content="0.61.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -2236,7 +2236,16 @@ function gagLawyer(next){
     }else if(verdictReady)verdict();
   });
 }
-const randomWorldDeck=deck('random-world43',['https://cat-bounce.com/','https://pointerpointer.com/','https://puginarug.com/','https://bongo.cat/']);
+/* v0.61 — curated real-world destinations, not an arbitrary open redirect. */
+const randomWorldSites61=[["https://www.google.com/","classic"],["https://en.wikipedia.org/wiki/Special:Random","classic"],["https://www.nasa.gov/","classic"],["https://archive.org/","classic"],["https://www.ikea.com/","classic"],["https://www.openstreetmap.org/","classic"],["https://cat-bounce.com/","weird"],["https://pointerpointer.com/","weird"],["https://puginarug.com/","weird"],["https://bongo.cat/","weird"],["https://www.koalastothemax.com/","weird"],["https://longdogechallenge.com/","weird"],["https://checkboxrace.com/","weird"],["https://theuselessweb.com/","weird"],["https://neal.fun/","explore"],["https://radio.garden/","explore"],["https://zoomquilt.org/","explore"],["https://sandspiel.club/","explore"],["https://www.windows93.net/","explore"],["https://weavesilk.com/","explore"],["https://www.mapcrunch.com/","explore"],["https://www.submarinecablemap.com/","explore"],["https://xkcd.com/","explore"],["https://www.spacejam.com/1996/","explore"],["https://quickdraw.withgoogle.com/","explore"],["https://neal.fun/deep-sea/","explore"],["https://binarypiano.com/","explore"],["https://www.asciiart.eu/","explore"]];
+function createTravelDeck61(catalog,saved,random=Math.random){
+ const urls=catalog.map(x=>x[0]),valid=saved&&Array.isArray(saved.remaining)&&saved.remaining.length<=urls.length&&new Set(saved.remaining).size===saved.remaining.length&&saved.remaining.every(x=>urls.includes(x));
+ let remaining=valid?saved.remaining.slice():[],last=urls.includes(saved?.last)?saved.last:null;
+ function peek(){if(!remaining.length){remaining=urls.slice();for(let i=remaining.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[remaining[i],remaining[j]]=[remaining[j],remaining[i]]}if(remaining.length>1&&remaining[0]===last)remaining.push(remaining.shift())}return remaining[0]}
+ function visit(url){if(remaining[0]!==url)return false;remaining.shift();last=url;return true}
+ return {peek,visit,snapshot:()=>({remaining:remaining.slice(),last})};
+}
+const randomWorldDeck61=createTravelDeck61(randomWorldSites61,store.get('travel.deck61',null));
 function gagVacation(next){
   const{msg}=storyScene('vacation','','',{mute:true});
   const beach=make('div','s-beach vacation81 resort40'),sun=make('div','s-sun'),umb=make('div','s-umb'),sand=make('div','s-sand'),sea=make('div','vac-sea'),{p,b}=prop(true);
@@ -2291,9 +2300,9 @@ function gagVacation(next){
     sayResort('You sure? This will lead you to a random world.');
     partyPrompt=make('div','party-prompt43');partyPrompt.setAttribute('role','group');partyPrompt.setAttribute('aria-label','Random world choice');
     const info=make('small','','EXTERNAL WEBSITE · NEW TAB');
-    const go=make('a','party-go43','LET’S GO ↗');go.href=randomWorldDeck();go.target='_blank';go.rel='noopener noreferrer';go.referrerPolicy='no-referrer';
+    const go=make('a','party-go43','LET’S GO ↗');go.href=randomWorldDeck61.peek();store.set('travel.deck61',randomWorldDeck61.snapshot());go.target='_blank';go.rel='noopener noreferrer';go.referrerPolicy='no-referrer';
     const stay=make('button','party-stay43','STAY HERE');stay.type='button';
-    go.onclick=()=>{if(done)return;timeline.randomWorld=new URL(go.href).hostname;discover('randomWorld');sfx('sparkle',.4);later(150,()=>{if(!done&&partyPrompt?.isConnected){sayResort('Where did I send you?!');info.textContent='CLOSE THE OTHER TAB TO RETURN';go.textContent='VISIT AGAIN ↗';stay.textContent='CONTINUE STORY'}})};
+    go.onclick=e=>{if(done){e.preventDefault();return}if(randomWorldDeck61.visit(go.href))store.set('travel.deck61',randomWorldDeck61.snapshot());timeline.randomWorld=new URL(go.href).hostname;discover('randomWorld');sfx('sparkle',.4);later(150,()=>{if(!done&&partyPrompt?.isConnected){sayResort('Where did I send you?!');info.textContent='CLOSE THE OTHER TAB TO RETURN';go.textContent='VISIT AGAIN ↗';stay.textContent='CONTINUE STORY'}})};
     stay.onclick=()=>{if(done)return;finish('party')};
     partyPrompt.append(info,go,stay);storyLayer.append(partyPrompt);
   }
