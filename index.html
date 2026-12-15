@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.34.0">
+<meta name="version" content="0.35.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -802,6 +802,11 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .ar-reply{padding:9px 12px;border-left:2px solid #626c83;color:#b9c3d6;font-size:.9em}
 .house .tenant{transition:translate .3s ease,rotate .3s ease}
 @media(prefers-reduced-motion:reduce){.house .tenant{transition:none!important}}
+/* 0.35 — mechanical and timing polish */
+.s-bolt{transition:transform .2s ease,opacity .18s ease}
+.s-bolt.retracted{transform:scale(.45);opacity:.28}
+.s-safe.unlatched .s-hinge{filter:brightness(1.2)}
+@media(prefers-reduced-motion:reduce){.s-bolt{transition:none!important}}
 </style>
 </head>
 <body>
@@ -905,7 +910,7 @@ function fx(kind,x,y,o={},layer=fxLayer){
   setTimeout(kill,(o.d||1.6)*1000+400);
   live.add(e);layer.append(e);return e;
 }
-function fxClear(){live.forEach(e=>e.remove());live.clear()}
+function fxClear(){live.forEach(e=>{e.getAnimations?.().forEach(a=>a.cancel());e.remove()});live.clear()}
 function puff(x,y,dir=1,n=1){for(let i=0;i<n;i++)fx('puff',x+rand(-4,4),y,{dx:-dir*rand(10,26),dy:rand(-6,2),d:rand(.35,.55)})}
 
 /* ───────────── 2 · AUDIO ENGINE ─────────────
@@ -1640,7 +1645,7 @@ function sample(t,dt){
 
 /* ── main loop (sleeps completely while a story scene is on screen) ── */
 function frame(t){
-  raf=0;if(phase===4)return;
+  raf=0;if(phase===4||document.hidden)return;
   raf=requestAnimationFrame(frame);
   const dt=Math.min(.04,(t-(last||t))/1000);last=t;
   updateMood(dt,t);ctlReset();
@@ -1656,18 +1661,18 @@ function frame(t){
   const margin=Math.min(142,W/2);css('--speech-x',(55+clamp(x,margin,Math.max(W-margin,margin))-x)+'px');actor.classList.toggle('caption-below',y<Math.min(110,H*.28));
   actor.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
 }
-function startLoop(){if(!raf){last=0;raf=requestAnimationFrame(frame)}}
+function startLoop(){if(!raf&&phase!==4&&!document.hidden){last=0;raf=requestAnimationFrame(frame)}}
 
 /* ── story phases 0-3: hat → slide → slide → run → poke → disguise → camouflage → story ── */
 function phaseTo(n,t){phase=n;stage.dataset.phase=n;started=t;lock=t+240}
 const hatKind=deck('hat',['drop','toss','popup','magic']);
 const openingDeck=deck('opening27',['quiet','suspicious','impatient','sleepy','confident','nervous']);
 const openingProfiles={
-  quiet:{delay:[5200,7900],first:['What the fuck?!','Oh. Hello.'],reaction:'…',lean:1,escape:1},
-  suspicious:{delay:[2200,4300],first:['I knew it.','I saw that coming.'],reaction:'?',lean:4,escape:1.04},
-  impatient:{delay:[3000,5000],first:['FINALLY.','About time.'],reaction:'Well?',lean:-3,escape:.92},
+  quiet:{delay:[5200,7900],first:['What the fuck?!','Oh. Hello.','That was unexpected.'],reaction:'…',lean:1,escape:1},
+  suspicious:{delay:[2200,4300],first:['I knew it.','I saw that coming.','You looked suspicious.'],reaction:'?',lean:4,escape:1.04},
+  impatient:{delay:[3000,5000],first:['FINALLY.','About time.','I have a schedule, you know.'],reaction:'Well?',lean:-3,escape:.92},
   sleepy:{delay:[4500,6500],first:['I WAS ASLEEP.','Five more minutes.'],reaction:'z',lean:-4,escape:.85},
-  confident:{delay:[2600,4600],first:['Excuse me?','That was bold.'],reaction:'♪',lean:-2,escape:1.08},
+  confident:{delay:[2600,4600],first:['Excuse me?','That was bold.','A very interesting decision.'],reaction:'♪',lean:-2,escape:1.08},
   nervous:{delay:[1800,3500],first:['WHAT WAS THAT?!','Already?!'],reaction:'!',lean:3,escape:1.12}
 };
 let opening='quiet',openingDue=0,openingActed=false,openingSide=1,openingWake=false;
@@ -1718,7 +1723,7 @@ function openingEcho(){
   const ghost=make('div','opening-echo');ghost.setAttribute('aria-hidden','true');
   ghost.style.left=clamp(x+openingSide*Math.min(W*.25,104),35,W-35)+'px';ghost.style.top=clamp(y+Math.min(H*.12,44),30,H-30)+'px';fxLayer.append(ghost);live.add(ghost);
   anim(ghost,[{opacity:0,scale:'.65'},{opacity:1,scale:'1',offset:.22},{opacity:1,scale:'1',offset:.65},{opacity:0,scale:'.45'}],{duration:890,fill:'both'});
-  later(900,()=>{live.delete(ghost);ghost.remove()});sfx('pop',.35);
+  later(900,()=>{ghost.getAnimations?.().forEach(a=>a.cancel());live.delete(ghost);ghost.remove()});sfx('pop',.35);
 }
 function openingFirst(t){
   timeline.openingIncident=openingEvent;
@@ -1735,9 +1740,9 @@ function openingFirst(t){
   if(openingEvent==='misplaced'){
     discover('misplaced');say('Special delivery?',{prio:3,mood:'suspicious'});
     const parcel=make('div','opening-parcel','<i></i>');parcel.setAttribute('aria-hidden','true');parcel.style.left=clamp(x-openingSide*90,30,W-30)+'px';parcel.style.top=y+'px';fxLayer.append(parcel);live.add(parcel);
-    anim(parcel,[{translate:'0 -80px',opacity:0},{translate:'0 0',opacity:1,offset:.35},{translate:'0 0',opacity:1,offset:.7},{translate:'0 18px',opacity:0}],{duration:1000,fill:'both'});later(280,()=>sfx('clunk',.3));later(680,()=>{hatGag(t+680);sfx('fwip')});later(1020,()=>{live.delete(parcel);parcel.remove()});return 2200;
+    anim(parcel,[{translate:'0 -80px',opacity:0},{translate:'0 0',opacity:1,offset:.35},{translate:'0 0',opacity:1,offset:.7},{translate:'0 18px',opacity:0}],{duration:1000,fill:'both'});later(280,()=>sfx('clunk',.3));later(680,()=>{hatGag(t+680);sfx('fwip')});later(1020,()=>{parcel.getAnimations?.().forEach(a=>a.cancel());live.delete(parcel);parcel.remove()});return 2200;
   }
-  const line=opening==='sleepy'&&!openingWake?'Oh. Hello.':pick(openingProfiles[opening].first);say(behaviorLine(line,{patient:'You actually waited for me.'}),{prio:3,mood:'panicked'});hatGag(t);return 1500;
+  const line=opening==='sleepy'&&!openingWake?pick(['Oh. Hello.','Is it morning?','I just woke up.']):pick(openingProfiles[opening].first);say(behaviorLine(line,{patient:'You actually waited for me.'}),{prio:3,mood:'panicked'});hatGag(t);return reduced?1250:Math.round(rand(1450,1650));
 }
 function proudPose(){
   proudUntil=performance.now()+1900;hrS.kick(-260);sqS.kick(2.4);sfx('sparkle');
@@ -1878,7 +1883,7 @@ function reset(){
 replay.addEventListener('click',()=>{audio.init();reset()});
 addEventListener('keydown',e=>{if(e.key==='Escape')reset()});
 addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelPress();endPaint();voice.stop();audio.suspend()}else audio.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelPress();endPaint();voice.stop();audio.suspend();cancelAnimationFrame(raf);raf=0;last=0}else{audio.resume();startLoop()}});
 
 /* ───────────── 4 · STORY SCENES ───────────── */
 let storyName='',disposeScene=null;
@@ -2146,11 +2151,11 @@ function safe(next){
     leds.children[step].classList.add('ok');step++;sfx('detent');later(70,()=>sfx('detent'));
     if(step<3){setLine(msg,'...',{mute:true});hintText();return}
     opened=true;left.disabled=right.disabled=ok.disabled=dial.disabled=true;foot.textContent='';setLine(msg,'',{mute:true});
-    later(200,()=>{sfx('clunk')});later(480,()=>{sfx('clunk')});
-    later(720,()=>{handle.classList.add('turn');sfx('motor',.4)});
-    later(1150,()=>{sfx('creak',.9);
+    const bolts=[...door.querySelectorAll('.s-bolt')];bolts.forEach((bolt,i)=>later(160+i*115,()=>{bolt.classList.add('retracted');sfx('clunk',.22)}));
+    later(650,()=>{handle.classList.add('turn');sfx('motor',.4)});
+    later(1080,()=>{vault.classList.add('unlatched');sfx('creak',.75);
       anim(door,[{transform:'rotateY(0)',opacity:1},{transform:'rotateY(-80deg)',opacity:1,offset:.75},{transform:'rotateY(-112deg)',opacity:0}],{duration:800,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
-      later(800,()=>{door.style.display='none'})});
+      later(reduced?160:800,()=>{door.style.display='none'})});
     later(2050,()=>{S.thud(.08);setLine(msg,'Oh, come on.',{mood:'annoyed',voiceEvent:'safe'});cup.disabled=false;b.disabled=false;restart(b,'shiver');storyClick(b,()=>{b.disabled=true;cup.disabled=true;next()})});
   }
   left.onclick=()=>turn(-1);right.onclick=()=>turn(1);ok.onclick=check;
@@ -2241,12 +2246,12 @@ function breakReality(state){
   storyName='rift';if(msg)msg.textContent='';
   p.getAnimations&&p.getAnimations().forEach(a=>a.cancel());
   wrap.classList.add('survivor-wrap');cracks.classList.add('burst');
-  S.glass();S.slam();audio.loopGain('rumble',.55);
+  sfx('glass');later(80,()=>sfx('slam'));audio.loopGain('rumble',.4,.09);
   if(box)anim(box,[{transform:'none',opacity:1},{transform:'translate(100vw,22vh) rotate(140deg)',opacity:0}],{duration:1050,fill:'forwards',easing:'ease-in'});
   anim(p,[{transform:'none'},{transform:'translateX(-22px) rotate(-17deg) scale(1.08,.87)',offset:.25},{transform:'translateX(-10px) rotate(10deg) scale(.94,1.08)',offset:.55},{transform:'none'}],{duration:1100,fill:'forwards',easing:'ease-out'});
-  later(1200,()=>{audio.loopStop('rumble',.55);if(box)box.remove();wrap.classList.add('survivor-centered');restart(b,'hop');sfx('hatBonk')});
+  later(1080,()=>{audio.loopStop('rumble',.42);if(box)box.remove();wrap.classList.add('survivor-centered');restart(b,'hop');sfx('hatBonk')});
   later(1850,()=>{cracks.remove();if(msg)setLine(msg,'',{mute:true});});
-  later(2300,()=>falseFinale(p));
+  later(2120,()=>falseFinale(p));
 }
 /* V0.8: a deliberately absurd fake ending. No additional spoken dialogue. */
 function falseFinale(survivor=null){
@@ -2262,11 +2267,11 @@ function falseFinale(survivor=null){
   // A short quiet beat, followed by a drumroll assembled from original sound effects.
   later(350,()=>{
     p.classList.add('false-anticipation');reveal.classList.add('waiting');
-    let elapsed=0;
-    for(let i=0;i<17;i++){elapsed+=Math.max(45,136-i*5);later(elapsed,()=>sfx('rollHit',.45+i*.03))}
+    let elapsed=0;const beats=reduced?9:15;
+    for(let i=0;i<beats;i++){elapsed+=Math.max(58,138-i*5);later(elapsed,()=>sfx('rollHit',.38+i*.025))}
     later(elapsed+100,()=>{
       p.classList.remove('false-anticipation');p.classList.add('false-sidestep');reveal.classList.add('on');sfx('slam');sfx('pop');
-      later(2400,()=>buttonRoll());
+      later(reduced?1550:2180,()=>buttonRoll());
     });
   });
 }
