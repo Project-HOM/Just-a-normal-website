@@ -116,6 +116,22 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    assert.equal(await page.locator('.ar-content h1').textContent(),'You made it.');
    await page.evaluate(()=>window.__jnw.reset());
    assert.equal(await page.locator('#entry45 strong').textContent(),'Press to enter.');
+   // Observe an autonomous room visitor, then discover the clue chain.
+   await page.evaluate(()=>window.__jnw.goto('room'));
+   await page.getByRole('button',{name:'YES',exact:true}).click();
+   await page.getByRole('button',{name:'YES',exact:true}).click();
+   await page.locator('.mouse-test').waitFor({state:'visible'});
+   await page.locator('.wheel').click();
+   await page.locator('.house').waitFor({state:'visible'});
+   await page.locator('.house.guest-wait48').waitFor({state:'visible',timeout:30000});
+   await tap('.room-guest48');
+   assert.equal(await page.locator('.house.guest-in48').count(),1);
+   await tap('.room-guest48');
+   await tap('.room-case48');
+   assert.equal(await page.locator('.house.case-open48').count(),1);
+   await tap('.room-radio48');
+   assert.equal(await page.locator('.house.radio-on48').count(),1);
+   await page.evaluate(()=>window.__jnw.reset());
    for(const [hash,selector] of [['#behind','.lab-prompt'],['#archive','.archive-shell'],['#finale','.s-finale'],['#evil-finger','#hit']]){
     await page.goto(url+'?preview='+hash.slice(1)+hash);
     await page.locator(selector).first().waitFor({state:'visible'});
