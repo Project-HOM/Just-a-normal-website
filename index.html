@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.65.0">
+<meta name="version" content="0.66.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -1039,6 +1039,35 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .house.guest-in48 .room-guest48{transition:translate .5s ease}
 .world.surface-view .house *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.gate-horizon49{transition:none}}
+
+/* v0.66 — Cursor County, optional overworld and always-available exits */
+.lab .county-nav66{position:absolute;z-index:18;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));display:flex;gap:6px;align-items:center}
+.lab .county-nav66 button,.county66 button{font:800 12px/1.1 Arial,sans-serif;border:1px solid #343346;border-radius:9px;min-height:42px;padding:8px 11px;background:#fff;color:#302d40;box-shadow:0 2px #302d4025}
+.lab .county-nav66 button:last-child,.county66 .county-exit66{background:#29283b;color:#b9ffdf}
+.lab .county-nav66 button:disabled{opacity:.45}
+.lab .county-nav66~.s-line{padding-right:0}
+.lab:has(.county-nav66)>.s-line{top:max(56px,calc(env(safe-area-inset-top) + 52px))}
+.county66{position:absolute;inset:0;z-index:25;background:#f4f1e8;color:#292b37;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:max(9px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:hidden}
+.county-head66{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.county-title66{min-width:0}.county-title66 small{font:800 9px monospace;letter-spacing:1.6px;color:#686b67}.county-title66 strong{display:block;font:900 clamp(19px,5vw,29px)/1 Arial;letter-spacing:-.7px}
+.county-head66 button{white-space:nowrap;flex-shrink:0}
+.county-map66{position:relative;width:100%;height:100%;min-height:0;display:grid;place-items:center;overflow:hidden;border-radius:16px;background:#c8dfb5;border:1px solid #829d79}
+.county-land66{position:relative;width:min(100%,calc((100dvh - 230px)*1.48));max-height:100%;aspect-ratio:740/500}
+.county-land66 svg{display:block;width:100%;height:100%;overflow:hidden;border-radius:12px}
+.county-pin66{position:absolute!important;transform:translate(-50%,-50%);min-height:30px!important;padding:5px 7px!important;font-size:clamp(9px,2.4vw,12px)!important;white-space:nowrap;border:1px solid #535745!important;border-radius:7px!important;background:#fffdf0!important;box-shadow:0 2px #4e554980!important}
+.county-pin66[data-here=true]{background:#263e3a!important;color:#d7ffbf!important;outline:2px solid #fff}
+.county-pin66[data-visited=true]:not([data-here=true]){background:#e2efd2!important}
+.county-walker66{position:absolute;z-index:3;left:50%;top:51%;transform:translate(-50%,-100%);width:20px;height:26px;pointer-events:none;transition:left .65s cubic-bezier(.3,.7,.25,1),top .65s cubic-bezier(.3,.7,.25,1);filter:drop-shadow(0 3px 1px #3335)}
+.county-walker66:before{content:'';position:absolute;left:4px;top:2px;width:12px;height:12px;border:2px solid #393039;border-radius:50%;background:#ffcf9c}
+.county-walker66:after{content:'';position:absolute;left:3px;top:15px;width:14px;height:10px;border:2px solid #393039;border-radius:4px;background:#e74a35}
+.county-info66{max-width:760px;width:100%;margin:auto;min-height:124px;background:#fffdf8;border:1px solid #d5d0c0;border-radius:13px;padding:10px 12px;display:grid;gap:5px}
+.county-info66 h2{margin:0;font:900 19px/1.1 Arial;letter-spacing:-.4px}.county-info66 p{margin:0;font:13px/1.3 Arial;color:#555449;min-height:32px}
+.county-actions66{display:flex;gap:6px;flex-wrap:wrap}.county-actions66 button{flex:1;min-height:38px;background:#e5eddc;border-color:#a1ad93}.county-actions66 button:disabled{opacity:.6}
+.county-footer66{font:700 10px monospace;color:#77766c;display:flex;justify-content:space-between;gap:6px}
+@media(min-aspect-ratio:1/1){.county66{grid-template-columns:minmax(0,1.65fr) minmax(220px,1fr);grid-template-rows:auto minmax(0,1fr)}.county-head66{grid-column:1/-1}.county-info66{align-self:center}.county-land66{width:min(100%,calc((100dvh - 70px)*1.48))}}
+@media(max-height:430px){.county66{gap:4px;padding:5px 8px}.county-info66{padding:7px;gap:4px}.county-info66 h2{font-size:16px}.county-info66 p{font-size:12px}.county-head66 button,.county-actions66 button{min-height:32px;padding:5px 8px}.county-pin66{min-height:25px!important}}
+@media(prefers-reduced-motion:reduce){.county-walker66{transition:none}}
+
 </style>
 </head>
 <body>
@@ -3187,6 +3216,75 @@ function createAnnex64(){
   state:()=>({...state,socks:state.socks.slice(),unlocked:unlocked(),roofReady:state.sockResident!=='none'&&state.timeParcel!=='none'&&state.weather!=='none'})
  };
 }
+
+/* The map is a real navigable hub; its choices survive visits to the original apartment. */
+function createCounty66(){
+ const places=[
+  {id:'square',name:'Town square',label:'Square',x:50,y:51,desc:'Population: disputed. The mayor is a red button with a very small office.'},
+  {id:'home',name:'Cursor Heights',label:'Apartment',x:19,y:28,desc:'Your old apartment. The resident, Kevin and the impossible basement are still here.'},
+  {id:'cafe',name:'The Last Click Café',label:'Café',x:47,y:21,desc:'The barista has been making the same coffee since the first chapter.'},
+  {id:'station',name:'Scroll Central',label:'Station',x:79,y:27,desc:'A tiny railway connects the mouse to everywhere it has ever been.'},
+  {id:'lake',name:'Buffer Lake',label:'Lake',x:19,y:73,desc:'The water is loading. A fisherman has been waiting for a progress bar.'},
+  {id:'forest',name:'The Unclicked Woods',label:'Woods',x:50,y:83,desc:'A tiny forest behind the cursor. Every tree is trying not to be a checkbox.'},
+  {id:'border',name:'Edge of the Page',label:'Border',x:81,y:72,desc:'A very ordinary border crossing to a very ordinary website. No password required.'}
+ ];
+ const art=`<svg viewBox="0 0 740 500" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="countyGrass66" width="38" height="32" patternUnits="userSpaceOnUse"><path d="M6 21l4 -6 3 6m17 -11l3 -4 3 4" stroke="#79976b" opacity=".28" fill="none"/></pattern><g id="countyTree66"><path d="M0 0v15" stroke="#806548" stroke-width="5"/><path d="M-15 0L0 -29 15 0Z" fill="#537b58" stroke="#406649" stroke-width="2"/><path d="M-11 -10L0 -33 11 -10Z" fill="#74a16a"/></g><g id="countyHome66"><rect x="-24" y="-25" width="48" height="39" rx="3" fill="#f3d9aa" stroke="#765c49" stroke-width="2"/><path d="M-30 -25L0 -49 30 -25Z" fill="#b95d4d" stroke="#765c49" stroke-width="2"/><rect x="-5" y="-5" width="12" height="19" fill="#80634b"/><rect x="-18" y="-15" width="9" height="9" fill="#81b5b4"/></g></defs>
+ <rect width="740" height="500" fill="#bfd6a9"/><rect width="740" height="500" fill="url(#countyGrass66)"/>
+ <path d="M0 320Q55 286 107 306T216 349Q260 387 226 433T99 454Q34 452 0 480Z" fill="#86c5cc" stroke="#72abb2" stroke-width="5"/><path d="M21 363q38 -14 77 0m-50 37q35 -12 66 0m40 -58q26 -10 48 0" fill="none" stroke="#c1ebdf" stroke-width="3" stroke-linecap="round"/>
+ <path d="M370 255L140 140M370 255L348 105M370 255L585 135M370 255L140 365M370 255L370 415M370 255L599 360M140 140Q246 75 348 105T585 135M585 135Q680 229 599 360" fill="none" stroke="#a8a28a" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M370 255L140 140M370 255L348 105M370 255L585 135M370 255L140 365M370 255L370 415M370 255L599 360M140 140Q246 75 348 105T585 135M585 135Q680 229 599 360" fill="none" stroke="#efe2c4" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
+ <ellipse cx="370" cy="249" rx="65" ry="39" fill="#d2cbb5" stroke="#a7a48e" stroke-width="3"/><ellipse cx="370" cy="231" rx="21" ry="9" fill="#ad3d35"/><ellipse cx="370" cy="226" rx="20" ry="8" fill="#f34735"/><rect x="365" y="234" width="10" height="12" fill="#777066"/>
+ <use href="#countyHome66" x="125" y="110"/><use href="#countyHome66" x="179" y="98"/><use href="#countyHome66" x="85" y="152"/>
+ <rect x="307" y="51" width="83" height="42" rx="4" fill="#f0c995" stroke="#775a49" stroke-width="3"/><path d="M302 65h93l-8 -15h-77Z" fill="#e47759"/><path d="M331 50v15m17 -15v15m17 -15v15" stroke="#fff1ce" stroke-width="5"/><rect x="341" y="74" width="15" height="19" fill="#885f4e"/>
+ <path d="M538 62h140m-140 14h140m-132 -21v29m21 -29v29m21 -29v29m21 -29v29m21 -29v29m21 -29v29" stroke="#777b72" stroke-width="3"/><rect x="550" y="82" width="85" height="36" rx="6" fill="#617b8c" stroke="#3b535d" stroke-width="3"/><rect x="563" y="88" width="18" height="13" fill="#e7f2dc"/><rect x="585" y="88" width="18" height="13" fill="#e7f2dc"/><circle cx="570" cy="118" r="6" fill="#39444c"/><circle cx="616" cy="118" r="6" fill="#39444c"/>
+ <g fill="#c49564" stroke="#8c7151" stroke-width="2"><path d="M102 323l25 -3 20 55 -27 5Z"/><path d="M107 335l26 -3m-22 14l26 -3m-22 14l26 -3"/></g>
+ <use href="#countyTree66" x="292" y="410"/><use href="#countyTree66" x="321" y="378"/><use href="#countyTree66" x="419" y="400"/><use href="#countyTree66" x="444" y="443"/><use href="#countyTree66" x="320" y="456"/><use href="#countyTree66" x="392" y="459"/><use href="#countyTree66" x="255" y="171"/><use href="#countyTree66" x="476" y="164"/><use href="#countyTree66" x="676" y="200"/><use href="#countyTree66" x="66" y="242"/><use href="#countyTree66" x="462" y="48"/>
+ <path d="M560 344v-45h80v45m-80 -38q40 -33 80 0" stroke="#5d6069" stroke-width="9" fill="none"/><rect x="581" y="296" width="38" height="15" rx="3" fill="#343a45"/><path d="M589 304h22" stroke="#aaffca" stroke-width="2"/><path d="M649 328l58 -14m-59 31l58 -14" stroke="#a99876" stroke-width="4" stroke-dasharray="7 7"/>
+ <g fill="#fffdf3" opacity=".65"><ellipse cx="80" cy="40" rx="39" ry="8"/><ellipse cx="680" cy="454" rx="33" ry="8"/></g></svg>`;
+ const visited=new Set(['square']),state={at:'square',coffee:false,stamp:false,fish:false,tree:false,permit:false,train:0};let panel,land,walker,info,buttons,counts,subtitle,open=false;
+ function node(tag,cls,txt){const el=make(tag,cls);if(txt!==undefined)el.textContent=txt;return el}
+ function build(onApartment,onReturn,onExit){
+   panel=node('section','county66');panel.hidden=true;panel.setAttribute('aria-label','Cursor County');
+   const header=node('header','county-head66'),title=node('div','county-title66');title.append(node('small','','DISTRICT 016 / CURSOR COUNTY'),node('strong','','A small world.'));
+   const back=node('button','','← Mouse');back.type='button';storyClick(back,onReturn);
+   const exit=node('button','county-exit66','Website ↗');exit.type='button';storyClick(exit,onExit);header.append(title,back,exit);
+   const map=node('div','county-map66');land=node('div','county-land66');land.innerHTML=art;walker=node('div','county-walker66');land.append(walker);
+   buttons=places.map(p=>{const b=node('button','county-pin66',p.label);b.type='button';b.style.left=p.x+'%';b.style.top=p.y+'%';b.setAttribute('aria-label','Visit '+p.name);storyClick(b,()=>visit(p.id));land.append(b);return b});map.append(land);
+   info=node('section','county-info66');panel.append(header,map,info);
+   function action(row,label,fn,done=false){const b=node('button','',label);b.type='button';b.disabled=done;storyClick(b,fn);row.append(b)}
+   function say(t){subtitle.textContent=t;subtitle.setAttribute('aria-live','polite')}
+   function visit(id){if(!open)return;state.at=id;visited.add(id);sfx('tick',.2);render()}
+   function render(){
+    const p=places.find(x=>x.id===state.at);walker.style.left=p.x+'%';walker.style.top=(p.y-5)+'%';
+    places.forEach((v,i)=>{buttons[i].dataset.here=String(v.id===p.id);buttons[i].dataset.visited=String(visited.has(v.id));buttons[i].setAttribute('aria-current',v.id===p.id?'location':'false')});
+    info.replaceChildren();const h=node('h2','',p.name);subtitle=node('p','',p.desc);const row=node('div','county-actions66');
+    if(p.id==='square'){
+     action(row,'Talk to the mayor',()=>{state.permit=true;timeline.countyPermit=true;say('MAYOR: You are legally allowed to go anywhere. Please stop asking permission.');sfx('blip',.25)});
+     action(row,'Read noticeboard',()=>say(state.stamp?'NOTICE: The railway has received your coffee. The mayor is awake.':'NOTICE: Scroll Central needs coffee. Buffer Lake has lost its fish.'));
+    }else if(p.id==='home'){
+     action(row,'Enter apartment',onApartment);action(row,'Knock from outside',()=>say(timeline.light==='off'?'RESIDENT: The lights are off. I can still hear you.':'RESIDENT: Kevin is home. Come in!'));
+    }else if(p.id==='cafe'){
+     action(row,state.coffee?'Coffee collected':'Order coffee',()=>{state.coffee=true;timeline.countyCoffee=true;render();say(timeline.coffee==='spilled'?'BARISTA: This time, please keep it in the cup.':'BARISTA: One coffee for the station. No charge.');sfx('clunk',.3)},state.coffee);
+     action(row,'Talk to barista',()=>say(state.stamp?'BARISTA: The train driver finally stopped sleeping.':'BARISTA: Take a coffee to Scroll Central. The driver has been asleep for hours.'));
+    }else if(p.id==='station'){
+     action(row,state.stamp?'Coffee delivered':'Deliver coffee',()=>{if(!state.coffee){say('DRIVER: Come back with coffee from the café.');return}state.stamp=true;timeline.countyTrain=true;render();say('DRIVER: I can see in three dimensions again. Hop on!');sfx('sparkle',.35)},state.stamp);
+     action(row,'Ride the train',()=>{if(!state.stamp){say('SERVICE SUSPENDED: Driver asleep.');return}state.train++;visit(state.train%2?'forest':'lake');say('The train took you here. It refuses to explain its route.');sfx('motor',.3)});
+    }else if(p.id==='lake'){
+     action(row,state.fish?'Fish returned':'Help the fisherman',()=>{state.fish=true;timeline.countyFish=true;render();say('FISHERMAN: You caught a loading bar. Apparently that is a fish.');sfx('pop',.3)},state.fish);
+     action(row,'Look across the lake',()=>say(state.tree?'A tree from the woods is waving. Trees should not do that.':'The opposite shore is still buffering.'));
+    }else if(p.id==='forest'){
+     action(row,state.tree?'Tree greeted':'Click the suspicious tree',()=>{state.tree=true;timeline.countyTree=true;render();say(state.fish?'TREE: Thank you for returning the fish. I am a tree. This makes no sense.':'TREE: Finally. I have been waiting to be clicked.');sfx('fidget',.3)},state.tree);
+     action(row,'Listen',()=>say('The trees are whispering: Ctrl + Z.'));
+    }else{
+     action(row,'Continue to website',onExit);action(row,'Talk to guard',()=>say(state.permit?'GUARD: Excellent permit. You did not need one.':'GUARD: You can leave whenever you like. This is not a prison.'));
+    }
+    const footer=node('div','county-footer66');footer.append(node('span','',visited.size+'/'+places.length+' districts visited'),node('span','',state.stamp?'RAIL SERVICE ONLINE':'LOCAL TIME: PROBABLY NOW'));info.append(h,subtitle,row,footer);
+   }
+   render();return panel;
+ }
+ return {build,show(){open=true;panel.hidden=false;panel.inert=false},hide(){open=false;panel.hidden=true;panel.inert=true},get open(){return open}};
+}
+
 function cursorWorld(p){
   const {msg,foot}=storyScene('world-choice','Is everything working?');
   storyLayer.classList.add('lab');
@@ -3218,6 +3316,15 @@ function cursorWorld(p){
   let ticket=0,episode=null,beat=0,ringLock=0,queued=false,parcels=0,portalReady=false;
   let pendingZoom=null,pointerClickStamp=0;
   const annex64=createAnnex64();let annexOpen64=false;
+  const county66=createCounty66();let countyVisited66=false;
+  const countyNav66=make('nav','county-nav66'),explore66=make('button','','Explore world'),exit66=make('button','','Website ↗');
+  explore66.type=exit66.type='button';explore66.disabled=true;countyNav66.append(explore66,exit66);storyLayer.append(countyNav66);
+  function leaveWebsite66(){timeline.countyExit=true;gateway45()}
+  function showCounty66(){if(!active||county66.open||zooming)return;countyVisited66=true;timeline.countyVisited=true;release();cancelAnimationFrame(frameId);frameId=vel=heat=rock=shock=rate=0;storm.replaceChildren();worldLast=0;pose();world.inert=true;world.style.visibility='hidden';countyNav66.hidden=true;county66.show();}
+  function hideCounty66(){if(!county66.open)return;county66.hide();world.inert=false;world.style.visibility='';countyNav66.hidden=false;worldLast=0;hint()}
+  function apartment66(){hideCounty66();if(annexOpen64)leaveAnnex64();if(off)power();if(!open)zoom(true);else hint()}
+  const countyPanel66=county66.build(apartment66,hideCounty66,leaveWebsite66);storyLayer.append(countyPanel66);
+  storyClick(explore66,showCounty66);storyClick(exit66,leaveWebsite66);
   let taskStage=0,taskHits=0,taskWheel=false,taskBusy=false,taskClicks=0;
   let loopPhase=-1,loopMisses=0,loopReal=0,loopHoverAt=0,loopWarned=false;
   const side=chance(.5)?1:-1;
@@ -3459,7 +3566,7 @@ function cursorWorld(p){
     setRoutine('idle');routineDue=performance.now()+7000;
   }
   function routineTick(){
-    if(annexOpen64){worldLast=0;return}
+    if(annexOpen64||county66.open){worldLast=0;return}
     if(!active||document.hidden||life!=='alive'||off||zooming){worldLast=0;return}
     const now=performance.now();if(livingTick(now))return;
     if(vel>.17||heat>.2||beat||now<ringLock||now<quietUntil){roomIdleSince=open?now:0;if(routine!=='idle'&&(vel>.17||heat>.2||beat))wakeResident(false);routineDue=Math.max(routineDue,now+4000);return}
@@ -3483,7 +3590,7 @@ function cursorWorld(p){
     const text=life==='cleaning'?'':off?'Press the red button to turn the mouse back on':life==='gone'?
       (open&&deadline?'Ring for housekeeping':'') :
       open?(beat===1?'Open the delivery':beat===2?'Click again to see what happens':'Ring the bell for a delivery'):'';
-    guide.textContent=annexOpen64?'':text;syncPortal();syncTasks();syncAnnex64();
+    guide.textContent=annexOpen64?'':text;explore66.disabled=!active||zooming;close.hidden=!(active&&open&&!off&&!zooming&&life!=='cleaning'&&!annexOpen64);syncPortal();syncTasks();syncAnnex64();
   }
   let refusal=0;
   storyClick(no,()=>{
@@ -3541,7 +3648,7 @@ function cursorWorld(p){
       }
       if(open&&life==='gone')startClock();
       hint();
-      const requested=pendingZoom;pendingZoom=null;if(requested!==null&&requested!==open&&life!=='cleaning')zoom(requested);
+      const requested=pendingZoom;pendingZoom=null;if(requested!==null&&requested!==open&&life!=='cleaning')zoom(requested);else if(first&&open&&!countyVisited66&&life==='alive')showCounty66();
     });
     hint();
   }
@@ -3566,7 +3673,7 @@ function cursorWorld(p){
     audio.init();turn+=Math.sign(dy)*5;wheel.style.setProperty('--turn',turn+'px');sfx('tick',.4);
     if(!zooming)registerWheel();zoom(!opened||dy<0);
   }
-  listen(world,'wheel',e=>{e.preventDefault();scroll(e.deltaY)},{passive:false});
+  listen(world,'wheel',e=>{if(county66.open)return;e.preventDefault();scroll(e.deltaY)},{passive:false});
   let wheelStart=null,wheelSlid=false;
   wheel.onpointerdown=e=>{if(e.isPrimary&&active&&!off){wheelSlid=false;wheelStart=e.clientY;try{wheel.setPointerCapture(e.pointerId)}catch{}}};
   wheel.onpointermove=e=>{if(wheelStart!==null&&Math.abs(e.clientY-wheelStart)>9&&!wheelSlid){
@@ -4152,6 +4259,7 @@ resize();reset();
 // Opt-in scene link. Starting a preview doesn't count as completing Chapter I.
 if(location.hash==='#evil-finger')fakeSurface(true);
 if(location.hash==='#behind')room();
+if(location.hash==='#cursor-world'){room();const y=storyLayer.querySelector('.lab-prompt button');if(y)y.click();}
 if(location.hash==='#archive')normalEnd56();
 if(location.hash==='#gateway')gateway45();
 if(location.hash==='#finale'){phase=4;stage.dataset.phase=4;finale()}
