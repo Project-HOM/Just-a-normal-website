@@ -64,3 +64,6 @@ G1. no spoilers at entry; G2. all actions respond visibly and audibly, avoid dea
 0.55–0.59 Rare Reality + NØRMAL exploration E/F.
 0.60 The Other Side: meaningful new website behind game. Further versions depend on testing/user approval.
 No deadlines or promised completion. Prioritize user feedback over these provisional numbers. 
+
+## v0.49 — quality-first direction (user feedback)
+Do not inflate the Easter egg count. The current 53 registered discoveries are enough for the present milestone. Prioritize creativity and depth within existing interactions, intentional animation and sound, clear feedback, character continuity, elegant visuals, responsiveness and technical reliability. New content requires a strong reason. v0.48 added autonomous guest/suitcase/radio events; v0.49 keeps the registry at 53, improves room caption arbitration and guest announcements, bounded UFO interaction time, housekeeping interaction guards, hidden animation suspension and the final logo reveal. Syntax checked; v0.48 smoke tests passed; v0.49 browser/visual acceptance remains to verify. Next: v0.50 full-flow refinement rather than new secrets.
