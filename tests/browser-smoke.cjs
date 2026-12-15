@@ -35,6 +35,14 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
     }
     await page.evaluate(()=>window.__jnw.reset());
    }
+   await page.evaluate(()=>window.__jnw.goto('lawyer'));
+   await page.locator('.court-stage.ready').waitFor();
+   await page.locator('.court-paper').click();
+   await page.getByRole('button',{name:'SWAP EVIDENCE',exact:true}).click();
+   assert.equal(await page.locator('.court-paper strong').textContent(),'THE BUTTON vs. THE BUTTON');
+   await page.getByRole('button',{name:'STAMP VERDICT',exact:true}).click();
+   assert.equal(await page.locator('.court-stamp').textContent(),'JUDGE GUILTY');
+   await page.evaluate(()=>window.__jnw.reset());
    // Exercise existing resort interactions via actual hit-tested pointer positions.
    async function visiblePoint(selector){
     return page.locator(selector).evaluate(el=>{
