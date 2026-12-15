@@ -2337,15 +2337,15 @@ function gagVacation(next){
     partyPrompt=make('div','party-prompt43 travel62');partyPrompt.setAttribute('role','group');partyPrompt.setAttribute('aria-label','Random world choice');
     storyLayer.append(partyPrompt);
     const listeners=new AbortController();disposeScene=()=>listeners.abort();
-    let mode='offer',destination='',away=false,trip=0,rated=false;
+    let mode='offer',destination='',lastDestination='',away=false,trip=0,rated=false;
     const valid=()=>!done&&partyPrompt?.isConnected&&!listeners.signal.aborted;
     function control(text,fn,cls='party-stay43'){const el=make('button',cls);el.type='button';el.textContent=text;el.onclick=()=>{if(valid()){audio.init();sfx('tick',.2);fn()}};return el}
     function info(text){const el=make('small','travel-info62');el.textContent=text;return el}
     function showOffer(){
-      if(!valid())return;mode='offer';away=false;rated=false;destination=randomWorldDeck61.peek();store.set('travel.deck61',randomWorldDeck61.snapshot());
+      if(!valid())return;mode='offer';away=false;destination=randomWorldDeck61.peek();store.set('travel.deck61',randomWorldDeck61.snapshot());
       partyPrompt.dataset.mode=mode;partyPrompt.replaceChildren();sayResort(trip?'One more? I definitely know where we are going.':'You sure? This will lead you to a random world.');
       const go=make('a','party-go43','LET’S GO ↗');go.href=destination;go.target='_blank';go.rel='noopener noreferrer';go.referrerPolicy='no-referrer';
-      go.onclick=e=>{if(!valid()||mode!=='offer'){e.preventDefault();return}if(randomWorldDeck61.visit(destination))store.set('travel.deck61',randomWorldDeck61.snapshot());timeline.randomWorld=new URL(destination).hostname;timeline.travelTrips++;timeline.travelReaction='none';trip++;discover('randomWorld');mode='away';away=false;sfx('sparkle',.4);later(0,showAway)};
+      go.onclick=e=>{if(!valid()||mode!=='offer'){e.preventDefault();return}if(randomWorldDeck61.visit(destination))store.set('travel.deck61',randomWorldDeck61.snapshot());lastDestination=destination;rated=false;timeline.randomWorld=new URL(destination).hostname;timeline.travelTrips++;timeline.travelReaction='none';trip++;discover('randomWorld');mode='away';away=false;sfx('sparkle',.4);later(0,showAway)};
       partyPrompt.append(info('MYSTERY DESTINATION · OPENS IN NEW TAB'),go,control(trip?'BACK TO THE BAR':'STAY HERE',()=>trip?showReturn():finish('party')));
     }
     function showAway(){
@@ -2354,13 +2354,13 @@ function gagVacation(next){
       partyPrompt.append(info('TICKET '+String(trip).padStart(2,'0')+' · '+name),info('Close the other tab or switch back to this tab.'),control('← BACK TO THE BAR',showReturn,'travel-return62'));
     }
     function showReturn(){
-      if(!valid()||mode==='return'||!destination||!trip)return;mode='return';away=false;partyPrompt.dataset.mode=mode;partyPrompt.replaceChildren();
-      const [name,line]=travelDialogue62(destination);sayResort(line);tag.textContent='TRAVEL INCIDENT '+String(trip).padStart(2,'0');
+      if(!valid()||mode==='return'||!lastDestination||!trip)return;mode='return';away=false;partyPrompt.dataset.mode=mode;partyPrompt.replaceChildren();
+      const [name,line]=travelDialogue62(lastDestination);sayResort(line);tag.textContent='TRAVEL INCIDENT '+String(trip).padStart(2,'0');
       restart(b,'hop');sfx('detent',.35);
       const ticket=make('div','travel-ticket62');const title=make('b','','');title.textContent=name;const number=make('small','','');number.textContent='RETURN TICKET '+String(trip).padStart(2,'0');ticket.append(number,title);
       function rate(value){if(rated)return;rated=true;timeline.travelReaction=value;rating.querySelectorAll('button').forEach(el=>el.disabled=true);sayResort(value==='good'?'Excellent. I am a qualified travel agent now.':value==='weird'?'That means the trip was a success.': 'I would offer a refund, but the money is in another universe.');ticket.classList.add('travel-stamped62');sfx('stamp',.3)}
       const rating=make('div','travel-rating62');rating.append(control('Loved it',()=>rate('good'),'travel-rating-btn62'),control('What was that?',()=>rate('weird'),'travel-rating-btn62'),control('Never again',()=>rate('bad'),'travel-rating-btn62'));
-      partyPrompt.append(ticket,rating,control('ANOTHER TRIP',showOffer,'travel-again62'),control('CONTINUE STORY',()=>finish('party')));
+      if(rated){rating.querySelectorAll('button').forEach(el=>el.disabled=true);ticket.classList.add('travel-stamped62')}partyPrompt.append(ticket,rating,control('ANOTHER TRIP',showOffer,'travel-again62'),control('CONTINUE STORY',()=>finish('party')));
     }
     function left(){if(mode==='away')away=true}
     function back(){if(mode==='away'&&away)showReturn()}

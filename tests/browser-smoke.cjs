@@ -132,6 +132,11 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.travelReaction),'weird');
    await page.getByRole('button',{name:'ANOTHER TRIP',exact:true}).click();
    assert.notEqual(await go.getAttribute('href'),firstDestination);
+   const firstTicket=await page.evaluate(()=>window.__jnw.world.timeline.randomWorld);
+   await page.getByRole('button',{name:'BACK TO THE BAR',exact:true}).click();
+   assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.randomWorld),firstTicket);
+   assert.equal(await page.locator('.travel-stamped62').count(),1);
+   await page.getByRole('button',{name:'ANOTHER TRIP',exact:true}).click();
    await go.evaluate(el=>el.addEventListener('click',e=>e.preventDefault(),{once:true}));
    await go.click();
    await page.locator('.travel62[data-mode=away]').waitFor();
