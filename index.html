@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.43.0">
+<meta name="version" content="0.44.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -878,6 +878,21 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .party-prompt43 a{color:white;background:#e62619;border-color:#a80c03}
 @media(max-height:500px) and (orientation:landscape){.party-prompt43{left:auto;right:2%;bottom:4%;transform:none;width:min(34vw,245px)}}
 @media(prefers-reduced-motion:reduce){.party43 .party-lights43 i,.tipsy43 .vac-guest{animation:none!important}.party-lights43{transition:none}}
+/* 0.44 — optional courtroom manipulation, no extra mandatory clicks */
+.court-controls44{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;grid-column:1/-1;width:100%;z-index:5}
+.court-controls44[hidden],.court-controls44 button[hidden]{display:none!important}
+.court-controls44 button{min-height:44px;padding:7px 10px;background:#fff8e9;border:1px solid #b99c79;border-radius:6px;color:#61432c;font:800 10px/1.2 monospace;cursor:pointer;box-shadow:0 2px 0 #c6a889}
+.court-controls44 button:disabled{opacity:.7;cursor:default}
+.court-controls44 button:focus-visible{outline:2px solid #7765df;outline-offset:3px}
+.court-controls44 button:last-child{background:#ffeadf;border-color:#bf624d;color:#9e291c}
+.court-paper.evidence-swapped44{background:#fff7e2;border-color:#c9ab7f}
+.court-stamp.counterstamp44{animation:courtStamp81 .22s cubic-bezier(.15,1.3,.4,1) forwards}
+.court-stage.reversed44 .court-stamp{border-color:#b9170d;color:#b9170d;animation:none;opacity:1;transform:rotate(-8deg) scale(1)}
+.court-stage.reversed44 .court-bench{animation:courtRattle44 .35s ease-out}
+@keyframes courtRattle44{25%{translate:-4px 0}50%{translate:4px 0}75%{translate:-2px 0}}
+.court-hammer.optional-prop:after{content:'';position:absolute;inset:-16px -5px}
+@media(max-height:500px) and (orientation:landscape){.court-controls44 button{min-height:36px;padding:5px 8px}.court-stage:has(.court-controls44:not([hidden])) .court-bench{height:34vh}}
+@media(prefers-reduced-motion:reduce){.court-stage.reversed44 .court-bench{animation:none}}
 </style>
 </head>
 <body>
@@ -923,9 +938,9 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:''}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none'}}
 let timeline=freshTimeline();
-const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement',resortParty:'An all-inclusive incident',randomWorld:'A questionable travel agent'};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement',resortParty:'An all-inclusive incident',randomWorld:'A questionable travel agent',courtSwap:'Exhibit B',courtReverse:'Judge, jury and defendant'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
 function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
@@ -2040,26 +2055,31 @@ function gagLawyer(next){
   paper.append(stamp);p.append(wig,brief);
   paper.setAttribute('role','button');paper.tabIndex=0;paper.setAttribute('aria-label','Inspect court document');bench.append(p,plate,hammer);g.append(bench,paper);storyLayer.append(g);
   let act=0,done=false,inspected=false,plateTaps=0,verdictReady=false;b.disabled=true;
+  const controls=make('div','court-controls44'),swap=make('button','','SWAP EVIDENCE'),rule=make('button','','STAMP VERDICT');controls.hidden=true;rule.hidden=true;swap.type=rule.type='button';controls.append(swap,rule);g.append(controls);
   optionalProp(plate,'Judge nameplate',()=>{if(done||!g.classList.contains('ready')||timeline.courtWitness)return;if(++plateTaps===1){setLine(msg,'Yes. That is my name.',{mute:true});return}timeline.courtWitness=true;discover('courtWitness');playStyle.inspections++;const witness=redButton('Tiny witness');witness.classList.add('court-witness36');witness.disabled=true;witness.append(make('i','s-hat'));bench.append(witness);sfx('boing');setLine(msg,'I call my lawyer’s lawyer.',{mute:true});later(1150,()=>{if(!done){setLine(msg,'...who is also me.',{mute:true});sfx('nope')}});});
   optionalProp(hammer,'Judge’s gavel',()=>{if(done||!g.classList.contains('ready')||timeline.gavel)return;timeline.gavel=true;playStyle.inspections++;discover('gavel');restart(hammer,'bang');sfx('thud',.12);setLine(msg,'I am supposed to do that.',{mute:true});});
-  function inspectEvidence(){if(done||inspected||!g.classList.contains('ready'))return;inspected=true;timeline.courtRead=true;playStyle.inspections++;discover('appeal');audio.init();sfx('stamp');paper.querySelector('span').textContent='Evidence: the judge is also the plaintiff.';setLine(msg,'You weren’t supposed to read that.',{mute:true});}
+  function inspectEvidence(){if(done||inspected||!g.classList.contains('ready'))return;inspected=true;timeline.courtRead=true;playStyle.inspections++;discover('appeal');audio.init();sfx('stamp');paper.querySelector('span').textContent='Evidence: the judge is also the plaintiff.';controls.hidden=false;setLine(msg,'You weren’t supposed to read that.',{mute:true});}
   paper.onclick=inspectEvidence;paper.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectEvidence()}};
+  storyClick(swap,()=>{if(done||!inspected||timeline.courtSwap)return;timeline.courtSwap=true;discover('courtSwap');playStyle.inspections++;swap.disabled=true;swap.textContent='EVIDENCE SWAPPED';rule.hidden=false;paper.classList.add('evidence-swapped44');paper.querySelector('strong').textContent='THE BUTTON vs. THE BUTTON';paper.querySelector('small').textContent='EXHIBIT B';paper.querySelector('span').textContent='Defendant: the judge himself.';stamp.textContent='OBJECTION';g.classList.add('guilty');restart(stamp,'counterstamp44');restart(b,'shiver');sfx('stamp');setLine(msg,'WAIT. That is MY name.',{mute:true});});
+  storyClick(rule,()=>{if(done||!timeline.courtSwap)return;verdict(true)});
   b.setAttribute('aria-label','Challenge the button judge');
   later(160,()=>{brief.classList.add('on');sfx('thud',.1)});
   later(380,()=>{wig.classList.add('on');sfx('hatBonk')});
   later(620,()=>{g.classList.add('ready');b.disabled=false;sfx('unfold')});
-  const verdict=()=>{
-    if(done)return;done=true;b.disabled=true;g.classList.add('dismissed');stamp.textContent='CASE DISMISSED';
-    setLine(msg,timeline.courtWitness?'All three of me withdraw the case.':timeline.gavel?'Fine. You can have the court.':inspected?'Objection. Against myself.':'Wait. I am the judge?!',{mute:true});sfx('nope');restart(b,'shiver');wig.classList.add('fly');
-    later(1150,next);
+  const verdict=(reversed=false)=>{
+    if(done)return;done=true;b.disabled=true;controls.hidden=true;timeline.courtOutcome=reversed?'reversed':'dismissed';g.classList.add('dismissed');stamp.textContent=reversed?'JUDGE GUILTY':'CASE DISMISSED';
+    if(reversed){discover('courtReverse');g.classList.add('reversed44');restart(hammer,'bang');sfx('stamp');later(200,()=>sfx('thud',.13));}
+    setLine(msg,reversed?'I OBJECT TO MY OWN EXISTENCE.':timeline.courtWitness?'All three of me withdraw the case.':timeline.gavel?'Fine. You can have the court.':inspected?'Objection. Against myself.':'Wait. I am the judge?!',{mute:true});sfx('nope');restart(b,'shiver');wig.classList.add('fly');
+    later(reversed?1750:1150,next);
   };
   storyClick(b,()=>{
     if(done)return;
+    if(timeline.courtSwap){setLine(msg,'Please do not stamp that.',{mute:true});return}
     if(act++===0){
       g.classList.add('guilty');sfx('stamp');sfx('thud',.12);restart(hammer,'bang');restart(b,'shiver');
       setLine(msg,inspected?'Guilty. Ignore the evidence.':pick(['Guilty. Obviously.','Guilty. Next case.','The evidence is extremely clicky.']),{mute:true});
       paper.querySelector('span').textContent='Sentence: no more pressing.';b.disabled=true;
-      later(700,()=>{if(!done){if(!timeline.courtWitness&&!timeline.gavel&&!inspected)setLine(msg,pick(['Do NOT appeal.','The court is very busy.','That was a perfectly fair trial.']),{mute:true});paper.querySelector('small').textContent='APPEAL?';verdictReady=true;b.disabled=false}}); 
+      later(700,()=>{if(!done){if(!timeline.courtWitness&&!timeline.gavel&&!inspected)setLine(msg,pick(['Do NOT appeal.','The court is very busy.','That was a perfectly fair trial.']),{mute:true});if(!timeline.courtSwap)paper.querySelector('small').textContent='APPEAL?';verdictReady=true;b.disabled=false}}); 
     }else if(verdictReady)verdict();
   });
 }
@@ -2247,7 +2267,7 @@ function ufoInspection(next,p){
   machine.append(p,pad,scan,arm);cabin.append(window_,header,alienL,alienR,machine,status,hatch);storyLayer.append(cabin);
   audio.loop('ufo');audio.loopGain('ufo',.16);
   const planet=make('i','ufo-planet');window_.append(planet);
-  const scanVariant=pick(['UNAUTHORIZED STACKING','DUPLICATE BUTTON DETECTED','HAT LICENSE MISSING']);
+  const scanVariant=timeline.courtOutcome==='reversed'?'WANTED: FORMER JUDGE':pick(['UNAUTHORIZED STACKING','DUPLICATE BUTTON DETECTED','HAT LICENSE MISSING']);
   optionalProp(window_,'Look through spacecraft window',()=>{if(timeline.ufoWindow)return;timeline.ufoWindow=true;playStyle.inspections++;discover('ufoWindow');window_.classList.add('planet-seen');sfx('blip',.3);});
   later(160,()=>{machine.classList.add('scanning');sfx('blip')});
   later(550,()=>{label.textContent='RED BUTTON';meta.textContent='OBJECT 01 · VERIFIED';sfx('detent')});
@@ -3416,6 +3436,7 @@ function archive(){
   if(timeline.courtRead||timeline.eclipse||timeline.receipt)posts.push({user:'incident_review',title:'Unusual complaints from the surface',body:[timeline.courtRead?'The evidence file was opened without the judge’s permission.':'',timeline.eclipse?'A resort has submitted a missing-sun report.':'',timeline.receipt?'A customs return receipt is being disputed.':''].filter(Boolean).join(' ')});
   if(timeline.gavel||timeline.shade||timeline.ufoWindow||timeline.seal||timeline.roomMug)posts.push({user:'quality_control',title:'Miscellaneous property damage',body:[timeline.gavel?'Unauthorized operation of judicial equipment.':'',timeline.shade?'Resort shade equipment interfered with.':'',timeline.ufoWindow?'A planet was identified by a passenger.':'',timeline.seal?'The safe warranty is no longer valid.':'',timeline.roomMug?'The apartment’s coffee inventory was inspected.':''].filter(Boolean).join(' ')});
   if(timeline.openingIncident==='hatUpdate')posts.push({user:'hat_support',title:'Version 101%',body:'The installer exceeded 100%. The hat is technically more hat than expected.'});
+  if(timeline.courtOutcome==='reversed')posts.push({user:'legal_department',title:'Judge found guilty in his own court',body:'The evidence was swapped. The judge was convicted of suing himself. Intergalactic Customs has been notified.'});
   if(timeline.courtWitness)posts.push({user:'legal_department',title:'Conflict of interests',body:'The judge, plaintiff and witness were all the same button. Somehow there were three invoices.'});
   if(timeline.mouseMouse)posts.push({user:'device_support',title:'Mouse recursion',body:'The mouse requested a mouse of its own. We cannot approve a third mouse.'});
   if(timeline.hatReturned||timeline.truce!=='none')posts.push({user:'red_button',title:'An agreement between friends',body:[timeline.hatReturned?'My hat was returned. Unexpectedly civilized.':'',timeline.truce==='accepted'?'We negotiated a ceasefire. It lasted approximately four seconds.':timeline.truce==='broken'?'The visitor did not accept the ceasefire.':''].filter(Boolean).join(' ')});
