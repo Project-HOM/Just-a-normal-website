@@ -2,7 +2,7 @@
 
 A single-file comedy game about a red button. Open `index.html` in a browser. No build step is required.
 
-## Playing v0.18.0
+## Playing v0.19.0
 
 Start at the plain white page. Keep playing after the apparent reset. To test Chapter II directly, open `index.html#evil-finger` and press the button once. The shortcut leaves the run counter alone. Replay and Escape return to Chapter I.
 
@@ -18,7 +18,7 @@ Start at the plain white page. Keep playing after the apparent reset. To test Ch
 
 ## Behind the page
 
-[Start at the machine](https://project-hom.github.io/Just-a-normal-website/?v=018#behind) or open `index.html#behind` locally. Accept the mouse and confirm that it works.
+[Start at the machine](https://project-hom.github.io/Just-a-normal-website/?v=019#behind) or open `index.html#behind` locally. Accept the mouse and confirm that it works.
 
 - Drag the round pad to steer. Captions follow the cursor on the surface. Only the wheel reveals the apartment: use the real mouse wheel, tap the virtual wheel, or swipe vertically on the virtual wheel. Scroll up to enter and down to exit after the first discovery. Arrow keys move the cursor when the round pad has focus; the wheel supports arrow keys and keyboard activation. Ordinary clicks do not reveal the apartment.
 - Tap the house or ring the bell. Each package plays out in three taps. Five shuffled scenes lead into a sixth reveal and the next cycle. The first five stories have a second set of lines.
@@ -27,10 +27,10 @@ Start at the plain white page. Keep playing after the apparent reset. To test Ch
 
 ## The other side
 
-- Inspect the lamp and picture in the cursor apartment. These actions change the hidden site's fictional records.
+- Inspect the lamp, picture, resident, plant and window in the cursor apartment. Some actions combine with later delivery scenes or unlock optional fictional forum threads. The three original threads remain the required records for the restricted directory.
 - Finish the sixth delivery (the phone), then select Open External Page. The existing delivery loop remains available until you choose to enter.
 - Read all three fictional forum threads to unlock the restricted directory. No real forum backend or external data collection is present.
-- Direct preview: https://project-hom.github.io/Just-a-normal-website/?v=018#archive — starts with clean story flags.
+- Direct preview: https://project-hom.github.io/Just-a-normal-website/?v=019#archive — starts with clean story flags.
 
 ## Sound and privacy
 
