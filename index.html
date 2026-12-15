@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.8.3">
+<meta name="version" content="0.11.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -439,6 +439,94 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 .s-red:focus-visible{outline-offset:3px}
 @media(max-height:450px) and (orientation:landscape){#speech{font-size:13px;max-width:min(62vw,270px)}}
 @media(prefers-reduced-motion:reduce){.fx.trace{animation:none}}
+/* Chapter II. Positions are relative to the stage, including on rotation. */
+.ef-set{position:relative;width:min(100%,max(510px,95vh),760px);height:min(100%,900px);container-type:size;isolation:isolate;touch-action:none;--ink:#221e28;--unit:min(1cqw,1.35cqh,5px);color:var(--ink)}
+#storyLayer.evil{grid-template:100% / 100%}
+.evil .s-line{top:max(env(safe-area-inset-top),6%);font-size:clamp(18px,5.5vmin,30px);letter-spacing:-.04em}
+.evil .s-sub{bottom:max(6%,env(safe-area-inset-bottom));font-size:clamp(13px,3.8vmin,17px);left:14%;right:14%}
+.ef-set>*{position:absolute}
+.ef-hero,.ef-hand,.ef-stack{pointer-events:none;transition:transform .35s,left .4s,top .4s}
+.ef-hero{left:50%;top:50%;width:calc(22 * var(--unit));transform:translate(-50%,-50%);z-index:3}
+.ef-hero .s-red{opacity:1;cursor:default;transform-origin:50% 95%}
+.ef-hero .s-hat{top:-21%;transform:rotate(-12deg);z-index:1}
+.ef-hero i{display:block}
+.ef-legs,.ef-plead,.ef-point{position:absolute;pointer-events:none;opacity:0}
+.ef-legs{top:89%;width:100%;height:44%;z-index:-1}
+.ef-legs i{position:absolute;left:25%;width:26%;height:90%;border-left:.07em solid;border-bottom:.07em solid;border-radius:20%;transform-origin:0 0;font-size:calc(20 * var(--unit))}
+.ef-legs i+i{left:70%;animation-delay:-.12s!important}
+.running .ef-legs{opacity:1}
+.running .ef-legs i{animation:efStride .24s linear infinite}
+.running .s-hat{animation:efRattle .22s ease-in-out infinite alternate}
+@keyframes efStride{0%,100%{transform:rotate(53deg)}50%{transform:rotate(-58deg) scaleY(.65)}}
+@keyframes efRattle{to{transform:translateY(-28%) rotate(9deg)}}
+.ef-point{width:93%;left:58%;top:16%;transform-origin:0 70%}
+.accuse .ef-point{opacity:1;animation:efJab .29s ease-in-out infinite alternate}
+@keyframes efJab{from{transform:rotate(-12deg) scale(.8)}to{transform:rotate(6deg) scale(1.13)}}
+.ef-plead{width:118%;left:-9%;top:35%;z-index:2}
+.beg .ef-plead{opacity:1;animation:efPray .52s ease-in-out infinite alternate}
+@keyframes efPray{to{transform:translateY(-11%) rotate(3deg)}}
+.beg .s-red{animation:efBreath .52s ease-in-out infinite alternate}
+@keyframes efBreath{to{transform:scale(1.05,.94) rotate(-4deg)}}
+.ef-hand{width:calc(38 * var(--unit));left:72%;top:110%;transform-origin:50% 10%;transform:translate(-50%,-10%) rotate(15deg);z-index:2;filter:drop-shadow(0 5px 1px #20102418)}
+.ef-hand svg,.ef-hero svg{display:block;width:100%;overflow:visible}
+.ef-hand.enemy svg{transform-origin:50% 90%}
+.ef-hand.stalking svg{animation:efStalk 1.05s ease-in-out infinite alternate}
+@keyframes efStalk{to{transform:rotate(-5deg) translateY(-4%)}}
+.ef-hand.friend{width:calc(35 * var(--unit));z-index:4}
+.ef-stack{left:30%;top:39%;width:calc(38 * var(--unit));height:29%;transform:translateX(-50%);z-index:1}
+.ef-stack i{display:grid;place-items:center;position:absolute;inset:auto 0 0;height:33.33%;border:clamp(2px,.72cqw,4px) solid var(--ink);border-radius:8% / 19%;background:#c9c6d3;box-shadow:0 4px 0 #211f2920;font:900 min(4.5cqw,3.7cqh,24px)/1 monospace;letter-spacing:.08em;transform:rotate(-4deg)}
+.ef-stack i:before{content:"";position:absolute;background:linear-gradient(165deg,white,#f3f1f8);border:2px solid var(--ink);border-radius:inherit;inset:-1px 5% 16%;z-index:-1}
+.ef-stack i:nth-child(2){bottom:32%;transform:translateX(6%) rotate(6deg)}
+.ef-stack i:nth-child(3){bottom:64%;transform:rotate(-1deg);color:#c92110}
+.ef-pop{transform:translate(-50%,-50%) rotate(-9deg);pointer-events:none;z-index:6;font:1000 italic clamp(20px,7cqw,40px)/1 Arial,sans-serif;letter-spacing:-.065em;white-space:nowrap;color:var(--ink);paint-order:stroke fill;-webkit-text-stroke:5px white}
+.ef-pop.impact{background:#ffdf53;padding:.85em .75em;clip-path:polygon(0 25%,23% 29%,21% 0,46% 20%,66% 0,71% 21%,100% 10%,87% 45%,100% 73%,76% 73%,77% 100%,52% 82%,30% 100%,28% 80%,0 90%,11% 53%);-webkit-text-stroke:0}
+.ef-choice{bottom:13%;width:100%;display:flex;justify-content:center;gap:14px;z-index:7}
+.ef-choice button{min-width:88px;min-height:48px;font-weight:900;border:3px solid var(--ink);background:white;color:var(--ink);box-shadow:0 4px var(--ink);border-radius:15px}
+.ef-choice button:first-child{background:var(--ink);color:white;box-shadow:0 4px #938f9a}
+.ef-choice button:active{transform:translateY(3px);box-shadow:none}
+.ef-scan{left:50%;top:49%;transform:translate(-50%,-50%);width:min(44cqw,36cqh,195px);aspect-ratio:.77;border:3px dashed var(--ink);border-radius:50% 50% 30% 30%;background:#f6f7fc;cursor:pointer;overflow:hidden;padding:0;touch-action:manipulation}
+.ef-scan svg{width:85%;transform:translateY(26%);opacity:.65}
+.ef-scan:after{content:'';position:absolute;inset:5% 0 auto;height:3px;background:#1a75ff;box-shadow:0 0 10px #2574ff;opacity:0}
+.ef-scan:disabled:after{animation:efScan .46s linear alternate 2}
+@keyframes efScan{from{opacity:1;top:3%}to{opacity:1;top:96%}}
+.ef-arena{inset:0;z-index:5;border:none;padding:0;background:transparent;touch-action:none;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+.ef-arena:focus-visible{outline:2px dotted #3671de;outline-offset:-6px}
+.ef-score{display:flex;gap:7px;top:16%;left:50%;transform:translateX(-50%);pointer-events:none}
+.ef-score i{width:16px;height:16px;border:2px solid var(--ink);border-radius:50%;background:#fff;box-shadow:0 2px var(--ink)}
+.ef-score .won{background:#ff2800}
+.ef-gift{width:calc(27 * var(--unit));left:50%;top:28%;transform:translate(-50%,-50%);pointer-events:none;animation:efFloat 1s ease-in-out infinite alternate}
+@keyframes efFloat{to{transform:translate(-50%,-60%) rotate(-6deg)}}
+.ef-hero.invite{pointer-events:auto}
+.invite .s-red{cursor:pointer;animation:efInvite 1.6s ease-out infinite}
+@keyframes efInvite{0%{outline:2px solid #ff180099;outline-offset:0}75%,100%{outline:2px solid #ff180000;outline-offset:18px}}
+@media(max-height:500px){
+ .evil .s-line{top:3%;font-size:clamp(16px,5vh,21px)}
+ .evil .s-sub{bottom:3%;font-size:13px}
+ .ef-choice{bottom:5%}
+ .ef-hero{width:calc(19 * var(--unit))}
+}
+@media(prefers-reduced-motion:reduce){
+ .ef-set *,.ef-scan:after,.evil .s-line{animation:none!important;transition:none!important}
+ .ef-scan:disabled{background:#bfddff}
+}
+.ef-set.duel .enemy{width:min(38cqw,20cqh,188px)}
+.ef-set.duel .friend{width:min(35cqw,16cqh,165px)}
+.ef-set.duel .ef-score{top:14%}
+.ef-set.duel .ef-hero{width:min(22cqw,17cqh,100px)}
+.ef-set .ef-assist{z-index:5;pointer-events:none;left:13%;top:17%;transform:translate(-50%,-50%) rotate(-12deg);padding:4px 10px 6px;border:2px solid;border-radius:6px;box-shadow:inset 0 -4px #cdc8d5;background:#fff;font:900 clamp(12px,3cqw,20px)/1 monospace}
+@container (min-aspect-ratio: 3/5){
+ .ef-stack{width:min(38cqw,23cqh)}
+ .ef-hero{width:min(22cqw,13cqh,110px)}
+ .enemy{width:min(38cqw,25cqh,190px)}
+ .friend{width:min(35cqw,24cqh,175px)}
+ .ef-legs i{font-size:12cqh}
+ .ef-gift{width:min(27cqw,21cqh)}
+}
+@media(max-height:500px){
+ .ef-set.duel .ef-score{top:12%}
+ .ef-score i{width:11px;height:11px}
+ #storyLayer.s-room .s-sub{display:none}
+}
 </style>
 </head>
 <body>
@@ -461,7 +549,7 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 <script>
 (()=>{'use strict';
 /* ════════════════════════════════════════════════════════════════
-   JUST A NORMAL WEBSITE · v0.8.3 "One More Click"
+   JUST A NORMAL WEBSITE · v0.11.0 "My Turn"
    Single file, no dependencies, works from file:// (offline).
    Sections:  1 core · 2 audio+voice · 3 character · 4 story · 5 boot
    ════════════════════════════════════════════════════════════════ */
@@ -1326,7 +1414,7 @@ function advance(t){
   }
   else if(phase===5)startSneak(t);
   else if(phase===3)enterStory(t);
-  else if(phase===6||phase===7)afterFalseSurface(t);
+  else if(phase===6)afterFalseSurface(t);
 }
 function startRun(t){
   phaseTo(2,t);actor.classList.add('running');stride=0;vx=vy=0;slide=null;man=null;energy=1;heat=1;annoy=0;
@@ -1378,7 +1466,7 @@ stage.addEventListener('pointerdown',e=>{
   audio.init();watchMove(e);
   if(phase===4||e.target===hit||hit.contains(e.target)||pressDown||painting)return;
   const d=Math.hypot(e.clientX-x,e.clientY-y);
-  if((phase<=2||phase===3||phase===5||phase===6||phase===7)&&d<=70){if(pressStart(e.pointerId))e.preventDefault();return}
+  if((phase<=2||phase===3||phase===5||phase===6)&&d<=70){if(pressStart(e.pointerId))e.preventDefault();return}
   if(phase===2)missTap(d);
 });
 function missTap(d){
@@ -1405,7 +1493,7 @@ function resize(){
   let old=null;if(ow&&canvas.width){old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;old.getContext('2d').drawImage(canvas,0,0)}
   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   if(old){ctx.drawImage(old,0,0,old.width,old.height,0,0,W,H);const q=bounds();x=clamp(x/ow*W,q.l,q.r);y=clamp(y/oh*H,q.t,q.b)}else{x=W/2;y=H/2}
-  if(phase===0||phase===6||phase===7){x=W/2;y=H/2}
+  if(phase===0||phase===6){x=W/2;y=H/2}
   if(slide){const q=bounds();slide.from=[x,y];slide.to=[clamp(slide.to[0]/ow*W,q.l,q.r),clamp(slide.to[1]/oh*H,q.t,q.b)]}
   if(hat.free)hat.free.ground=clamp(hat.free.ground/oh*H,40,H-14);
   chooseTarget(performance.now());
@@ -1773,12 +1861,12 @@ function buttonRoll(){
   for(let i=0;i<6;i++)later(i*330,()=>sfx('gagBeat',i));
   later(2000,()=>fakeSurface());
 }
-function fakeSurface(){
+function fakeSurface(preview=false){
   // No reset(): preserve completed chapter and run state. The original actor
   // is restored only visually, with a different input phase.
   voice.stop();audio.stopAll();fxClear();storyClear();storyName='false-surface';
-  runs++;store.set('runs',runs);
-  phase=6;stage.dataset.phase=6;started=performance.now();lock=started+450;
+  if(!preview){runs++;store.set('runs',runs)}
+  phase=6;stage.dataset.phase=6;started=performance.now();lock=preview?0:started+450;
   pressAt=-1e5;pressId=null;pressDown=false;releaseDepth=heldDepth=0;holdReady=false;
   paintOn=false;painting=false;prev=null;ctx.clearRect(0,0,W,H);
   x=W/2;y=H/2;vx=vy=ax=ay=z=vz=0;man=null;slide=null;nextManAt=0;forceNext=null;
@@ -1790,22 +1878,197 @@ function fakeSurface(){
   hit.disabled=false;hit.setAttribute('aria-label','Red button');
   actor.style.transform='translate3d('+x+'px,'+y+'px,0)';startLoop();
 }
+/* Chapter II · The Evil Finger. One cast, retained through the voluntary press. */
+function glove(enemy){
+  const cuff=enemy?'#f43626':'#438aff',ink='#211e29';
+  return `<svg viewBox="0 0 160 226" aria-hidden="true" fill="#fff" stroke="${ink}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M47 217L46 178H118L124 217Q85 226 47 217Z" fill="${ink}"/>
+    <path d="M47 181Q23 169 19 139L12 111Q10 97 24 93Q39 90 44 112L48 122L48 43C48 4 111 4 111 42L111 88Q126 87 132 105Q151 106 150 126L146 150Q141 169 120 182Z"/>
+    <path d="M95 23Q110 61 95 114Q94 128 117 126L132 110L147 119L139 150Q135 171 106 179L48 177Q35 165 32 155Q78 177 97 149Q109 131 84 108Z" stroke="none" fill="#e1deea"/>
+    <path d="M49 125Q77 111 88 137M69 121Q61 108 70 98Q79 90 90 98Q94 82 110 88Q128 87 131 106Q149 105 150 124L146 147Q138 162 122 149Q107 157 97 140" />
+    <path d="M90 98L94 123M131 106L124 135M54 152Q56 130 78 132" fill="none" stroke-width="3.5"/>
+    <path d="M40 174Q78 184 121 173Q131 172 132 181L134 197Q135 205 123 206Q82 216 40 206Q31 204 32 195L32 182Q32 174 40 174Z" fill="${cuff}"/>
+    <path d="M43 198Q85 207 124 196" stroke="#26202c" opacity=".22" fill="none"/>
+    <path d="M43 184L63 187" stroke="#fff" opacity=".65" stroke-width="4"/>
+    ${enemy?`<path fill="${ink}" d="M49 50Q27 38 36 8L59 24Q80 11 101 24L124 8Q131 40 110 51L110 70Q80 82 49 70Z"/>
+      <path d="M41 20L53 30L45 37ZM118 20L106 30L114 37Z" stroke="none" fill="#ff3821"/>
+      <g class="ef-mask" stroke="none"><path fill="#ff3924" d="M50 42L77 54Q55 70 50 42M110 42L83 54Q106 70 110 42" /><path fill="#ffdc72" d="M58 50L71 55Q62 59 58 50M102 50L89 55Q98 59 102 50"/></g>
+      <path d="M79 199L70 186H89Z" stroke="none"/>`:
+    '<path d="M60 39Q79 21 99 39L98 56Q79 64 61 56Z" stroke="#c1c1d3" stroke-width="3" fill="#f3f5ff"/><path d="M70 192L79 199L93 186" stroke="white" fill="none"/>'}
+  </svg>`;
+}
 function afterFalseSurface(t){
-  // The next chapter now has its own persistent-in-session state.
-  // V0.9 will replace this small reaction with the Evil Finger sequence.
-  if(phase===6){
-    phaseTo(7,t);storyName='chapter-two-ready';setMood('annoyed',1600);
-    sqS.kick(-2.2);leanS.kick(-90);sfx('nope');emote('!');lock=t+850;
-    later(280,()=>say('Seriously?',{prio:2}));
-  }else{
-    setMood('annoyed',1000);sqS.kick(-1.6);leanS.kick(rand(-100,100));sfx('nope');lock=t+550;
+  phaseTo(4,t);
+  const {msg,foot}=storyScene('scolding');
+  storyLayer.classList.add('evil');
+  const box=make('div','ef-set'),{p,b}=prop(false),foe=make('div','ef-hand enemy',glove(true));
+  const hat=make('i','s-hat hide'),stack=make('div','ef-stack');
+  b.disabled=true;b.append(hat);p.classList.add('ef-hero');
+  p.insertAdjacentHTML('beforeend',`<div class="ef-legs"><i></i><i></i></div>
+    <div class="ef-point"><svg viewBox="0 0 82 64" fill="white" stroke="#221e28" stroke-width="4" stroke-linejoin="round"><path d="M0 43Q22 65 39 36" fill="none" stroke-width="7"/><path d="M30 46Q14 31 26 19Q28 8 42 11Q53 3 62 16Q80 20 73 35Q74 50 59 49Q43 60 30 46Z"/><circle cx="45" cy="24" r="15"/><path d="M61 32Q53 39 62 43" fill="none"/></svg></div>
+    <div class="ef-plead"><svg viewBox="0 0 110 56" stroke="#221e28" stroke-width="4" stroke-linejoin="round"><path d="M14 4Q-7 32 36 37M96 4Q117 32 74 37" stroke-width="7" fill="none"/><path d="M55 39Q35 56 29 34L38 19Q41 2 50 5Q55 5 55 18Q55 5 60 5Q69 2 72 19L81 34Q75 56 55 39L55 18Z" fill="white"/><path d="M38 31L45 19M72 31L65 19" stroke-linecap="round" stroke-width="3"/></svg></div>`);
+  box.append(stack,foe,p);storyLayer.append(box);
+  const line=(s='',sub='')=>{setLine(msg,s);foot.textContent=sub};
+  const move=(el,x,y,deg=0,ms=350,scale=1)=>{
+    el.style.transitionDuration=reduced?'0s':ms+'ms';
+    el.style.left=x+'%';el.style.top=y+'%';
+    el.style.transform='translate(-50%,'+(el===p?'-50%':'-10%')+') rotate('+deg+'deg) scale('+scale+')';
+  };
+  function burst(s,x,y,impact=false,d=490){
+    const el=make('div','ef-pop'+(impact?' impact':''));
+    el.textContent=s;el.style.left=x+'%';el.style.top=y+'%';box.append(el);
+    if(!reduced)anim(el,[{scale:'.45'},{scale:'1.14',offset:.2},{scale:'1',opacity:1,offset:.77},{translate:'0 -13px',opacity:0}],{duration:d});
+    later(d,()=>el.remove());
+  }
+  const jump=()=>{restart(b,'hop');sfx('boing')};
+  function turn(){
+    anim(b,[{transform:'scale(1.09,.84)'},{transform:'rotateY(88deg) translateY(-18%)'},{transform:'rotateY(180deg) rotate(9deg)'},{transform:'rotateY(360deg)'}],{duration:480});
+    sfx('fwip');later(250,()=>{hat.classList.remove('hide');sfx('hatLand')});
+  }
+  turn();
+  later(460,()=>{p.classList.add('accuse');restart(b,'shiver');burst('?!',46,33,false,250)});
+  // Mechanical syllables only. Keep the three recorded voice cues exclusive to Chapter I.
+  [460,570,720,810,905,1240,1315,1390,1480,1670].forEach((ms,i)=>later(ms,()=>{
+    sfx(['switchFlip','detent','down','tick','pop','tick','tick','up','switchFlip','clunk'][i]);
+    if(i===2||i===5||i===9){restart(b,'shiver');burst(['#@!','%&#!','!!!'][i===2?0:i===5?1:2],i===5?66:34,32,false,350)}
+  }));
+  later(1790,()=>{storyName='evil-chase';move(foe,69,67,-13,640);sfx('creak',.54)});
+  later(2320,()=>{p.classList.remove('accuse');move(p,42,45,-16,160);sfx('skid');burst('!',39,29);restart(b,'shiver')});
+  // The hand always lunges for the spot the button just left.
+  const left=chance(.5)?17:80,right=100-left;
+  function dodge(ms,toX,toY,fromX,fromY){
+    later(ms,()=>{
+      p.classList.add('running');move(p,toX,toY,toX<fromX?-14:14,525);
+      sfx('fwip');for(let i=0;i<4;i++)later(i*110,()=>sfx('step','sprint'));
+      later(125,()=>move(foe,fromX,fromY,fromX<50?-20:20,245));
+      later(370,()=>{sfx('thud');burst('POK!',fromX,fromY,true,320)});
+      later(540,()=>{p.classList.remove('running');restart(b,'shiver');sfx('skid');move(foe,fromX,fromY+14,0,290)});
+    });
+  }
+  dodge(2730,left,62,42,45);dodge(3530,right,34,left,62);dodge(4310,30,62,right,34);
+  later(4990,()=>{move(foe,72,56,-17,390);foe.classList.add('stalking')});
+  ['Ctrl','Alt','Esc'].forEach((key,i)=>later(5100+i*390,()=>{
+    jump();move(p,30,54-i*9.4,0,260,.81);
+    // Keep feet on the keys at any aspect ratio, even after rotation.
+    p.style.top='calc('+(58.4-i*9.28)+'% - min(7.9cqw,4.7cqh,39.5px) - 4px)';
+    later(125,()=>{
+      const k=make('i','',key);stack.append(k);sfx('clunk');
+      anim(k,[{translate:(i===1?'80%':'-80%')+' 0',opacity:0},{translate:'0 0',opacity:1}],{duration:185,easing:'ease-out'});
+    });
+  }));
+  later(6320,()=>{move(foe,57,38,-28,250);sfx('fwip');p.classList.add('beg')});
+  later(6580,()=>{sfx('nope');move(foe,73,43,11,410);burst('?',69,29)});
+  later(7060,help);
+  function help(){
+    storyName='help';line('HELP?');
+    const choices=make('div','ef-choice'),yes=make('button','s-next','YES'),no=make('button','s-next','NO');
+    choices.append(yes,no);box.append(choices);
+    const pleas=['Fair. I did do the finger thing.','What if I say please?','PLEASE.','I’m running out of keys.','Ctrl + Alt + Regret.'];
+    let n=0,done=false;
+    storyClick(no,()=>{
+      if(done)return;
+      const reply=++n;line(pleas[(reply-1)%pleas.length]);sfx('nope');restart(b,'shiver');no.disabled=true;
+      move(foe,58,39,-26,240);
+      later(270,()=>{if(!done){move(foe,72,44,12,260);no.disabled=false}});
+      later(1650,()=>{if(!done&&reply===n)line('HELP?')});
+    });
+    storyClick(yes,()=>{
+      done=true;laterClear();choices.remove();p.classList.remove('beg');jump();
+      foe.classList.remove('stalking');move(foe,79,120,21,380);move(p,15,28,-10,400,.63);
+      stack.style.transform='translate(-50%,115vh)';later(450,()=>{stack.remove();scan()});
+    });
+  }
+  function scan(){
+    storyName='finger-scan';line('One finger, please.','Tap the glove');
+    const pad=make('button','ef-scan',glove(false));pad.setAttribute('aria-label','Tap to equip your cartoon glove');box.append(pad);
+    storyClick(pad,()=>{
+      pad.disabled=true;line('Checking…');sfx('motor',.8);
+      later(460,()=>sfx('blip'));
+      later(930,()=>{line('Yep. A finger.');sfx('sparkle');pad.remove();const friend=make('div','ef-hand friend',glove(false));box.append(friend);move(friend,50,40,0,0);later(990,()=>fight(friend))});
+    });
+  }
+  function fight(friend){
+    storyName='finger-fight';line('Get him!','Tap or drag to the mask');
+    box.classList.add('duel');move(p,13,18,-14,360,.60);
+    const arena=make('button','ef-arena'),score=make('div','ef-score','<i></i><i></i><i></i>');
+    arena.setAttribute('aria-label','Boop the Evil Finger');box.append(arena,score);
+    foe.querySelector('.ef-mask').setAttribute('transform','rotate(180 80 52)');
+    move(foe,58,-20,180,0);
+    let combo=0,ready=false,px=50,held=null,target;
+    function round(){
+      target=[[56,50],[30,54],[73,50]][combo];
+      move(foe,...target,180,390);move(friend,px,67,0,350);
+      sfx('fwip');
+      later(390,()=>{ready=true;foe.classList.add('stalking')});
+    }
+    function poke(x,y,drag=false){
+      if(!ready)return;
+      const rect=box.getBoundingClientRect(),face=centre(foe.querySelector('.ef-mask'));
+      const dx=face.x-rect.left,dy=face.y-rect.top;
+      const hit=Math.hypot(x-dx,y-dy)<Math.max(51,face.w*1.6);
+      px=clamp(x/rect.width*100,12,88);
+      
+      if(!hit){
+        move(friend,px,clamp(y/rect.height*100,24,68),0,65);
+        if(!drag){sfx('fwip');if(!combo)line('Aim for the mask!','Tap or drag')}
+        return;
+      }
+      ready=false;
+      if(combo===2){
+        const assist=make('div','ef-assist','Esc');box.append(assist);
+        anim(assist,[{left:'13%',top:'17%'},{left:target[0]+'%',top:target[1]+'%',rotate:'210deg'}],{duration:155,fill:'forwards'});
+        later(160,()=>{assist.remove();sfx('clunk')});
+      }
+      foe.classList.remove('stalking');
+      move(friend,dx/rect.width*100,target[1]+1,0,110);
+      later(110,()=>{
+        score.children[combo++].className='won';sfx('bonk');sfx('thud',.12);
+        burst(['BOOP!','BOP!','BONK!'][combo-1],target[0],target[1],true);
+        move(foe,combo===3?110:target[0],-24,combo===3?320:196,390);
+        restart(b,'hop');move(friend,px,67,0,310);
+        if(combo<3){line(combo===1?'Again!':'One more!','Tap or drag to the mask');later(480,round)}
+        else{storyName='victory';arena.remove();sfx('fall');line('We did it!');later(790,()=>gift(friend,score))}
+      });
+    }
+    function aim(e,drag){const r=box.getBoundingClientRect();poke(e.clientX-r.left,e.clientY-r.top,drag)}
+    arena.onpointerdown=e=>{
+      if(!e.isPrimary||e.button!==0||held!==null)return;
+      audio.init();held=e.pointerId;arena.setPointerCapture(held);aim(e,false);
+    };
+    arena.onpointermove=e=>{if(held===e.pointerId)aim(e,true)};
+    arena.onlostpointercapture=arena.onpointercancel=arena.onpointerup=e=>{
+      if(held!==e.pointerId)return;
+      if(e.type==='pointerup'&&ready)aim(e,true);
+      held=null;if(ready)move(friend,px,67,0,220);
+    };
+    arena.onclick=e=>{
+      if(e.detail||!ready)return;
+      const r=box.getBoundingClientRect(),c=centre(foe.querySelector('.ef-mask'));poke(c.x-r.left,c.y-r.top);
+    };
+    later(100,round);
+  }
+  function gift(friend,score){
+    box.classList.remove('duel');friend.remove();score.remove();foe.remove();move(p,50,53,0,520,1.08);line('Thank you.');
+    later(660,()=>{
+      const key=make('div','ef-gift',`<svg viewBox="0 0 124 72" fill="#ffcf39" stroke="#26202c" stroke-width="4" stroke-linejoin="round"><g transform="rotate(-16 62 36)"><path d="M56 27H114V56H102V44H92V52H81V44H56A25 25 0 1 1 56 27Z"/><circle cx="31" cy="35" r="10" fill="white"/><path d="M65 33H107" stroke="#fff1a7" stroke-linecap="round"/></g></svg>`);
+      box.append(key);sfx('sparkle');jump();line('This is yours.');
+      later(1250,()=>{
+        storyName='invitation';line('Go on. Press me.','I mean it this time.');
+        p.classList.add('invite');b.disabled=false;b.setAttribute('aria-label','Press the button to unlock the control room');
+        storyClick(b,()=>{
+          b.disabled=true;p.classList.remove('invite');line();sfx('switchFlip');
+          anim(key,[{top:'28%'},{top:'53%',scale:'.12',opacity:0}],{duration:420,fill:'forwards'});
+          later(440,()=>{sfx('clunk');room(null,true)});
+        });
+      });
+    });
   }
 }
-const portalLines=deck('portal',['DESTINATION LOCKED · MORE WORLDS AHEAD','ACCESS DENIED · TRY BEING NICER','LOADING CHAPTER II … 0%','PORTAL BUSY · PLEASE HOLD']);
-const portalMsg=deck('portalmsg',['Not another button.','Please stop poking the portal.','Chapter II is not ready. I am.']);
-function room(survivor=null){
-  runs++;store.set('runs',runs);
-  const{msg,foot}=storyScene('room',"You weren't supposed to get here.",'BEHIND THE WEBSITE · Chapter II preview',{mood:'sly'});
+const portalLines=deck('portal',['DESTINATION LOCKED · MORE WORLDS AHEAD','ACCESS DENIED · TRY BEING NICER','LOADING NEXT WORLD … 0%','PORTAL BUSY · PLEASE HOLD']);
+const portalMsg=deck('portalmsg',['Not another button.','Please stop poking the portal.','I only have the key to this room.']);
+function room(survivor=null,unlocked=false){
+  if(!unlocked){runs++;store.set('runs',runs)}
+  const{msg,foot}=storyScene('room',unlocked?"You’re on the list.":"You weren't supposed to get here.",'BEHIND THE WEBSITE · Preview',{mood:'sly'});
   storyLayer.classList.add('s-room');audio.loop('room');
   const extra=runs>1?`<p>OPERATOR RETURNS: ${runs} <small>(stored on this device only)</small></p>`:'';
   const panel=make('div','s-console',`<h2><span class="blink"></span><span class="blink r"></span>REALITY CONTROL</h2><div>BUTTON.EXE — ESCAPED</div><div>REALITY — UNSTABLE</div>${extra}`),portal=make('button','s-portal'),status=make('p','','PORTAL STANDBY'),restartBtn=make('button','s-next','Return to the surface');
@@ -1827,6 +2090,8 @@ function startStory(){
 
 /* ───────────── 5 · BOOT ───────────── */
 resize();reset();
+// Opt-in scene link. Starting a preview doesn't count as completing Chapter I.
+if(location.hash==='#evil-finger')fakeSurface(true);
 if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
   get st(){return{scene:storyName,phase,x,y,vx,vy,z,mood,energy,heat,man:man&&man.name,hat:hat.state,live:live.size,P:{...P},lastMan:lastMan.slice(),runs}},
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,

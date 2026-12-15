@@ -1,19 +1,20 @@
-# Just a normal website
+# Just a Normal Website
 
-V0.7 – The Personality Update.
+A single-file comedy game about a red button. Open `index.html` in a browser. No build step is required.
 
-A single `index.html`. No server, no CDN, no external API, no build step. Unzip and open the file locally (also works from `file://`, designed for Android Chrome on a Galaxy A15 5G).
+## Playing v0.11.0
 
-## What's new in V0.7
-- 8 emotional states (relaxed, suspicious, annoyed, panicked, exhausted, confident, sly, desperate) blended smoothly; they drive movement, reaction time, body language, dialogue and sound.
-- Spring-based character animation: acceleration/braking, squash and stretch, weight shift, stumble, slip, feints, hops, backpedalling, exhaustion pauses, hat slipping off, falling and being fetched again. The button always stays catchable (mercy windows, generous touch radius).
-- Voice: best local English system voice with stutter, emphasis and pauses; single voice channel, no overlapping speech. Without TTS (or with a silent/non-English one) a synthesized cartoon babble takes over automatically. The UFO scene has no alien voices.
-- Reworked synthesized SFX (soft clicks, varied steps, sneaking, slides, stumbles, cloth/hat, safe, cartoon), with a limiter and compressor against loud spikes.
-- Polished story chapters: hat gag, escape, disguise, clone army, lawyer and vacation, UFO, safe, finale, existing control room.
-- Replayability: shuffle-bag randomness that never repeats the last pick, random scene order and safe combination, rare easter eggs, a local run counter ("Oh no. It's you again.").
+Start at the plain white page. Keep playing after the apparent reset. To test Chapter II directly, open `index.html#evil-finger` and press the button once. The shortcut leaves the run counter alone. Replay and Escape return to Chapter I.
 
-## Privacy
-Everything stays on the device. Only `localStorage` keys prefixed `jnw07.` are used (shuffle history, run counter, easter eggs seen). Nothing is sent anywhere. Clear site data to reset.
+- Try NO more than once. YES remains available.
+- Tap the glove once. The scan is a visual gag using an ordinary button click.
+- Tap the masked fingertip or drag your glove to it. A keyboard player can focus the arena and press Enter or Space. Three hits finish the encounter. Misses have no penalty.
+- Accept the invitation to enter the existing control room preview. The next world is still in development.
+
+## Sound and privacy
+
+The game uses local browser storage under `jnw07.` for playthroughs and variation. No fingerprints, photos or biometric identifiers are read or stored. The three recorded lines in Chapter I use external preview audio URLs and may be silent offline or after expiry. Chapter II uses local Web Audio effects and subtitles.
 
 ## Debugging
-Open `index.html#debug` to expose `window.__jnw` (state getter, scene jump, reset). Not present otherwise.
+
+Open `index.html#debug` for `window.__jnw`. Use `__jnw.goto('finale')` to test the transition from the emergency button through the false ending or `__jnw.goto('fakeSurface')` to skip ahead.
