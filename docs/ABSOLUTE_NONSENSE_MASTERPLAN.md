@@ -1,8 +1,33 @@
-# PROJECT ABSOLUTE NONSENSE — creative masterplan
+# CONNECTED NONSENSE — creative masterplan
 Baseline: v0.47.0, 49 registered discoveries, 2026-12-15. This is a proposal/backlog, not a claim of implementation. The interrupted v0.48 change has not been committed.
 
 ## North star
 GET COOL WITH THE BUTTON. The red button is the reluctant gatekeeper to the real website. Start deceptively white and ordinary. Chase, annoy, help, negotiate, finally cooperate against Evil Finger. The button voluntarily grants access. The cursor world is an unexpected detour, and a cinematic final reveal leads to NØRMAL. The site beyond must justify the journey.
+
+## Core design constitution — CONNECTED NONSENSE
+User direction, 2026-12-15: diverse, clever, interconnected comedy; hidden things inside other things, layered worlds, and secrets that are actually discoverable. Absurdity is the tone, connection is the system, discoverability is the quality bar.
+
+- Every important animation should provide feedback, communicate a clue, establish character, set up a payoff, or change the scene. Do not equate animation count with fun.
+- Each major new gag should have at least one meaningful connection to an existing character, object, location, mechanic, or later outcome. Not every incidental joke needs a puzzle.
+- Three discovery depths: obvious story interactions; optional inspectable abnormalities; deeper chains of clues across scenes. Never require arbitrary pixel hunts, undocumented key combinations, an external website, or a lucky random event to finish the main story.
+- Use fair clues: visual asymmetry, repeated motifs, sounds plus visual equivalents, readable labels, objects with plausible interaction affordances, and escalating contextual hints after repeated unsuccessful attempts. Keep original hidden wheel discovery available via ordinary mouse tasks and mobile equivalent; no spoilers in advance.
+- Secrets should have a plausible second chance or alternate clue route when their prerequisites are available. Rare variants may remain rare, but mandatory progression must never be random-gated. Preserve a clear exit and a tap/keyboard-accessible route.
+- Layer depth: surface → objects → interior worlds → documents/forums → other worlds. Limit forced recursion; provide reversible navigation. Do not force the player to repeat the complete story to leave a nested world.
+- Reuse motifs (hat, coffee, key, twelve-dollar invoice, the alien, tiny red button) across separate settings; distinguish causally related callbacks from independent jokes.
+- Define each connected gag as a trigger, clue, immediate response, recorded fictional flag, delayed payoff, and recovery path. Ensure later payoff still works with randomized scene ordering.
+- No explicit achievement checklist at the start; discovered anomalies can be viewed later, with optional spoiler-free clue categories for undiscovered secrets. No personal tracking, surprise real redirects, or mandatory sharing.
+
+### Discovery graph — proposed examples, not implemented
+1. Ejected alien → later room visitor → optional suitcase → numbered key → matching forum post → fictional alien complaints department.
+2. Resort drink → $12 receipt → court evidence or later physical invoice → fictional payment with a silly found object → museum display.
+3. Hat returned → thank-you parcel → miniature hat containing a note → matching photograph in cursor room → tiny hidden hat factory.
+4. Court evidence swapped → former judge wanted by customs → counterfeit ID → forum complaint → optional trial of the wrong alien.
+5. Drunk button visits a curated random world → in-game fictional souvenir based on selected destination (no external tracking) → shelf in cursor apartment → museum item.
+6. Cursor lamp switched off → silhouette in window → recurring outline on a document → optional hidden room. Provide readable alternative clue for low vision.
+7. Clone with a fake hat → a later delivery of a duplicate object → compare details → a fictional counterfeit goods office.
+
+### Secret acceptance criteria
+Can a curious first-time player notice the clue without knowing the answer? Can mobile users interact? Does the action give clear feedback? Does the payoff justify exploration? Is there a safe return? Is the main story still completable if the secret is skipped? Record which chains are implemented and tested, not merely proposed.
 
 ## User-originated design anchors
 - A satisfying red button with a small button as its hat; body language, no face.
