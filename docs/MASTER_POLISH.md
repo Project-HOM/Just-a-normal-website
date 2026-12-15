@@ -1,0 +1,59 @@
+# MASTER POLISH — existing content only
+Baseline: v0.30.0. First implementation pass: v0.31.0.
+No new chapters. Preserve the white opening, hidden discovery, mobile virtual mouse, and once-per-run recursion. All story/achievement storage remains local.
+
+Legend: [x] implementation in v0.31 (browser acceptance still pending); [ ] remaining refinement. Earlier implementations are not marked complete merely because they already exist.
+
+## Opening
+- [ ] 01. More individual greetings and timing.
+- [ ] 02. Refine rare false starts and their animation cleanup.
+- [ ] 03. Natural idle behavior and idle-to-press interruption.
+- [ ] 04. Recognition that references previous fictional playthrough events.
+## Button
+- [ ] 05. Elastic press/release, held presses, sound sync.
+- [ ] 06. More escape trajectories without making capture frustrating.
+- [ ] 07. Better anticipation and response to missed clicks.
+- [ ] 08. Hat physics and landing consistency.
+## Court
+- [ ] 09. Alternative case titles and charges.
+- [x] 10. Optional gavel interaction with keyboard access.
+- [x] 11. Verdict variants dependent on discovered evidence/gavel.
+- [x] 12. Gavel callback in fictional archive.
+## Resort
+- [x] 13. Calm/breezy/golden weather variations.
+- [x] 14. Foldable umbrella and shade reactions.
+- [ ] 15. Subtle environmental events.
+- [x] 16. Cancellation line depends on umbrella interaction.
+## Clones
+- [ ] 17. Distinct clone personalities.
+- [ ] 18. Additional non-blocking decoys and tells.
+- [x] 19. Shuffle active clones only, keeping removed slots stable.
+- [ ] 20. Rare clone mistakes and better visual feedback.
+## UFO
+- [x] 21. Three scan-error variants.
+- [x] 22. Inspectable window and planet.
+- [ ] 23. Better sound layering, no alien speech.
+- [ ] 24. Return trajectories and sticker continuity.
+## Safe
+- [x] 25. Cumulative dial rotation (no full spin at 9→0).
+- [x] 26. Wrong-code feedback adapts after repeated errors.
+- [x] 27. Inspectable warranty rating/seal.
+- [ ] 28. Mechanical bolt/hinge timing and alignment.
+## Finale / Evil Finger
+- [ ] 29. Scene transitions and pacing.
+- [ ] 30. Hand contact alignment and frame-driven arm movement.
+- [ ] 31. More dynamic, fair responses in existing duel.
+- [ ] 32. Impact audio timing and cleanup.
+## Mouse / Cursor
+- [ ] 33. More natural resident activity and interruptions.
+- [x] 34. Inspectable mug with coffee incident callback.
+- [ ] 35. Delivery animation pacing and subtle variation.
+- [ ] 36. Miniature time loop improvements, no extra mandatory story.
+## Secrets / engineering
+- [x] 37. New prop interactions recorded in fresh timeline and referenced by fictional archive.
+- [ ] 38. Existing forum thread voices, readability and internal continuity.
+- [ ] 39. Performance profiling, real mobile viewport and reduced motion.
+- [ ] 40. Browser regression across all preview routes, resets, orientation, rapid taps, timers and keyboard.
+
+## v0.31 acceptance evidence
+Syntax checked. Five new timeline flags verified independent across resets. Dial wrap arithmetic checked across zero in both directions. 26 registered anomalies. Visual interaction, touch hitboxes and actual scene progression still require a real browser test. No external analytics. GitHub Pages deployment not assumed complete until workflow success.
