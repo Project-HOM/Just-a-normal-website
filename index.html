@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.26.0">
+<meta name="version" content="0.27.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -1511,9 +1511,10 @@ function sneakStep(dt,t){
 function idleStep(dt,t){      // standing button: phases 0, 1 (after sliding) and 5
   const idle=t-pl.lastInput,f=idleFlags;
   if(phase===0){
-    if(!f.sleepChecked&&firstClicks===0&&idle>32000){f.sleepChecked=1;if(rare('sleep',.6)){f.sleep=1;f.sleepUntil=t+4000;vocal('snore',{gap:0,prio:2})}}
+    openingIdle(t,f);
+    if(!f.sleepChecked&&firstClicks===0&&!pressDown&&idle>32000){f.sleepChecked=1;if(rare('sleep',.6)){f.sleep=1;f.sleepUntil=t+4000;vocal('snore',{gap:0,prio:2})}}
     if(f.sleepUntil&&t<f.sleepUntil){ctl.sq=Math.sin(t*.003)*.025;if(t-(f.z||0)>1200){f.z=t;fx('txt',x+34,y-52,{txt:'z',dy:-26,d:1.4})}}
-    if(f.sleepUntil&&idle<500&&t<f.sleepUntil+60000&&!f.woke){f.woke=1;f.sleepUntil=0;vz=300;sqS.kick(2.5);emote('!');vocal('eep',{gap:0})}
+    if(f.sleepUntil&&pl.has&&idle<500&&t<f.sleepUntil&&!f.woke){f.woke=1;f.sleepUntil=0;vz=300;sqS.kick(2.5);emote('!');vocal('eep',{gap:0})}
     return;
   }
   if(phase===1&&!slide){
@@ -1623,6 +1624,35 @@ function startLoop(){if(!raf){last=0;raf=requestAnimationFrame(frame)}}
 /* ── story phases 0-3: hat → slide → slide → run → poke → disguise → camouflage → story ── */
 function phaseTo(n,t){phase=n;stage.dataset.phase=n;started=t;lock=t+240}
 const hatKind=deck('hat',['drop','toss','popup','magic']);
+const openingDeck=deck('opening27',['quiet','suspicious','impatient','sleepy','confident','nervous']);
+const openingProfiles={
+  quiet:{delay:[5200,7900],first:['What the fuck?!','Oh. Hello.'],reaction:'…',lean:1,escape:1},
+  suspicious:{delay:[2200,4300],first:['I knew it.','I saw that coming.'],reaction:'?',lean:4,escape:1.04},
+  impatient:{delay:[3000,5000],first:['FINALLY.','About time.'],reaction:'Well?',lean:-3,escape:.92},
+  sleepy:{delay:[4500,6500],first:['I WAS ASLEEP.','Five more minutes.'],reaction:'z',lean:-4,escape:.85},
+  confident:{delay:[2600,4600],first:['Excuse me?','That was bold.'],reaction:'♪',lean:-2,escape:1.08},
+  nervous:{delay:[1800,3500],first:['WHAT WAS THAT?!','Already?!'],reaction:'!',lean:3,escape:1.12}
+};
+let opening='quiet',openingDue=0,openingActed=false,openingSide=1,openingWake=false;
+function prepareOpening(t){
+  opening=openingDeck();const profile=openingProfiles[opening];
+  openingDue=t+rand(...profile.delay);openingActed=false;openingWake=false;openingSide=chance(.5)?1:-1;
+}
+function openingIdle(t,f){
+  if(firstClicks||pressDown)return;
+  const profile=openingProfiles[opening],age=t-started;
+  if(!reduced){ctl.lean=profile.lean*Math.sin(age*.0017);ctl.sq=Math.sin(age*.0023)*.008}
+  if(!openingActed&&t>=openingDue){
+    openingActed=true;
+    if(opening==='sleepy'){f.sleepChecked=1;f.sleepUntil=t+4000;openingWake=true;discover('sleep');}
+    else if(opening==='impatient'){say('Well?',{prio:2});}
+    else if(opening==='confident'){emote('♪');if(!reduced)sqS.kick(.9)}
+    else if(opening==='nervous'){emote('!');if(!reduced){vz=155;sqS.kick(-1.5)}}
+    else if(opening==='suspicious'){emote('?');if(!reduced)sqS.kick(.5)}
+    else{if(!reduced)sqS.kick(.65);}
+  }
+  if(opening==='suspicious'&&pl.has&&distPl()<110&&!f.closeWatch){f.closeWatch=true;emote('…');if(!reduced)sqS.kick(-.8)}
+}
 function proudPose(){
   proudUntil=performance.now()+1900;hrS.kick(-260);sqS.kick(2.4);sfx('sparkle');
   const h=HEAD();fx('spark',h.x+rand(10,20),h.y-6,{dy:-12,d:.7});fx('spark',h.x-rand(10,18),h.y+4,{dy:-8,d:.6});
@@ -1639,9 +1669,9 @@ function advance(t){
   pressAt=t;lastTap=t;pl.lastInput=t;idleFlags={};
   if(phase===0){
     firstClicks++;
-    if(firstClicks===1){say('What the fuck?!',{prio:3,mood:'panicked'});hatGag(t);lock=t+1500;return}
-    phaseTo(1,t);slideClicks=0;const q=bounds(),dir=x>W/2?-1:1;
-    startSlide(t,[clamp(x+dir*Math.max(108,W*.29),q.l,q.r),clamp(y+(Math.random()-.5)*Math.min(H*.18,80),q.t,q.b)]);
+    if(firstClicks===1){const line=opening==='sleepy'&&!openingWake?'Oh. Hello.':pick(openingProfiles[opening].first);say(line,{prio:3,mood:'panicked'});hatGag(t);lock=t+1500;return}
+    phaseTo(1,t);slideClicks=0;const q=bounds(),dir=openingSide;
+    startSlide(t,[clamp(x+dir*Math.max(108,W*rand(.25,.33)*openingProfiles[opening].escape),q.l,q.r),clamp(y+(Math.random()-.5)*Math.min(H*.28,115),q.t,q.b)]);
     lock=t+620;
     say('Oh no!',{prio:3,mood:'panicked',voiceEvent:'surprise'});
   }
@@ -1747,7 +1777,7 @@ function resize(){
 function reset(){
   timeline={coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false};
   endPaint();cancelPress();laterClear();voice.stop();audio.stopAll();fxClear();storyClear();
-  phase=0;stage.dataset.phase=0;started=performance.now();lock=0;pressAt=-1e5;pressId=null;pressDown=false;paintOn=false;painting=false;prev=null;brush=0;
+  phase=0;stage.dataset.phase=0;started=performance.now();prepareOpening(started);lock=0;pressAt=-1e5;pressId=null;pressDown=false;paintOn=false;painting=false;prev=null;brush=0;
   ctx.clearRect(0,0,W,H);Object.assign(pl,{x:W/2,y:H/2,has:false,lastInput:performance.now(),speed:0,taps:[],t:0});x=W/2;y=H/2;vx=vy=ax=ay=z=vz=0;man=null;slide=null;nextManAt=0;forceNext=null;energy=1;heat=0;annoy=0;
   mood='relaxed';moodUntil=0;Object.assign(P,MOODS.relaxed);firstClicks=slideClicks=runClicks=0;proudUntil=0;sneakFreezeUntil=0;idleFlags={};lookMode='dir';
   Object.keys(manCool).forEach(k=>delete manCool[k]);lastMan.length=0;stride=0;fp=[0,0];face=1;dizzyUntil=0;lastSpeak=-1e5;
@@ -3120,7 +3150,7 @@ if(location.hash==='#behind')room();
 if(location.hash==='#archive')archive();
 if(location.hash==='#finale'){phase=4;stage.dataset.phase=4;finale()}
 if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
-  get st(){return{scene:storyName,phase,x,y,vx,vy,z,mood,energy,heat,man:man&&man.name,hat:hat.state,live:live.size,P:{...P},lastMan:lastMan.slice(),runs}},
+  get st(){return{scene:storyName,phase,opening,x,y,vx,vy,z,mood,energy,heat,man:man&&man.name,hat:hat.state,live:live.size,P:{...P},lastMan:lastMan.slice(),runs}},
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,
   goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,archive,start:startStory})[n]()},
   skipTo(n){const t=performance.now();lock=0;if(n>=1){firstClicks=1;hatShow(true)}},
