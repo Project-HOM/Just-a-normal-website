@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.7.4">
+<meta name="version" content="0.7.5">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -309,6 +309,14 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 #stage,#storyLayer{background-image:none!important}
 #actor:not(.sneak) #base{box-shadow:inset 0 -3px 5px #4d000050,inset 0 1px 1px #ff8a6870}
 #actor:not(.sneak) #rim{box-shadow:inset 0 1px 1px #ffffff55,0 1px 0 #80090055}
+
+/* Faceless design: no facial elements, even in disguise. */
+#eyes,.eye,.s-eyes,.s-glass{display:none!important}
+.disguise-tag{position:absolute;left:8%;right:8%;top:32%;padding:5px 1px;background:#fffdf1;color:#282426;border:1px solid #d6c6a9;border-radius:2px;box-shadow:1px 3px 4px #0003;font:900 12px/1 monospace;text-align:center;transform:rotate(-9deg)}
+#disguise.slip .disguise-tag{transform:translateY(12px) rotate(12deg);transition:transform .35s}
+#holdRing{position:absolute;inset:-4px;border-radius:50%;pointer-events:none;opacity:0;background:conic-gradient(#ff1800 calc(var(--hold-progress,0)*360deg),transparent 0);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);transition:opacity .15s}
+#actor.holding:not(.sneak) #holdRing{opacity:.55}
+@media(prefers-reduced-motion:reduce){#holdRing{transition:none}}
 </style>
 </head>
 <body>
@@ -317,9 +325,9 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 <div id="hint"></div>
 <div id="hatFree" class="hat" aria-hidden="true"></div>
 <div id="actor">
-  <div id="shadow"></div>
+  <div id="shadow"></div><div id="holdRing" aria-hidden="true"></div>
   <svg id="legs" viewBox="0 0 110 55" aria-hidden="true"><path id="legB" opacity=".8"/><path id="legA"/></svg>
-  <button id="hit" aria-label="Red button"><span id="assembly"><span id="base"></span><span id="rim"></span><span id="cap"><span id="spec"></span><span id="eyes"><i class="eye l"><b></b></i><i class="eye r"><b></b></i></span></span><span id="hat" class="hat" aria-hidden="true"></span><span id="disguise" aria-hidden="true"><svg viewBox="0 0 96 96"><g fill="#ffffff40" stroke="#1d1a20" stroke-width="3"><circle cx="34" cy="31" r="13"/><circle cx="62" cy="31" r="13"/></g><path d="M47 31h2" stroke="#1d1a20" stroke-width="3"/><ellipse id="nose" cx="48" cy="48" rx="8" ry="9" fill="#e9a07c" stroke="#b9714f" stroke-width="1.5"/><path id="stache" d="M48 56c-6-3-13-3-19 1 3 7 12 7 19 2 7 5 16 5 19-2-6-4-13-4-19-1z" fill="#2a2220"/></svg></span></span></button>
+  <button id="hit" aria-label="Red button"><span id="assembly"><span id="base"></span><span id="rim"></span><span id="cap"><span id="spec"></span></span><span id="hat" class="hat" aria-hidden="true"></span><span id="disguise" aria-hidden="true"><span class="disguise-tag">NOT ME.</span></span></span></button>
   <span id="speech" aria-hidden="true"></span>
   <span id="emote" aria-hidden="true"></span>
 </div>
@@ -331,7 +339,7 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 <script>
 (()=>{'use strict';
 /* ════════════════════════════════════════════════════════════════
-   JUST A NORMAL WEBSITE · v0.7.2 "Rosso Red / Voice Reset"
+   JUST A NORMAL WEBSITE · v0.7.5 "Silent Acting"
    Single file, no dependencies, works from file:// (offline).
    Sections:  1 core · 2 audio+voice · 3 character · 4 story · 5 boot
    ════════════════════════════════════════════════════════════════ */
@@ -339,7 +347,7 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 /* ───────────── 1 · CORE ───────────── */
 const $=id=>document.getElementById(id);
 const stage=$('stage'),actor=$('actor'),hit=$('hit'),assembly=$('assembly'),capEl=$('cap'),specEl=$('spec'),shadowEl=$('shadow'),
-  eyesEl=$('eyes'),hatEl=$('hat'),hatFree=$('hatFree'),disguise=$('disguise'),speech=$('speech'),emoteEl=$('emote'),hint=$('hint'),
+  hatEl=$('hat'),hatFree=$('hatFree'),disguise=$('disguise'),speech=$('speech'),emoteEl=$('emote'),hint=$('hint'),
   canvas=$('paint'),ctx=canvas.getContext('2d',{willReadFrequently:true}),fxLayer=$('fx'),replay=$('replay'),legA=$('legA'),legB=$('legB'),
   storyLayer=$('storyLayer'),vignette=$('vignette');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -590,88 +598,44 @@ const S=audio.S;
 /* shortcuts that only act once the user interacted (audio.init was called) */
 const sfx=(name,...a)=>{try{S[name]&&S[name](...a)}catch{}};
 
-/* ───────────── VOICE CHANNEL · V0.7.2 ─────────────
-   No system TTS or formant babble. Keep captions and physical SFX.
-   Temporary optional online voice audition for the iconic panic line.
-   No synthetic speech fallback; unavailable clips = captions only. */
+/* ───────────── VOICE CHANNEL · V0.7.5 ─────────────
+   Exactly three event-scoped dialogue moments. All other dialogue is text only.
+   Recorded previews require internet; no robotic fallback. */
 const voice=(()=>{
-  const clips=Object.freeze({
-  "what the fuck": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/c2fcd15b-746a-491f-a8b0-e97dcd089178.mp3",
-  "oh shit oh shit oh shit oh shit": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/cc32ab43-fdee-4eba-a629-6b36c3c817e3.mp3",
-  "how": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/b3b9f467-1e9b-4ea1-b1cc-47f0092d4011.mp3",
-  "what": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/6964d76c-7b2b-4a79-9546-4a1be89f94c0.mp3",
-  "you have got to be kidding me": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/fb822008-2681-4334-a5cc-b8c756ceda0d.mp3",
-  "personal space": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/c251cce1-6351-4328-b01e-a6b4e74e50f9.mp3",
-  "hey": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/852e339d-d392-4383-b0b9-77d646cb602e.mp3",
-  "rude": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/121bc44b-7d05-41af-be4e-a20fa7392cbb.mp3",
-  "okay okay": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/4c4a32a2-832d-4e25-8c33-c191c28bae77.mp3",
-  "im not the button youre looking for": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/11c8ef72-0f3e-4e48-bbd0-56a3d8495803.mp3",
-  "you saw nothing": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/a7de950d-d74a-463b-b7f0-096603f5b6bc.mp3",
-  "my hat": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/585c77c5-7dfd-4b18-a23a-75011c383ed4.mp3",
-  "not the hat": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/4a9f76bc-0b5e-4943-80fe-f84d5ef9b9f1.mp3",
-  "nobody saw that": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/7caee250-b414-4f25-abed-9f63b1bee9da.mp3",
-  "too slow": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/3188189a-64e8-4aa0-801b-05ab96ada6ad.mp3",
-  "i need a minute": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/29387ad0-9f7e-4797-9d72-d459514cac4e.mp3",
-  "oh no its you again": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/ffc8f346-78db-493c-a317-b0d28af3f20a.mp3",
-  "my lawyer will be in touch": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/4a8c746f-aca1-4d1a-803f-f368e15f2d0e.mp3",
-  "that was legally questionable": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/d0ccd866-fb0f-42ae-a666-019cfe97e164.mp3",
-  "i am on vacation": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/cce41801-a53f-4fef-be69-1c6117414065.mp3",
-  "worst vacation ever": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/7eeeec80-afac-4a16-bedb-12bf9c76e970.mp3",
-  "there is no way you can find me": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/f79846d1-40a0-460c-92c2-3a80019bff52.mp3",
-  "nothing to see here": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/4f8c54f3-0428-4aed-9f9e-af95715e4a01.mp3",
-  "seriously there were sixteen of us": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/f20c5cd0-953a-4484-833b-5b4860b867fc.mp3",
-  "not even close": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/f9d4e555-e8f1-457f-b252-5c7834cddb09.mp3",
-  "you are doing great you are not": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/513bd2a2-ff79-4cc8-9a79-76879c44d391.mp3",
-  "i have a better idea": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/24d9e71b-0345-415f-81fc-ba4ee1cfbd8e.mp3",
-  "finally goodbye": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/b3801cfd-945b-4482-9c08-219662c9f901.mp3",
-  "they said i was annoying": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/145852c0-135c-4bf0-82a3-fc2c69b63df6.mp3",
-  "maximum security": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/5ba13380-8c0b-4131-97dc-eeacd7c6d705.mp3",
-  "nope still locked": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/335cc609-23ed-4c9c-9b7a-d651bc2e2b9f.mp3",
-  "oh come on": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/2d1bc51e-8228-474f-98d7-4dbb013fc989.mp3",
-  "thats it ive had enough": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/ba83b6ee-db39-4475-b841-8f2d201cc4e0.mp3",
-  "you really wanna press buttons": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/d4c89fa1-5b75-44f6-89d7-105486a43993.mp3",
-  "watch this": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/c28d8a79-b2a8-4ac1-98ce-a37f138b62fa.mp3",
-  "oh no": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/f259326d-8d53-4263-88bc-f30c86dccf56.mp3",
-  "stop poking the air": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/b1c430ec-fa99-4b5c-b97b-2352d51caee3.mp3",
-  "missed me": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/e38a2b2e-d8cd-4754-9231-ae12c51b278e.mp3",
-  "cardio is a scam": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/412d68b3-cadd-4961-867c-d8b9a9151711.mp3",
-  "well": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/2e89d18f-e6b3-4507-bd4d-d84c47ad1248.mp3",
-  "hello": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/55be5e2b-c239-4784-8cca-95dd2f0d466e.mp3",
-  "there you are": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/0235cc66-2d8e-4288-bbbb-6258cd0b2aea.mp3",
-  "whoa": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/cbdd8529-6942-4435-89f4-95d37abf6777.mp3",
-  "shh": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/0688c745-9c90-4007-b42d-5b69f96a9463.mp3",
-  "ahem": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/6dbc2d31-e44d-4df4-a5da-0f1619e3f31d.mp3",
-  "a party popper": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/a037f292-25a0-4d08-8a2e-eed5356cf2c3.mp3",
-  "not another button": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/9bfe5dfc-5e79-495a-a235-338af3f15078.mp3",
-  "please stop poking the portal": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/6a75d05d-4430-41eb-9d44-5b0cecb3ebe0.mp3",
-  "chapter ii is not ready i am": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/d8ea907e-2ada-479f-9cb7-24288ad75acc.mp3",
-  "you werent supposed to get here": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/475ec8ca-3bca-40a7-9408-0a2f9ca60bc6.mp3",
-  "have you tried turning reality off and on again": "https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/69477eeb-8472-481c-b6da-16fb752c5ef8.mp3"
-});
-  let player=null,token=0,curPrio=0;
-  const key=t=>t.replace(/\{[^}]*\}/g,'').trim().toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ');
+  const clips=Object.freeze({"surprise":"https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/f259326d-8d53-4263-88bc-f30c86dccf56.mp3","panic":"https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/cc32ab43-fdee-4eba-a629-6b36c3c817e3.mp3","safe":"https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/2d1bc51e-8228-474f-98d7-4dbb013fc989.mp3"});
+  let player=null,token=0,mod=0;
   const busy=()=>!!player;
   function stop(){
-    token++;if(player){try{player.pause();player.currentTime=0}catch{}player=null}
-    curPrio=0;audio.duck(false);
+    token++;clearInterval(mod);mod=0;
+    if(player){try{player.pause();player.currentTime=0}catch{}player=null}
+    audio.duck(false);
   }
   function say(text,o={}){
-    const src=clips[key(text)],prio=o.prio||1;
+    const event=o.event,src=clips[event];
     if(!src)return true;
-    if(player&&prio<curPrio)return false;
     stop();const my=++token;
-    try{const p=new Audio(src);player=p;curPrio=prio;p.volume=.82;
+    try{
+      const p=new Audio(src);player=p;p.volume=.82;
       p.preservesPitch=false;if('webkitPreservesPitch' in p)p.webkitPreservesPitch=false;
-      const mood=o.mood||{},panic=/^oh shit/.test(key(text)),surprise=/^(what the fuck|how|what|whoa)/.test(key(text));
-      p.playbackRate=panic?1.39:surprise?1.38:clamp(1.28+((mood.rate||1)-1)*.38,1.14,1.43);
+      p.playbackRate=event==='panic'?1.30:event==='surprise'?1.34:1.13;
       const done=()=>{if(token===my)stop()};
-      p.onended=done;p.onerror=done;audio.duck(true);p.play().catch(done);
+      p.onended=done;p.onerror=done;audio.duck(true);
+      p.play().then(()=>{
+        if(token!==my||event!=='panic')return;
+        // A slightly bouncing, uneven delivery follows the running rhythm;
+        // preserve the recorded words and let the existing footfalls sell motion.
+        mod=setInterval(()=>{
+          if(token!==my||phase!==2||!player)return;
+          const beat=Math.sin(p.currentTime*19),surge=Math.sin(p.currentTime*6);
+          p.playbackRate=clamp(1.30+.055*beat+.10*surge,1.14,1.46);
+          p.volume=.78+.055*beat;
+        },85);
+      }).catch(done);
     }catch{stop()}
     return true;
   }
-  // Old synthesized grunts, screams and speech-like noises deliberately disabled.
-  function vocal(name,o={}){if(name==='whoa'&&!busy())return say('Whoa!',o);return false}
-  return {say,vocal,stop,busy,get usingTTS(){return false},get info(){return{mode:'recorded-clips-or-captions',clips:Object.keys(clips).length}}};
+  function vocal(){return false}
+  return {say,vocal,stop,busy,get usingTTS(){return false},get info(){return{mode:'three-event-voice',clips:Object.keys(clips).length}}};
 })();
 
 /* ───────────── 3 · CHARACTER ───────────── */
@@ -745,7 +709,7 @@ function say(text,o={}){
   if(prio<2&&t-lastSpeak<Math.max(4700,o.gap??0))return false;
   if(o.p!==undefined&&!chance(o.p))return false;
   const m=MOODS[o.mood||mood];
-  if(!voice.say(text,{prio,mood:{rate:m.rate,pitch:m.pitch,vol:m.vol,base:m.base,stutter:o.stutter??m.stutter}}))return false;
+  if(o.voiceEvent)voice.say(text,{event:o.voiceEvent,prio});
   lastSpeak=t;bubble(text);return true;
 }
 function vocal(name,o={}){if(performance.now()-lastSpeak<(o.gap??900)&&!(o.prio>1))return false;if(!voice.vocal(name,{prio:o.prio||1,pitch:o.pitch||MOODS[mood].pitch/1.1}))return false;lastSpeak=performance.now();return true}
@@ -765,29 +729,10 @@ const L={ // line pools never repeat the previous pick
   sneak:deck('l.sneak',["Shh.","Nothing to see here.","You saw nothing."])
 };
 
-/* ── eyes ── */
-const lxS=new Spring(320,24),lyS=new Spring(320,24);
-let blinkAt=0,blinkStart=-1e5,eyeKey='',lookMode='dir';
-function wake(on=true){actor.classList.toggle('awake',on)}
-function updateEyes(dt,t,sp){
-  if(!actor.classList.contains('awake'))return;
-  let lx=0,ly=0;
-  if(lookMode==='pointer'&&pl.has){const dx=pl.x-x,dy=pl.y-y,d=Math.hypot(dx,dy)||1;lx=clamp(dx/d*(d>40?1:d/40),-1,1);ly=clamp(dy/d*(d>40?1:d/40),-1,1)}
-  else if(lookMode==='away'){lx=-face*.9;ly=.2}
-  else if(lookMode==='dizzy'){lx=Math.cos(t*.012);ly=Math.sin(t*.012)}
-  else if(lookMode==='up'){lx=0;ly=-1}
-  else if(lookMode==='down'){lx=face*.3;ly=1}
-  else{lx=face*.75*clamp(sp/60,.25,1);ly=clamp(vy/300,-.5,.5)}
-  lxS.t=lx*4;lyS.t=ly*5;
-  if(lookMode==='dizzy'){lxS.snap(lx*3.5);lyS.snap(ly*4.5)}else{lxS.step(dt);lyS.step(dt)}
-  if(t>blinkAt){blinkStart=t;blinkAt=t+rand(2400,5600)*(mood==='exhausted'?.6:1)*(chance(.15)?.25:1)}
-  const b=clamp((t-blinkStart)/170,0,1),open=1-(b<1?Math.sin(b*Math.PI):0)*.96;
-  const lid=clamp(P.lid+(mood==='exhausted'?.12*Math.sin(t*.003):0),0,.9);
-  const key=[lxS.x.toFixed(1),lyS.x.toFixed(1),open.toFixed(2),lid.toFixed(2),P.tilt.toFixed(0),P.pup.toFixed(2),P.es.toFixed(2)].join();
-  if(key===eyeKey)return;eyeKey=key;
-  const s=eyesEl.style;s.setProperty('--lx',lxS.x.toFixed(2));s.setProperty('--ly',lyS.x.toFixed(2));s.setProperty('--open',open.toFixed(2));
-  s.setProperty('--lid',lid.toFixed(2));s.setProperty('--tilt',P.tilt.toFixed(1));s.setProperty('--pup',P.pup.toFixed(2));s.setProperty('--es',P.es.toFixed(3));
-}
+/* Acting uses the body, not facial features. */
+let lookMode='dir';
+function wake(){}
+function updateEyes(){}
 
 /* ── hat: spring-driven, can slip, fall off, bounce, and be collected again ── */
 const hat={state:'off',pop:1,slip:0,loose:0,free:null,fly:null,wiggleAt:0,crown:false};
@@ -1151,7 +1096,7 @@ function slideStep(dt,t){
 
 /* ── the body: squash & stretch, lean, weight shift, shadow ── */
 function applyMaterial(c,dark,light,leg,det){detail=det;css('--color',rgb(c));css('--dark',rgb(dark));css('--light',rgb(light));css('--leg',rgb(leg));css('--detail',det)}
-function original(){applyMaterial(red,darkRed,lightRed,black,1);eyesEl.style.setProperty('--eyeop',1)}
+function original(){applyMaterial(red,darkRed,lightRed,black,1);}
 let pressV=-1,asmKey='',shKey='';
 function renderBody(dt,t){
   const sp=Math.hypot(vx,vy),legsOn=actor.classList.contains('running')||actor.classList.contains('sneak');
@@ -1174,7 +1119,7 @@ function renderBody(dt,t){
   if(shk!==shKey){shKey=shk;shadowEl.style.transform=`translate(${(4+Math.abs(lean>90?0:lean)*.6*sign(lean)).toFixed(1)}px,2px) scale(${((1-zs*.45)*(sx*.6+.4)*(Math.abs(lean)>60&&Math.abs(lean)<120?1.25:1)).toFixed(3)},${(1-zs*.3).toFixed(3)})`;shadowEl.style.opacity=((sneak?.12:.2)*(1-zs*.55)*detail).toFixed(3)}
   // cap press
   let press;
-  if(pressDown)press=10*ease(clamp((t-pressAt)/48,0,1));
+  if(pressDown){const held=Math.max(0,t-pressAt);press=10*ease(clamp(held/48,0,1))+3*ease(clamp((held-180)/650,0,1));actor.style.setProperty('--hold-progress',clamp((held-180)/650,0,1).toFixed(3));actor.classList.toggle('holding',held>180)}
   else{const u=clamp((t-pressAt)/160,0,1);press=u<.46?9*(1-ease(u/.46)):-2.2*Math.sin((u-.46)/.54*Math.PI)}
   if(press.toFixed(1)!==pressV){pressV=press.toFixed(1);capEl.style.transform=`translateY(${pressV}px)`}
 }
@@ -1185,7 +1130,6 @@ function sample(t,dt){
   if(t-shadeChange>360)shade=blend(shade,desiredShade,1-Math.exp(-dt*8));
   const p=ease(clamp((t-started-110)/760,0,1));
   applyMaterial(blend(red,shade,p),blend(darkRed,shade,p),blend(lightRed,shade,p),blend(black,shade.map(v=>v-2),p),lerp(1,0,p));
-  eyesEl.style.setProperty('--eyeop',lerp(1,.3,p).toFixed(2));
   if(!paintOn&&t-started>1650){paintOn=true;hint.style.left=(W*.13)+'px';hint.style.top=(H*.15)+'px';hint.classList.add('show')}
 }
 
@@ -1232,7 +1176,7 @@ function advance(t){
     phaseTo(1,t);slideClicks=0;const q=bounds(),dir=x>W/2?-1:1;
     startSlide(t,[clamp(x+dir*Math.max(108,W*.29),q.l,q.r),clamp(y+(Math.random()-.5)*Math.min(H*.18,80),q.t,q.b)]);
     lock=t+620;
-    if(runs>0&&chance(.6))later(420,()=>say(L.again(),{prio:2,mood:'annoyed'}));
+    say('Oh no!',{prio:3,mood:'panicked',voiceEvent:'surprise'});
   }
   else if(phase===1){
     if(slideClicks++<1){
@@ -1253,7 +1197,7 @@ function startRun(t){
   phaseTo(2,t);actor.classList.add('running');wake();stride=0;vx=vy=0;slide=null;man=null;energy=1;heat=1;annoy=0;
   newRun(t);chooseTarget(t);lastRest=t;lastSlow=t;nextManAt=t+1500;idleFlags={};
   hit.setAttribute('aria-label','Running button');
-  setMood('panicked',1600);voice.stop();say(L.panic(),{prio:3,mood:'panicked'});startMan('startle',t);
+  setMood('panicked',1600);voice.stop();say(L.panic(),{prio:3,mood:'panicked',voiceEvent:'panic'});startMan('startle',t);
 }
 function disguiseGag(t){
   phaseTo(5,t);actor.classList.remove('running');man=null;vx=vy=0;lock=t+700;nextWhistle=t+4200;idleFlags={};
@@ -1283,7 +1227,7 @@ function pressStart(id){
   pressDown=true;pressId=id;pressAt=performance.now();pressSound();return true;
 }
 function release(){
-  if(!pressDown)return;pressDown=false;pressId=null;sfx('up');advance(performance.now());
+  if(!pressDown)return;pressDown=false;pressId=null;actor.classList.remove('holding');sfx('up');advance(performance.now());
 }
 hit.addEventListener('pointerdown',e=>{
   audio.init();watchMove(e);
@@ -1291,7 +1235,7 @@ hit.addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();try{hit.setPointerCapture(e.pointerId)}catch{}
 });
 addEventListener('pointerup',e=>{if(pressDown&&e.pointerId===pressId)release()});
-addEventListener('pointercancel',e=>{if(pressDown&&e.pointerId===pressId){pressDown=false;pressId=null;pressAt=performance.now()}});
+addEventListener('pointercancel',e=>{if(pressDown&&e.pointerId===pressId){pressDown=false;pressId=null;actor.classList.remove('holding');pressAt=performance.now()}});
 hit.addEventListener('click',e=>{if(e.detail!==0||performance.now()<lock||phase===4)return;audio.init();sfx('down');sfx('up');advance(performance.now())});
 /* near taps count: a generous touch radius keeps the chase fair on a phone */
 stage.addEventListener('pointerdown',e=>{
@@ -1337,7 +1281,7 @@ function reset(){
   mood='relaxed';moodUntil=0;Object.assign(P,MOODS.relaxed);firstClicks=slideClicks=runClicks=0;proudUntil=0;sneakFreezeUntil=0;idleFlags={};lookMode='dir';
   Object.keys(manCool).forEach(k=>delete manCool[k]);lastMan.length=0;stride=0;fp=[0,0];face=1;dizzyUntil=0;lastSpeak=-1e5;
   actor.className='';actor.style.opacity='1';disguise.className='';hatClear();hat.crown=false;hatClass();hat.wiggleAt=performance.now()+6000;
-  [sqS,leanS,oxS,skewS,lxS,lyS,hxS,hrS,hyS].forEach(s=>s.snap(0));
+  [sqS,leanS,oxS,skewS,hxS,hrS,hyS].forEach(s=>s.snap(0));
   speech.classList.remove('show');emoteEl.classList.remove('show');hint.classList.remove('show');vignette.classList.remove('on');replay.classList.remove('show');
   hit.disabled=false;hit.setAttribute('aria-label','Red button');original();asmKey='';shKey='';
   actor.style.transform=`translate3d(${x}px,${y}px,0)`;
@@ -1354,25 +1298,19 @@ const make=(tag,cl,html)=>{const el=document.createElement(tag);el.className=cl;
 const restart=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
 const anim=(el,frames,opts)=>{try{return el.animate?el.animate(frames,reduced?{...opts,duration:Math.min(opts.duration,160)}:opts):null}catch{return null}};
 function storyClear(){laterClear();storyLayer.replaceChildren();storyLayer.className='';storyName='';vignette.classList.remove('on')}
-function speakLine(text,m='annoyed',prio=2){const M=MOODS[m]||MOODS.annoyed;voice.say(text,{prio,mood:{rate:M.rate,pitch:M.pitch,vol:M.vol,base:M.base,stutter:M.stutter}})}
-function setLine(msg,text,o={}){msg.textContent=text;restart(msg,'pop');if(text&&!o.mute)speakLine(text,o.mood)}
+function speakLine(text,m='annoyed',prio=2,event){if(event)voice.say(text,{prio,event})}
+function setLine(msg,text,o={}){msg.textContent=text;restart(msg,'pop');if(text&&!o.mute&&o.voiceEvent)speakLine(text,o.mood,2,o.voiceEvent)}
 function storyScene(name,line='',sub='',o={}){
   voice.stop();audio.stopAll();storyClear();storyName=name;
   storyLayer.className='active';actor.style.opacity='0';hit.disabled=true;
   hint.classList.remove('show');speech.classList.remove('show');emoteEl.classList.remove('show');replay.classList.add('show');
   const msg=make('div','s-line');msg.setAttribute('aria-live','polite');msg.textContent=line;
   const foot=make('div','s-sub');foot.textContent=sub;storyLayer.append(msg,foot);
-  if(line&&!o.mute)speakLine(line,o.mood);
+  if(line&&!o.mute&&o.voiceEvent)speakLine(line,o.mood,2,o.voiceEvent);
   return{msg,foot};
 }
-/* every story button is the same little character: eyes that blink and glance on their own (pure CSS) */
-function eyesFor(btn){
-  const w=make('span','s-eyes','<i class="eye l"><b></b></i><i class="eye r"><b></b></i>');
-  const bd=rand(3.8,7.5).toFixed(1)+'s',bo=(-rand(0,6)).toFixed(1)+'s',gd=rand(4,8).toFixed(1)+'s',go=(-rand(0,6)).toFixed(1)+'s',gx=chance(.5)?1:-1,gy=rand(-1,2).toFixed(1);
-  [...w.children].forEach(e=>{e.style.setProperty('--bd',bd);e.style.setProperty('--bo',bo);const p=e.firstChild;p.style.setProperty('--gd',gd);p.style.setProperty('--go',go);p.style.setProperty('--gx',gx);p.style.setProperty('--gy',gy)});
-  btn.append(w);return w;
-}
-function redButton(label='Red button',o={}){const b=make('button','s-red');b.type='button';b.setAttribute('aria-label',label);if(o.eyes!==false)eyesFor(b);return b}
+/* Story props use the same faceless red button. */
+function redButton(label='Red button',o={}){const b=make('button','s-red');b.type='button';b.setAttribute('aria-label',label);return b}
 function prop(hat=true,o={}){const p=make('div','s-prop'),b=redButton('Red button',o);p.append(b);if(hat)b.append(make('i','s-hat'));return{p,b}}
 function storyClick(b,fn){
   b.addEventListener('pointerdown',()=>{b.__d=1;audio.init();sfx('down')});
@@ -1387,11 +1325,11 @@ function gagLawyer(next){
   const g=make('div','s-gag'),{p,b}=prop(false);
   const wig=make('div','s-wig','<i></i><i></i><i></i>'),glass=make('div','s-glass','<i></i><i></i>'),brief=make('div','s-case-b');
   const paper=make('div','s-gag-card','CEASE &amp; DESIST<br>Unnecessary button pressing<br>Fine: one imaginary dollar'),stamp=make('div','s-stamp','NOPE');
-  paper.append(stamp);paper.style.opacity='0';paper.style.transition='opacity .3s';p.append(wig,glass,brief);g.append(p,paper);storyLayer.append(g);
+  paper.append(stamp);paper.style.opacity='0';paper.style.transition='opacity .3s';p.append(wig,brief);g.append(p,paper);storyLayer.append(g);
   let done=false;
   later(500,()=>{brief.classList.add('on');sfx('thud',.1)});
   later(1000,()=>{wig.classList.add('on');sfx('hatBonk')});
-  later(1350,()=>{glass.classList.add('on');sfx('fidget');b.classList.add('squint')});
+  later(1350,()=>{sfx('fidget');restart(b,'sway')});
   later(1850,()=>{if(!done)setLine(msg,'My lawyer will be in touch.',{mood:'sly'})});
   later(2600,()=>{if(done)return;paper.style.opacity='1';sfx('unfold');later(380,()=>{if(done)return;stamp.classList.add('on');sfx('stamp');restart(paper,'s-card-hit')})});
   storyClick(b,()=>{
@@ -1451,11 +1389,11 @@ function clones(next){
       if(k==='whistle'){once('sway',1100);fx('txt',r.x+r.w*.3,r.y-r.h*.4,{txt:'♪',dy:-26,d:1.1},storyLayer);sfx('whistle',rand(650,800),rand(800,1000),.3)}
       else if(k==='sweat')fx('sweat',r.x-r.w*.25,r.y-r.h*.45,{dy:r.h*.5,d:.8},storyLayer);
       else if(k==='tiptoe')once('tiptoe',800);
-      else if(k==='look'){cls.add('stare');later(900,()=>cls.remove('stare'))}
+      else if(k==='look'){once('sway',900)}
       else if(k==='stretch')once('stretch',700);
       else if(k==='shiver')once('shiver',400);
       else if(k==='hop'){once('hop',450);sfx('fidget')}
-      else{cls.add('squint');later(1000,()=>cls.remove('squint'))}
+      else{once('stretch',800)}
     }
     later(rand(520,1100),quirk);
   }
@@ -1474,7 +1412,7 @@ function clones(next){
         if(misses===3)setLine(msg,'Not even close.',{mood:'confident'});
         if(misses===5){foot.textContent='Watch for the tiny cough.';restart(real,'cough');later(900,()=>real.classList.remove('cough'))}
         if(misses===6)setLine(msg,'You are doing great. (You are not.)',{mood:'sly'});
-        if(misses===8)real.classList.add('stare');
+        if(misses===8)restart(real,'shiver');
       }
     });
   }
@@ -1548,7 +1486,7 @@ function safe(next){
     later(1900,()=>{sfx('creak',.9);
       anim(door,[{transform:'rotateY(0)',opacity:1},{transform:'rotateY(-80deg)',opacity:1,offset:.75},{transform:'rotateY(-112deg)',opacity:0}],{duration:1100,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
       later(1100,()=>{door.style.display='none'})});
-    later(3100,()=>{S.thud(.08);setLine(msg,'Oh, come on.',{mood:'annoyed'});b.disabled=false;b.classList.add('mad');storyClick(b,()=>{b.disabled=true;next()})});
+    later(3100,()=>{S.thud(.08);setLine(msg,'Oh, come on.',{mood:'annoyed',voiceEvent:'safe'});b.disabled=false;b.classList.add('mad');storyClick(b,()=>{b.disabled=true;next()})});
   }
   left.onclick=()=>turn(-1);right.onclick=()=>turn(1);ok.onclick=check;
   dial.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();check()}});
