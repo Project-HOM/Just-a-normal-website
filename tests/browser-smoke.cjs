@@ -47,6 +47,19 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await page.getByRole('button',{name:'STAMP VERDICT',exact:true}).click();
    assert.equal(await page.locator('.court-stamp').textContent(),'JUDGE GUILTY');
    await page.evaluate(()=>window.__jnw.reset());
+   // UFO controls: real input, alternate results and safe return.
+   await page.evaluate(()=>window.__jnw.goto('ufo'));
+   await page.locator('.s-fly .s-red').click();
+   await page.locator('.ufo-console47 button').first().waitFor({state:'visible'});
+   await page.getByRole('button',{name:'Toggle spacecraft gravity'}).click();
+   assert.equal(await page.locator('.gravity-off47').count(),1);
+   await page.getByRole('button',{name:'Change specimen classification'}).click();
+   assert.equal(await page.locator('.ufo-status strong').textContent(),'100% HUMAN');
+   await page.getByRole('button',{name:'Eject specimen'}).click();
+   assert.equal(await page.locator('.ufo-status small').textContent(),'OPERATOR EJECTED');
+   await page.locator('.customs-sticker').waitFor({state:'visible'});
+   assert.equal(await page.locator('.customs-sticker').textContent(),'OOPS');
+   await page.evaluate(()=>window.__jnw.reset());
    // Exercise existing resort interactions via actual hit-tested pointer positions.
    async function visiblePoint(selector){
     return page.locator(selector).evaluate(el=>{
