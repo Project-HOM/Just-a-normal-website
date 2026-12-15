@@ -665,7 +665,7 @@ body.archive-mode{touch-action:pan-y}
 .ar-foot{border-top:1px solid #353846;padding-top:5px}.ar-foot button{font-size:11px;min-height:32px}
 @media(max-height:500px){.archive-shell{gap:4px;padding-top:7px;padding-bottom:5px}.ar-content{padding-top:2px}.ar-content h1{font-size:23px;margin:4px 0 6px}.ar-content p{margin:5px 0 8px}.ar-alert{margin:6px 0;padding:6px 8px}.ar-nav{padding-bottom:4px}.ar-nav button{min-height:32px;padding:5px 8px}.ar-thread{min-height:34px!important;padding:5px 9px!important;gap:2px}.ar-foot{padding-top:3px}.ar-record{padding:5px 0}}
 /* 0.18 — secret wheel-controlled camera */
-.world.surface-view .caption{left:clamp(74px,var(--speech-x,48%),calc(100% - 74px));right:auto;top:clamp(6px,calc(var(--speech-y,53%) - 42px),calc(100% - 64px));width:max-content;max-width:min(65%,220px);transform:translate(-50%,-100%);font-size:clamp(13px,3.8vmin,19px);line-height:1.13;-webkit-text-stroke:3px white}
+.world.surface-view .caption{left:clamp(min(110px,32.5%),var(--speech-x,48%),calc(100% - min(110px,32.5%)));right:auto;top:clamp(48px,calc(var(--speech-y,53%) - 38px),calc(100% - 55px));width:max-content;max-width:min(65%,220px);transform:translate(-50%,-100%);font-size:clamp(13px,3.8vmin,19px);line-height:1.13;-webkit-text-stroke:3px white}
 .world.surface-view .caption.loud{font-size:clamp(16px,5vmin,25px);transform:translate(-50%,-100%) rotate(-5deg)}
 .world.surface-view .caption.timer{font-size:14px}
 .world.zooming .pointer,.world.zooming .house{pointer-events:none}
@@ -2619,7 +2619,7 @@ function cursorWorld(p){
     if(!reduced)anim(toy,[{scale:'.38',opacity:0},{scale:'1',opacity:1}],{duration:245,easing:'ease-out'});
   }
   function knock(){
-    if(!active||off||life==='cleaning')return;
+    if(!active||off||zooming||life==='cleaning')return;
     const remain=ringLock-performance.now();
     if(remain>0){
       // Keep one early tap, without letting a flurry skip several punchlines.
