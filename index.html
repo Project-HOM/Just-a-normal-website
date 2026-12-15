@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.24.0">
+<meta name="version" content="0.25.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -750,6 +750,14 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .nl-moustache{position:absolute;left:26%;right:26%;top:60%;height:17%;border-radius:20% 20% 55% 55%;background:#27242d;pointer-events:none}
 .nl-recalled{outline:1px dashed #c9c4d2;outline-offset:8px}
 @media(max-height:500px){.nl-line{top:5%;font-size:clamp(15px,4.7vmin,23px)}}
+/* 0.25 — timing, input and replay polish */
+.mt-target.mt-hit{background:#d6f1e0;border-color:#79b497;transform:translate(-50%,-50%) scale(.91);transition:transform .12s,background .12s}
+.mt-switch i,.mt-switch i:after{transition:background .16s,left .16s}
+.mouse-test .nl-button{touch-action:manipulation}
+.nl-line{min-height:1.15em;text-wrap:balance}
+.world .pointer.on-target svg{filter:drop-shadow(0 1px 2px #9691bf)}
+.world .pointer.clicked svg{transition:scale .08s}
+@media(prefers-reduced-motion:reduce){.mt-target.mt-hit,.mt-switch i,.mt-switch i:after,.world .pointer.clicked svg{transition:none}}
 </style>
 </head>
 <body>
@@ -1800,9 +1808,9 @@ function gagLawyer(next){
     if(done)return;
     if(act++===0){
       g.classList.add('guilty');sfx('stamp');sfx('thud',.12);restart(hammer,'bang');restart(b,'shiver');
-      setLine(msg,'Guilty. Obviously.',{mute:true});
+      setLine(msg,inspected?'Guilty. Ignore the evidence.':pick(['Guilty. Obviously.','Guilty. Next case.','The evidence is extremely clicky.']),{mute:true});
       paper.querySelector('span').textContent='Sentence: no more pressing.';
-      later(700,()=>{if(!done){setLine(msg,'Do NOT appeal.',{mute:true});paper.querySelector('small').textContent='APPEAL?'}}); 
+      later(700,()=>{if(!done){setLine(msg,pick(['Do NOT appeal.','The court is very busy.','That was a perfectly fair trial.']),{mute:true});paper.querySelector('small').textContent='APPEAL?'}}); 
     }else verdict();
   });
 }
@@ -1818,7 +1826,7 @@ function gagVacation(next){
   sun.onclick=eclipse;sun.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();eclipse()}};
   later(8200,()=>{if(!done&&!eclipsed){discover('patience');setLine(msg,'Wait. Are you actually letting me relax?',{mute:true});sfx('sparkle',.35)}});
   b.style.animation='s-sway 3.4s ease-in-out infinite';
-  later(650,()=>{if(!done){ad.classList.add('depart');setLine(msg,'Finally. Peace.',{mute:true});sfx('sparkle')}});
+  later(650,()=>{if(!done){ad.classList.add('depart');if(!eclipsed)setLine(msg,pick(['Finally. Peace.','No notifications. No fingers.','This is the life.']),{mute:true});sfx('sparkle')}});
   later(1050,()=>{if(!done)sfx('whistle',680,780,.32,.022)});
   storyClick(b,()=>{
     if(done)return;done=true;b.disabled=true;b.style.animation='';ad.classList.add('depart');
@@ -1827,7 +1835,7 @@ function gagVacation(next){
     const c=centre(b);
     for(let i=0;i<5;i++)fx('puff',c.x+rand(-30,30),c.b-6,{dy:-18,dx:rand(-35,35),d:.55,bg:'#e8c97d'},storyLayer);
     anim(p,[{transform:'none'},{transform:'translateY(-13px) rotate(13deg)',offset:.28},{transform:'translateY(5px) rotate(-8deg) scale(1.05,.94)',offset:.7},{transform:'none'}],{duration:570,easing:'ease-out'});
-    setLine(msg,'I JUST CHECKED IN.',{mute:true});
+    setLine(msg,eclipsed?'FIRST THE SUN. NOW THIS.':pick(['I JUST CHECKED IN.','THAT WAS NON-REFUNDABLE.','I HAD ONE DAY OFF.']),{mute:true});
     later(1250,next);
   });
 }
@@ -2511,17 +2519,19 @@ function cursorWorld(p){
   const events=new AbortController(),listen=(el,name,fn,opts={})=>el.addEventListener(name,fn,{...opts,signal:events.signal});
   let active=false,open=false,off=false,life='alive',resident=1,opened=false,zooming=false;
   let routine='idle',routineIndex=0,routineDue=0,routineId=0;
-  const routineOrder=['coffee','read','idle','sleep','idle','read'];
+  const routineOrder=deck('resident-routine',['coffee','read','idle','sleep']);
   world.classList.add('surface-view');
   let cx=.48,cy=.53,frameId=0,last=0,vel=0,shock=0,rock=0,rate=0,heat=0,mess=0;
   let press=null,turn=0,moved=0,speechId=0,quietUntil=0,deadline=0,cleanId=0;
   let ticket=0,episode=null,beat=0,ringLock=0,queued=false,parcels=0,portalReady=false;
   let taskStage=0,taskHits=0,taskWheel=false,taskBusy=false,taskClicks=0;
   let loopPhase=-1,loopMisses=0,loopReal=0;
-  const loopPositions=[[50,53],[50,53],[23,68],[77,40],[35,64],[50,56],[50,56],[50,56]];
-  const loopLines=['','What the fuck?!','Oh no!','Not again.','I’m not the button you’re looking for.','Ctrl+C. Ctrl+V.','Wait. Where did you get that mouse?','Oh. We’ve done this already.'];
+  const side=chance(.5)?1:-1;
+  const loopPositions=[[50,53],[50,53],[50+side*rand(22,28),rand(61,70)],[50-side*rand(22,28),rand(43,53)],[50+side*rand(12,24),rand(58,72)],[50,56],[50,56],[50,56]];
+  let lastLoopPosition=null;
+  const loopLines=['',pick(['What the fuck?!','Again?!']),'Oh no!',pick(['Not again.','How are you so fast?','Wrong direction. WRONG DIRECTION.']),'I’m not the button you’re looking for.',pick(['Ctrl+C. Ctrl+V.','You can’t catch all of us.']),'Wait. Where did you get that mouse?',pick(['Oh. We’ve done this already.','This is the second time, isn’t it?'])];
   const switches=[false,false,false];
-  const targetPositions=[[23,42],[75,68],[47,51]];
+  const targetPositions=[[50-side*rand(23,28),rand(47,54)],[50+side*rand(23,28),rand(65,73)],[rand(43,57),rand(51,62)]];
   const taskTargets=()=>[...taskBoard.querySelectorAll('[data-mouse-target]')];
   function syncTasks(){taskBoard.hidden=!active||open||off||zooming; if(!taskBoard.hidden)updateHover();}
   function renderTasks(){
@@ -2561,7 +2571,7 @@ function cursorWorld(p){
       const [x,y]=loopPositions[loopPhase];
       const b=mini('loop-real',x,y,loopPhase>0,loopPhase===4);
       if(loopPhase===7)b.classList.add('nl-recalled');
-      if(!reduced&&loopPhase>0)anim(b,[{translate:'0 -8px',scale:'.84'},{translate:'0 0',scale:'1'}],{duration:280,easing:'ease-out'});
+      if(!reduced&&loopPhase>0){const prev=lastLoopPosition||[x,y],dx=(prev[0]-x)*taskBoard.clientWidth/100,dy=(prev[1]-y)*taskBoard.clientHeight/100;anim(b,[{translate:dx+'px '+dy+'px',scale:'1.03 .93'},{translate:'0 -7px',scale:'.98 1.04',offset:.76},{translate:'0 0',scale:'1'}],{duration:loopPhase===2||loopPhase===3?390:260,easing:'cubic-bezier(.22,.7,.25,1)'});}lastLoopPosition=[x,y];
     }
     updateHover();
   }
@@ -2599,11 +2609,11 @@ function cursorWorld(p){
     taskBusy=false;renderTasks();sfx('sparkle',.35);
   }
   function activateTarget(b){
-    if(taskBusy||taskBoard.hidden||!active||off||zooming)return;
+    if(taskBusy||taskBoard.hidden||!active||off||zooming||!taskBoard.contains(b))return;
     const id=b.dataset.mouseTarget;
     if(loopPhase>=0){advanceLoop(id,b);return}
-    if(taskStage===0&&id==='dot'){taskHits++;sfx('detent');if(taskHits>=3)nextTask();else renderTasks();}
-    else if(taskStage===1&&id.startsWith('switch')){const i=Number(id.slice(6));switches[i]=!switches[i];sfx('switchFlip');if(switches.every(Boolean))nextTask();else renderTasks();}
+    if(taskStage===0&&id==='dot'){taskBusy=true;b.classList.add('mt-hit');sfx('detent');later(150,()=>{taskHits++;taskBusy=false;if(taskHits>=3)nextTask();else renderTasks()});}
+    else if(taskStage===1&&id.startsWith('switch')){const i=Number(id.slice(6));switches[i]=!switches[i];b.classList.toggle('enabled',switches[i]);b.setAttribute('aria-pressed',String(switches[i]));sfx('switchFlip');if(switches.every(Boolean)){taskBusy=true;later(220,nextTask)}}
     else if(taskStage===2&&id==='file'){
       taskClicks++;b.classList.add('selected');sfx('tick');
       if(taskClicks>=2){taskBusy=true;b.innerHTML='<span class="mt-file-icon">✓</span><small>File opened</small>';later(350,()=>{taskBusy=false;if(!timeline.loop){loopPhase=0;renderTasks();sfx('unfold')}else nextTask()});}
@@ -2664,8 +2674,8 @@ function cursorWorld(p){
     const now=performance.now();
     if(vel>.17||heat>.2||beat||now<ringLock||now<quietUntil){if(routine!=='idle')wakeResident(false);routineDue=Math.max(routineDue,now+4000);return}
     if(now<routineDue)return;
-    const next=routineOrder[routineIndex++%routineOrder.length];
-    setRoutine(next);routineDue=now+(next==='sleep'?13500:next==='idle'?5000:9000);
+    const next=routineOrder();routineIndex++;
+    setRoutine(next);routineDue=now+(next==='sleep'?rand(10500,15500):next==='idle'?rand(4500,6500):rand(7000,10500));
     if(open&&next==='coffee')sfx('tick',.2);
   }
   const point=()=>{pointer.style.left=cx*100+'%';pointer.style.top=cy*100+'%';
@@ -2715,6 +2725,7 @@ function cursorWorld(p){
   }
   function zoom(on){
     if(!active||off||life==='cleaning'||on===open||zooming)return;
+    release();
     const first=!opened&&on;
     pointer.getAnimations?.().forEach(a=>a.cancel());house.getAnimations?.().forEach(a=>a.cancel());
     pointer.hidden=house.hidden=false;close.hidden=true;
@@ -2751,7 +2762,7 @@ function cursorWorld(p){
   left.onclick=()=>{if(open)knock();else if(!surfaceTaskClick())surfaceClick()};
   pointer.onclick=()=>{if(!surfaceTaskClick())surfaceClick()};close.onclick=()=>zoom(false);right.onclick=()=>{if(open)knock();else surfaceClick()};
   listen(field,'pointermove',e=>{if(e.pointerType!=='mouse'||!active||open||off||zooming)return;const rect=field.getBoundingClientRect();const nx=clamp((e.clientX-rect.left)/rect.width,.11,.89),ny=clamp((e.clientY-rect.top)/rect.height,.23,.87);moveBy((nx-cx)*rect.width/1.65,(ny-cy)*rect.height/1.65)});
-  listen(field,'click',e=>{if(e.detail===0||!active||open||off||zooming||e.target===pointer||pointer.contains(e.target))return;if(e.target.closest('.mouse-test')){const direct=e.target.closest('[data-mouse-target]');if(e.pointerType==='mouse'&&direct){activateTarget(direct)}else if(!surfaceTaskClick())surfaceClick()}});
+  listen(field,'click',e=>{if(e.detail===0||!active||open||off||zooming||e.target===pointer||pointer.contains(e.target))return;if(e.target.closest('.mouse-test')){const direct=e.target.closest('[data-mouse-target]');if((e.pointerType==='mouse'||(!e.pointerType&&matchMedia('(pointer:fine)').matches))&&direct){activateTarget(direct)}else if(!surfaceTaskClick())surfaceClick()}});
   get('.power-btn').onclick=power;
   house.onclick=knock;house.onkeydown=e=>{if(e.target===house&&(e.key==='Enter'||e.key===' ')){e.preventDefault();knock()}};
   function scroll(dy){
@@ -2835,7 +2846,7 @@ function cursorWorld(p){
       // Require multiple vigorous passes. A single fling contributes under 0.3s.
       heat=clamp(heat+dt*(vel>.95?1:-.68),0,3.15);mess=Math.max(mess,heat/3.15);
       if(now>quietUntil&&vel>.23){
-        const line=heat>2?'AAAAAH!':heat>1.2?'MY COFFEE!':vel>1.55?'Easy!':moved>7?'Who’s driving?':'Did we just move?';
+        const line=heat>2?pick(['AAAAAH!','THE FLOOR!']):heat>1.2?pick(['MY COFFEE!','KEVIN!']):vel>1.55?pick(['Easy!','Slow down!']):moved>7?pick(['Who’s driving?','Is this a bus?','That was a corner.']):pick(['Did we just move?','Huh.','That’s odd.']);
         note(line,heat>1.2?600:1180,heat>1.2);sfx(heat>1.2?'skid':'fidget');
       }
       if(heat>1.9&&!reduced&&storm.childElementCount<Math.floor((heat-1.9)*10)){
