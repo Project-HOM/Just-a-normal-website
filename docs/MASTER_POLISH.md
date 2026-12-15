@@ -1,21 +1,21 @@
 # MASTER POLISH — existing content only
-Baseline: v0.30.0. First implementation pass: v0.31.0.
+Baseline: v0.30.0. Current implementation pass: v0.32.0.
 No new chapters. Preserve the white opening, hidden discovery, mobile virtual mouse, and once-per-run recursion. All story/achievement storage remains local.
 
-Legend: [x] implementation in v0.31 (browser acceptance still pending); [ ] remaining refinement. Earlier implementations are not marked complete merely because they already exist.
+Legend: [x] implementation in v0.31–0.32 (browser acceptance still pending); [ ] remaining refinement. Earlier implementations are not marked complete merely because they already exist.
 
 ## Opening
 - [ ] 01. More individual greetings and timing.
 - [ ] 02. Refine rare false starts and their animation cleanup.
-- [ ] 03. Natural idle behavior and idle-to-press interruption.
+- [x] 03. Natural idle behavior and idle-to-press interruption.
 - [ ] 04. Recognition that references previous fictional playthrough events.
 ## Button
-- [ ] 05. Elastic press/release, held presses, sound sync.
-- [ ] 06. More escape trajectories without making capture frustrating.
+- [x] 05. Elastic press/release, held presses, sound sync.
+- [x] 06. More escape trajectories without making capture frustrating.
 - [ ] 07. Better anticipation and response to missed clicks.
-- [ ] 08. Hat physics and landing consistency.
+- [x] 08. Hat physics and landing consistency.
 ## Court
-- [ ] 09. Alternative case titles and charges.
+- [x] 09. Alternative case titles and charges.
 - [x] 10. Optional gavel interaction with keyboard access.
 - [x] 11. Verdict variants dependent on discovered evidence/gavel.
 - [x] 12. Gavel callback in fictional archive.
@@ -25,10 +25,10 @@ Legend: [x] implementation in v0.31 (browser acceptance still pending); [ ] rema
 - [ ] 15. Subtle environmental events.
 - [x] 16. Cancellation line depends on umbrella interaction.
 ## Clones
-- [ ] 17. Distinct clone personalities.
-- [ ] 18. Additional non-blocking decoys and tells.
+- [x] 17. Distinct clone personalities.
+- [x] 18. Additional non-blocking decoys and tells.
 - [x] 19. Shuffle active clones only, keeping removed slots stable.
-- [ ] 20. Rare clone mistakes and better visual feedback.
+- [x] 20. Rare clone mistakes and better visual feedback.
 ## UFO
 - [x] 21. Three scan-error variants.
 - [x] 22. Inspectable window and planet.
@@ -57,3 +57,6 @@ Legend: [x] implementation in v0.31 (browser acceptance still pending); [ ] rema
 
 ## v0.31 acceptance evidence
 Syntax checked. Five new timeline flags verified independent across resets. Dial wrap arithmetic checked across zero in both directions. 26 registered anomalies. Visual interaction, touch hitboxes and actual scene progression still require a real browser test. No external analytics. GitHub Pages deployment not assumed complete until workflow success.
+
+## v0.32 acceptance evidence
+Added sleep/wake handling, hold-dependent release spring, bounded feint trajectory, hat landing/wall bounce, alternate charges, clone temperament profiles and optional counterfeit hat incident. Syntax, anomaly registry count (27), and fresh timeline reset passed. Browser acceptance pending.
