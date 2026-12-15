@@ -2,7 +2,7 @@
 
 A single-file comedy game about a red button. Open `index.html` in a browser. No build step is required.
 
-## Playing v0.15.0
+## Playing v0.16.0
 
 Start at the plain white page. Keep playing after the apparent reset. To test Chapter II directly, open `index.html#evil-finger` and press the button once. The shortcut leaves the run counter alone. Replay and Escape return to Chapter I.
 
@@ -11,9 +11,14 @@ Start at the plain white page. Keep playing after the apparent reset. To test Ch
 - Tap the masked fingertip or drag your glove to it. A keyboard player can focus the arena and press Enter or Space. Three hits finish the encounter. Misses have no penalty.
 - Take the key and accept the invitation to go behind the page.
 
+## Small choices, later consequences
+
+- After opening the safe, you may leave the coffee alone or tap the cup before pressing the red button. The choice changes the first cursor-room callback and the first saucer delivery in the same run.
+- Refusing help at least three times changes the button's thank-you line. Replay resets these run-specific choices. Direct chapter previews start with a clean timeline.
+
 ## Behind the page
 
-[Start at the machine](https://project-hom.github.io/Just-a-normal-website/?v=015#behind) or open `index.html#behind` locally. Accept both offers to create a world.
+[Start at the machine](https://project-hom.github.io/Just-a-normal-website/?v=016#behind) or open `index.html#behind` locally. Accept both offers to create a world.
 
 - Drag the round pad to steer. A tap opens the cursor. The left mouse button, the wheel and the cursor itself can also zoom. Arrow keys move the cursor when the round pad has focus.
 - Tap the house or ring the bell. Each package plays out in three taps. Five shuffled scenes lead into a sixth reveal and the next cycle. The first five stories have a second set of lines.
