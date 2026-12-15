@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.61.0">
+<meta name="version" content="0.62.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -994,6 +994,9 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 @keyframes advArrive60{from{transform:scale(.92) translateY(9px);opacity:.2}to{transform:none;opacity:1}}@keyframes holeGrab60{0%,100%{scale:0;rotate:18deg}45%{scale:1;translate:-22px 0}}@keyframes drillDust60{to{translate:calc((var(--n) - 3)*19px) calc(48px - var(--n)*8px);rotate:110deg;opacity:0}}@keyframes drain60{to{rotate:300deg;scale:.1;opacity:0}}@keyframes parcelStar60{to{translate:12px -40px;rotate:70deg;opacity:0}}@keyframes creatureWalk60{to{translate:18px -8px;rotate:6deg}}@keyframes doorGlow60{50%{stroke:#5fba82;stroke-width:6}}@keyframes eyeBlink60{45%,55%{scale:1 1}50%{scale:1 .1}}
 @media(max-height:500px){.reality-caption60{bottom:7%}.reality-fix60{width:36px;height:36px;bottom:18%}.reality-worker60{height:45px;width:34px}.reality-sheet60{inset:8% 15% 16%}}
 @media(prefers-reduced-motion:reduce){.reality60 *,.adv-arrive60 .adv-stage57,.hole-hand60,.drill-dust60,.drain-swirl60,.parcel-star60,.night-eyes60{animation:none!important;transition:none!important}.draw-creature60 .draw-result57,.draw-door60 .draw-result57{animation:none!important;stroke-dashoffset:0}}
+/* v0.62 — returning to the resort from a real external tab. */
+.travel62[data-mode=return]{grid-template-columns:1fr 1fr;width:min(92vw,360px);gap:5px}.travel62 .travel-ticket62{grid-column:1/-1;position:relative;display:grid;gap:4px;text-align:left;background:#fff9e7;border:1px dashed #c5a45f;border-radius:5px;padding:8px 10px;color:#51432a;animation:travelTicket62 .35s ease both}.travel-ticket62 b{font:800 14px Arial;overflow-wrap:anywhere}.travel-ticket62 small{font-size:9px;color:#88714a}.travel-ticket62.travel-stamped62:after{content:'RETURNED';position:absolute;right:9px;top:15px;rotate:-12deg;border:2px solid #a34a3d;color:#a34a3d;font:800 10px monospace;padding:3px;pointer-events:none}.travel-rating62{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.travel62 .travel-rating-btn62{font-size:10px;min-height:36px;padding:4px}.travel62 button:disabled{opacity:.55}.travel62 .travel-again62,.travel62 .travel-return62{background:#e62619;color:white;border-color:#a80c03}.travel62 .travel-return62{grid-column:1/-1}.travel62 .travel-info62{overflow-wrap:anywhere}.travel62[data-mode=away]{grid-template-columns:1fr}.travel62[data-mode=away] small{grid-column:1}
+@keyframes travelTicket62{from{opacity:0;translate:0 6px;rotate:-3deg}to{opacity:1;translate:0 0;rotate:0deg}}@media(max-height:500px) and (orientation:landscape){.travel62[data-mode=return]{width:min(43vw,290px);padding:5px;gap:4px}.travel62 .travel-ticket62{padding:4px 7px}.travel62 .travel-rating-btn62,.travel62 button{min-height:28px;font-size:10px}.travel62 .travel-ticket62 b{font-size:12px}}@media(prefers-reduced-motion:reduce){.travel-ticket62{animation:none!important}}
 /* 0.48 — autonomous room events, returning characters and fair clue chain */
 .house .room-guest48,.house .room-case48,.house .guest-visor48,.house .guest-hat48,.house .case-code48,.house .radio-notes48{display:none}
 .house.guest-wait48 .room-guest48,.house.guest-in48 .room-guest48{display:block}
@@ -1074,7 +1077,7 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal',roomGuest:'none',guestParcel:false,guestCode:false,roomRadio:false,roomBroadcast:false,adventureOne:'none',adventureTwo:'none',gravityFixed:false,holeRecovered:false,constructionPath:'none',cleanerChoice:'none',railTicket:false,floodKey:false,deliveryChoice:'none',timeChoice:'none',drawingChoice:'none',nightChoice:'none',portalDimension:'none',portalChoice:'none',portalGuest:false,continuityItem:'none',continuityResult:'none',portalNested:false,callbackSeen:false,realityIncident:'none',realityIntervened:false}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal',roomGuest:'none',guestParcel:false,guestCode:false,roomRadio:false,roomBroadcast:false,adventureOne:'none',adventureTwo:'none',gravityFixed:false,holeRecovered:false,constructionPath:'none',cleanerChoice:'none',railTicket:false,floodKey:false,deliveryChoice:'none',timeChoice:'none',drawingChoice:'none',nightChoice:'none',portalDimension:'none',portalChoice:'none',portalGuest:false,continuityItem:'none',continuityResult:'none',portalNested:false,callbackSeen:false,realityIncident:'none',realityIntervened:false,travelTrips:0,travelReaction:'none'}}
 /* WORLD ENGINE v0.50 — local event ledger and causal cases. */
 function createWorld(initial){
  const state={...initial}, events=[], decisions=Object.create(null); let scene='surface',seq=0;
@@ -2246,6 +2249,40 @@ function createTravelDeck61(catalog,saved,random=Math.random){
  return {peek,visit,snapshot:()=>({remaining:remaining.slice(),last})};
 }
 const randomWorldDeck61=createTravelDeck61(randomWorldSites61,store.get('travel.deck61',null));
+/* v0.62 — the bartender knows the ticket, not the contents of the other tab. */
+function travelDialogue62(url){
+ const lines={
+ 'www.google.com':['Google','I sent you to Google? That is not even a holiday.'],
+ 'en.wikipedia.org':['Random Wikipedia','Did you learn anything that you never wanted to know?'],
+ 'www.nasa.gov':['NASA','Did they recognise me? Please say no.'],
+ 'archive.org':['Internet Archive','Did you find my website from a previous century?'],
+ 'www.ikea.com':['IKEA','Please tell me you did not buy a second cursor apartment.'],
+ 'www.openstreetmap.org':['OpenStreetMap','Did you find where we are? Because I have absolutely no idea.'],
+ 'cat-bounce.com':['Cat Bounce','How many cats were there? Were they supposed to bounce?'],
+ 'pointerpointer.com':['Pointer Pointer','Were those people pointing at our cursor? That is unsettling.'],
+ 'puginarug.com':['Pug in a Rug','How is the pug? Does it have a reservation?'],
+ 'bongo.cat':['Bongo Cat','Did the cat play better music than our DJ?'],
+ 'www.koalastothemax.com':['Koalas to the Max','How many dots does it take to make a koala?'],
+ 'longdogechallenge.com':['Long Doge Challenge','Is the dog still going? I feel like it is still going.'],
+ 'checkboxrace.com':['Checkbox Race','You went on holiday to tick boxes. Incredible.'],
+ 'theuselessweb.com':['The Useless Web','Wait. Did that website send you to ANOTHER website?'],
+ 'neal.fun':['Neal.fun','Did you discover something unnecessarily interesting?'],
+ 'radio.garden':['Radio Garden','Did you find a station broadcasting from this dimension?'],
+ 'zoomquilt.org':['Zoomquilt','Did you ever reach the end? I am starting to get dizzy.'],
+ 'sandspiel.club':['Sandspiel','Please do not bring any more sand to the bar.'],
+ 'www.windows93.net':['Windows 93','I hope you did not install another universe.'],
+ 'weavesilk.com':['Silk','Did you draw anything that can escape the screen?'],
+ 'www.mapcrunch.com':['MapCrunch','Are you back from the middle of absolutely nowhere?'],
+ 'www.submarinecablemap.com':['Submarine Cable Map','So THAT is where the internet goes underwater.'],
+ 'xkcd.com':['xkcd','Did you understand the joke? I am asking for a friend.'],
+ 'www.spacejam.com':['Space Jam 1996','What year is it over there? I need to check my ticket.'],
+ 'quickdraw.withgoogle.com':['Quick, Draw!','Did a computer understand your drawing? Ours escaped.'],
+ 'binarypiano.com':['Binary Piano','Did you learn to play in ones and zeroes?'],
+ 'www.asciiart.eu':['ASCII Art','Did all the pictures turn into letters over there?']
+ };
+ const u=new URL(url);if(u.hostname==='neal.fun'&&u.pathname==='/deep-sea/')return ['The Deep Sea','Did you meet the fish that stole our key?'];
+ return lines[u.hostname]||[u.hostname,'Did you find anything weird over there?'];
+}
 function gagVacation(next){
   const{msg}=storyScene('vacation','','',{mute:true});
   const beach=make('div','s-beach vacation81 resort40'),sun=make('div','s-sun'),umb=make('div','s-umb'),sand=make('div','s-sand'),sea=make('div','vac-sea'),{p,b}=prop(true);
@@ -2257,7 +2294,7 @@ function gagVacation(next){
   beach.dataset.weather=pick(['calm','breezy','golden']);
   function sayResort(line){acted=true;setLine(msg,line,{mute:true})}
   function finish(reason){
-    if(done)return;done=true;timeline.resortExit=reason;b.disabled=true;b.style.animation='';beach.classList.remove('party43','tipsy43');partyPrompt?.remove();partySign.remove();ad.classList.add('depart');
+    if(done)return;done=true;timeline.resortExit=reason;b.disabled=true;b.style.animation='';beach.classList.remove('party43','tipsy43');partyPrompt?.remove();if(disposeScene){disposeScene();disposeScene=null}partySign.remove();ad.classList.add('depart');
     for(const el of [sun,umb,sea,drink,towel,tag]){el.inert=true;el.tabIndex=-1}
     const outcomes={
       towel:['AIRLINE INCLUDED?!','UNSCHEDULED DEPARTURE'],
@@ -2297,14 +2334,39 @@ function gagVacation(next){
   }
   function offerWorld(){
     if(done||partyMode!==2)return;partyMode=3;beach.classList.remove('tipsy43');b.disabled=true;partySign.hidden=true;
-    sayResort('You sure? This will lead you to a random world.');
-    partyPrompt=make('div','party-prompt43');partyPrompt.setAttribute('role','group');partyPrompt.setAttribute('aria-label','Random world choice');
-    const info=make('small','','EXTERNAL WEBSITE · NEW TAB');
-    const go=make('a','party-go43','LET’S GO ↗');go.href=randomWorldDeck61.peek();store.set('travel.deck61',randomWorldDeck61.snapshot());go.target='_blank';go.rel='noopener noreferrer';go.referrerPolicy='no-referrer';
-    const stay=make('button','party-stay43','STAY HERE');stay.type='button';
-    go.onclick=e=>{if(done){e.preventDefault();return}if(randomWorldDeck61.visit(go.href))store.set('travel.deck61',randomWorldDeck61.snapshot());timeline.randomWorld=new URL(go.href).hostname;discover('randomWorld');sfx('sparkle',.4);later(150,()=>{if(!done&&partyPrompt?.isConnected){sayResort('Where did I send you?!');info.textContent='CLOSE THE OTHER TAB TO RETURN';go.textContent='VISIT AGAIN ↗';stay.textContent='CONTINUE STORY'}})};
-    stay.onclick=()=>{if(done)return;finish('party')};
-    partyPrompt.append(info,go,stay);storyLayer.append(partyPrompt);
+    partyPrompt=make('div','party-prompt43 travel62');partyPrompt.setAttribute('role','group');partyPrompt.setAttribute('aria-label','Random world choice');
+    storyLayer.append(partyPrompt);
+    const listeners=new AbortController();disposeScene=()=>listeners.abort();
+    let mode='offer',destination='',away=false,trip=0,rated=false;
+    const valid=()=>!done&&partyPrompt?.isConnected&&!listeners.signal.aborted;
+    function control(text,fn,cls='party-stay43'){const el=make('button',cls);el.type='button';el.textContent=text;el.onclick=()=>{if(valid()){audio.init();sfx('tick',.2);fn()}};return el}
+    function info(text){const el=make('small','travel-info62');el.textContent=text;return el}
+    function showOffer(){
+      if(!valid())return;mode='offer';away=false;rated=false;destination=randomWorldDeck61.peek();store.set('travel.deck61',randomWorldDeck61.snapshot());
+      partyPrompt.dataset.mode=mode;partyPrompt.replaceChildren();sayResort(trip?'One more? I definitely know where we are going.':'You sure? This will lead you to a random world.');
+      const go=make('a','party-go43','LET’S GO ↗');go.href=destination;go.target='_blank';go.rel='noopener noreferrer';go.referrerPolicy='no-referrer';
+      go.onclick=e=>{if(!valid()||mode!=='offer'){e.preventDefault();return}if(randomWorldDeck61.visit(destination))store.set('travel.deck61',randomWorldDeck61.snapshot());timeline.randomWorld=new URL(destination).hostname;timeline.travelTrips++;timeline.travelReaction='none';trip++;discover('randomWorld');mode='away';away=false;sfx('sparkle',.4);later(0,showAway)};
+      partyPrompt.append(info('MYSTERY DESTINATION · OPENS IN NEW TAB'),go,control(trip?'BACK TO THE BAR':'STAY HERE',()=>trip?showReturn():finish('party')));
+    }
+    function showAway(){
+      if(!valid()||mode!=='away')return;partyPrompt.dataset.mode=mode;partyPrompt.replaceChildren();
+      const [name]=travelDialogue62(destination);sayResort('I will be right here. Probably.');
+      partyPrompt.append(info('TICKET '+String(trip).padStart(2,'0')+' · '+name),info('Close the other tab or switch back to this tab.'),control('← BACK TO THE BAR',showReturn,'travel-return62'));
+    }
+    function showReturn(){
+      if(!valid()||mode==='return'||!destination||!trip)return;mode='return';away=false;partyPrompt.dataset.mode=mode;partyPrompt.replaceChildren();
+      const [name,line]=travelDialogue62(destination);sayResort(line);tag.textContent='TRAVEL INCIDENT '+String(trip).padStart(2,'0');
+      restart(b,'hop');sfx('detent',.35);
+      const ticket=make('div','travel-ticket62');const title=make('b','','');title.textContent=name;const number=make('small','','');number.textContent='RETURN TICKET '+String(trip).padStart(2,'0');ticket.append(number,title);
+      function rate(value){if(rated)return;rated=true;timeline.travelReaction=value;rating.querySelectorAll('button').forEach(el=>el.disabled=true);sayResort(value==='good'?'Excellent. I am a qualified travel agent now.':value==='weird'?'That means the trip was a success.': 'I would offer a refund, but the money is in another universe.');ticket.classList.add('travel-stamped62');sfx('stamp',.3)}
+      const rating=make('div','travel-rating62');rating.append(control('Loved it',()=>rate('good'),'travel-rating-btn62'),control('What was that?',()=>rate('weird'),'travel-rating-btn62'),control('Never again',()=>rate('bad'),'travel-rating-btn62'));
+      partyPrompt.append(ticket,rating,control('ANOTHER TRIP',showOffer,'travel-again62'),control('CONTINUE STORY',()=>finish('party')));
+    }
+    function left(){if(mode==='away')away=true}
+    function back(){if(mode==='away'&&away)showReturn()}
+    window.addEventListener('blur',left,{signal:listeners.signal});window.addEventListener('focus',back,{signal:listeners.signal});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)left();else back()},{signal:listeners.signal});
+    showOffer();
   }
   storyClick(partySign,startParty);
   if(chance(.22))later(6800,()=>{if(!done&&!acted&&!disturbed&&!partyMode)startParty()});

@@ -121,7 +121,24 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    assert.equal(await go.getAttribute('target'),'_blank');
    assert.equal(await go.getAttribute('rel'),'noopener noreferrer');
    assert.equal(context.pages().length,1,'External navigation must not occur without consent');
-   await page.locator('.party-stay43').click();
+   // Simulate an opted-in departure without loading a third-party website.
+   const firstDestination=await go.getAttribute('href');
+   await go.evaluate(el=>el.addEventListener('click',e=>e.preventDefault(),{once:true}));
+   await go.click();
+   await page.getByRole('button',{name:'← BACK TO THE BAR',exact:true}).click();
+   await page.locator('.travel-ticket62').waitFor();
+   assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.randomWorld),new URL(firstDestination).hostname);
+   await page.getByRole('button',{name:'What was that?',exact:true}).click();
+   assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.travelReaction),'weird');
+   await page.getByRole('button',{name:'ANOTHER TRIP',exact:true}).click();
+   assert.notEqual(await go.getAttribute('href'),firstDestination);
+   await go.evaluate(el=>el.addEventListener('click',e=>e.preventDefault(),{once:true}));
+   await go.click();
+   await page.locator('.travel62[data-mode=away]').waitFor();
+   await page.evaluate(()=>{window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'))});
+   await page.locator('.travel62[data-mode=return]').waitFor();
+   assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.travelTrips),2);
+   await page.getByRole('button',{name:'CONTINUE STORY',exact:true}).click();
    assert.equal(await page.locator('.vac-tag').textContent(),'PARTY OVER');
    await page.evaluate(()=>window.__jnw.reset());
    // Every adventure has a playable touch/keyboard-friendly path.
