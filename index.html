@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.36.0">
+<meta name="version" content="0.37.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -813,6 +813,15 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .court-witness36{position:absolute;width:24px!important;right:9%;top:17%;box-shadow:0 3px 0 #a70700!important}
 .mt-complete36{width:128px;min-height:64px;background:#f8fcf8;color:#53936e;border-color:#dde9df}.mt-complete36 strong{font:30px/1 Arial}.mt-complete36 small{font-size:10px}
 @media(prefers-reduced-motion:reduce){.hat-update36 b{transition:none}}
+/* 0.37 — readable controls and quieter presentation */
+.mouse-test header span{color:#5d5967;max-width:260px;justify-self:center;text-wrap:pretty}
+.mouse-test .mt-target:focus-visible{outline-offset:3px}
+.s-line,.s-sub,.nl-line{text-wrap:balance;overflow-wrap:anywhere}
+.ar-thread strong{line-height:1.3;overflow-wrap:anywhere}
+.ar-thread small{color:#b4bac8}
+.s-safe-help button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.world .caption:not(.loud){line-height:1.2}
+@media(max-height:500px){.mouse-test header span{max-width:90%;font-size:11px;line-height:1.2}.mt-complete36{min-height:50px}.mt-complete36 strong{font-size:24px}}
 </style>
 </head>
 <body>
@@ -1963,7 +1972,7 @@ function gagLawyer(next){
       g.classList.add('guilty');sfx('stamp');sfx('thud',.12);restart(hammer,'bang');restart(b,'shiver');
       setLine(msg,inspected?'Guilty. Ignore the evidence.':pick(['Guilty. Obviously.','Guilty. Next case.','The evidence is extremely clicky.']),{mute:true});
       paper.querySelector('span').textContent='Sentence: no more pressing.';
-      later(700,()=>{if(!done){setLine(msg,pick(['Do NOT appeal.','The court is very busy.','That was a perfectly fair trial.']),{mute:true});paper.querySelector('small').textContent='APPEAL?'}}); 
+      later(700,()=>{if(!done){if(!timeline.courtWitness&&!timeline.gavel&&!inspected)setLine(msg,pick(['Do NOT appeal.','The court is very busy.','That was a perfectly fair trial.']),{mute:true});paper.querySelector('small').textContent='APPEAL?'}}); 
     }else verdict();
   });
 }
@@ -2156,13 +2165,13 @@ function safe(next){
   const targets=safeCombo();let value=Math.floor(Math.random()*10);if(value===targets[0])value=(value+3)%10;let rotation=-value*36;
   let step=0,pointer=null,lastAngle=0,acc=0,opened=false;const label=dial.querySelector('b');
   function show(){dial.style.transform='rotate('+rotation+'deg)';label.style.transform='rotate('+(-rotation)+'deg)';label.textContent=value}
-  function hintText(){foot.textContent=step<3?'CODE '+(step+1)+'/3 · '+targets[step]+' · Press OK':'';ok.classList.toggle('match',!opened&&value===targets[step]);}
+  function hintText(){foot.textContent=step<3?'CODE '+(step+1)+'/3 · '+targets[step]+' · Press OK':'';ok.classList.toggle('match',!opened&&value===targets[step]);dial.setAttribute('aria-label','Safe dial: '+value+', target '+(targets[step]??'complete'));}
   function turn(d){if(opened)return;value=(value+d+10)%10;rotation-=d*36;show();sfx('tick');if(value===targets[step])sfx('detent');hintText()}
   function check(){
     if(opened)return;
     if(value!==targets[step]){timeline.safeErrors++;setLine(msg,timeline.safeErrors>=3?'It is literally written below.':pick(['Still locked.','Nope.','Minimum security, remember?']),{mute:true});sfx('nope');restart(vault,'shake');const l=leds.children[Math.min(step,2)];l.classList.add('bad');later(420,()=>l.classList.remove('bad'));return}
     leds.children[step].classList.add('ok');step++;sfx('detent');later(70,()=>sfx('detent'));
-    if(step<3){setLine(msg,'...',{mute:true});hintText();return}
+    if(step<3){setLine(msg,step===1?'One down.':'Almost open.',{mute:true});hintText();return}
     opened=true;left.disabled=right.disabled=ok.disabled=dial.disabled=true;foot.textContent='';setLine(msg,'',{mute:true});
     const bolts=[...door.querySelectorAll('.s-bolt')];bolts.forEach((bolt,i)=>later(160+i*115,()=>{bolt.classList.add('retracted');sfx('clunk',.22)}));
     later(650,()=>{handle.classList.add('turn');sfx('motor',.4)});
@@ -2735,12 +2744,13 @@ function cursorWorld(p){
   const switches=[false,false,false];
   const targetPositions=[[50-side*rand(23,28),rand(47,54)],[50+side*rand(23,28),rand(65,73)],[rand(43,57),rand(51,62)]];
   const taskTargets=()=>[...taskBoard.querySelectorAll('[data-mouse-target]')];
-  function syncTasks(){taskBoard.hidden=!active||open||off||zooming||life!=='alive'; if(!taskBoard.hidden)updateHover();}
+  function syncTasks(){taskBoard.hidden=!active||open||off||zooming||life!=='alive';taskBoard.inert=taskBoard.hidden;if(!taskBoard.hidden)updateHover();}
   function renderTasks(){
     if(loopPhase>=0){renderLoop();return}
     taskBoard.classList.remove('nested-test');
-    const titles=['Click the targets.','Turn on all three switches.','Open the test file.','Test the scroll wheel.','Mouse ready.'];
-    const details=['Drag the round pad to steer. Use the left mouse button to click.','Switch each one on.','Click the file twice.','Scroll in either direction.','All functions passed.'];
+    const touch=matchMedia('(pointer:coarse)').matches;
+    const titles=['Hit the targets.','Turn on all three switches.','Open the test file.','Test the scroll wheel.','Mouse ready.'];
+    const details=[(touch?'Drag the round pad. Aim at +, then press the left mouse button.':'Move your cursor to + and click.')+' ('+taskHits+'/3)','Turn on each switch. ('+switches.filter(Boolean).length+'/3)',taskClicks?'Selected. Click once more to open.':'Select the file, then click it again.',touch?'Swipe the wheel up or down.':'Scroll up or down.','All functions passed.'];
     taskBoard.innerHTML='<header><small>DEVICE SETUP / '+String(Math.min(taskStage+1,4)).padStart(2,'0')+'</small><b>'+titles[taskStage]+'</b><span>'+details[taskStage]+'</span></header><div class="mt-progress">'+[0,1,2,3].map(i=>'<i class="'+(i<taskStage?'passed':i===taskStage?'current':'')+'"></i>').join('')+'</div>';
     function target(id,label,x,y,extra=''){
       const b=make('button','mt-target '+extra,label);b.type='button';b.dataset.mouseTarget=id;b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',label.replace(/<[^>]*>/g,''));taskBoard.append(b);
@@ -2803,7 +2813,7 @@ function cursorWorld(p){
   }
   function updateHover(){
     const hit=hoveredTarget();taskTargets().forEach(b=>b.classList.toggle('hovered',b===hit));
-    if(loopPhase===7&&hit&&!taskBusy&&!loopWarned){if(!loopHoverAt){loopHoverAt=performance.now();later(720,()=>{if(loopPhase!==7||taskBusy||loopWarned||!hoveredTarget()||!loopHoverAt||performance.now()-loopHoverAt<680)return;loopWarned=true;timeline.loopPrediction=true;discover('loopPrediction');const line=taskBoard.querySelector('.nl-line');if(line)line.textContent='Don’t bother. I know what happens next.';sfx('tick',.3)})}}else if(!hit)loopHoverAt=0;
+    if(loopPhase===7&&hit&&!taskBusy&&!loopWarned){if(!loopHoverAt){const stamp=loopHoverAt=performance.now();later(720,()=>{if(loopPhase!==7||taskBusy||loopWarned||hoveredTarget()!==hit||loopHoverAt!==stamp)return;loopWarned=true;timeline.loopPrediction=true;discover('loopPrediction');const line=taskBoard.querySelector('.nl-line');if(line)line.textContent='Don’t bother. I know what happens next.';sfx('tick',.3)})}}else loopHoverAt=0;
     pointer.classList.toggle('on-target',!!hit);
   }
   function nextTask(){
@@ -2817,9 +2827,9 @@ function cursorWorld(p){
     if(loopPhase>=0){advanceLoop(id,b);return}
     if(taskStage===4&&id==='complete'){if(timeline.mouseMouse){note('No. We are not doing this a third time.',2000);return}timeline.mouseMouse=true;discover('mouseMouse');taskBusy=true;b.innerHTML='<strong>?</strong><small>INSTALLING MOUSE’S MOUSE</small>';sfx('blip');later(850,()=>{taskBusy=false;renderTasks();note('My mouse has a mouse now.',2300);sfx('sparkle',.35)});return}
     if(taskStage===0&&id==='dot'){taskBusy=true;b.classList.add('mt-hit');sfx('detent');later(150,()=>{taskHits++;taskBusy=false;if(taskHits>=3)nextTask();else renderTasks()});}
-    else if(taskStage===1&&id.startsWith('switch')){const i=Number(id.slice(6));switches[i]=!switches[i];b.classList.toggle('enabled',switches[i]);b.setAttribute('aria-pressed',String(switches[i]));sfx('switchFlip');if(switches.every(Boolean)){taskBusy=true;later(220,nextTask)}}
+    else if(taskStage===1&&id.startsWith('switch')){const i=Number(id.slice(6));switches[i]=!switches[i];const detail=taskBoard.querySelector('header span');if(detail)detail.textContent='Turn on each switch. ('+switches.filter(Boolean).length+'/3)';b.classList.toggle('enabled',switches[i]);b.setAttribute('aria-pressed',String(switches[i]));sfx('switchFlip');if(switches.every(Boolean)){taskBusy=true;later(220,nextTask)}}
     else if(taskStage===2&&id==='file'){
-      taskClicks++;b.classList.add('selected');sfx('tick');
+      taskClicks++;b.classList.add('selected');const detail=taskBoard.querySelector('header span');if(detail)detail.textContent=taskClicks>=2?'Opening file…':'Selected. Click once more to open.';sfx('tick');
       if(taskClicks>=2){taskBusy=true;b.innerHTML='<span class="mt-file-icon">✓</span><small>File opened</small>';later(350,()=>{taskBusy=false;if(!timeline.loop){loopPhase=0;renderTasks();sfx('unfold')}else nextTask()});}
     }
   }
@@ -2895,9 +2905,9 @@ function cursorWorld(p){
     if(ms)later(ms,()=>{if(speechId===id)caption.textContent=''});
   }
   function hint(){
-    const text=life==='cleaning'?'':off?'Tap the red button to switch it on':life==='gone'?
+    const text=life==='cleaning'?'':off?'Press the red button to turn the mouse back on':life==='gone'?
       (open&&deadline?'Ring for housekeeping':'') :
-      open?(beat===1?'Tap the delivery':beat===2?'Tap to see what happens':'Tap the house or ring the bell'):'';
+      open?(beat===1?'Open the delivery':beat===2?'Click again to see what happens':'Ring the bell for a delivery'):'';
     guide.textContent=text;syncPortal();syncTasks();
   }
   let refusal=0;
@@ -3252,7 +3262,7 @@ function archive(){
   shell.innerHTML='<header class="ar-head"><span class="ar-brand">N<span>Ø</span>RMAL<span class="ar-dot">.</span></span><span class="ar-status">● INTERNAL NETWORK</span></header><nav class="ar-nav" aria-label="Internal website"><button data-page="home">Home</button><button data-page="forum">Forum</button><button data-page="files">Files</button><button data-page="door">?</button></nav><main class="ar-content" aria-live="polite"></main><footer class="ar-foot"><span>FICTIONAL NETWORK · LOCAL SESSION</span><button class="ar-replay">Return to surface ↗</button></footer>';
   storyLayer.append(shell);
   const content=shell.querySelector('.ar-content'),tabs=[...shell.querySelectorAll('[data-page]')];
-  let page='home',thread=null,seen=new Set(),doorOpen=false,denials=0,logoTaps=0;
+  let page='home',thread=null,seen=new Set(),doorOpen=false,denials=0,logoTaps=0,forumScroll=0;
   const brand=shell.querySelector('.ar-brand');brand.setAttribute('role','button');brand.tabIndex=0;brand.setAttribute('aria-label','NØRMAL');
   function brandClick(){if(++logoTaps%3===0){discover('logo');audio.init();sfx('blip');go('anomalies')}}
   brand.onclick=brandClick;brand.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();brandClick()}};
@@ -3295,9 +3305,9 @@ function archive(){
       content.append(button('Open community forum →',()=>go('forum')));
     }else if(page==='forum'){
       add('small','ar-kicker','COMMUNITY / ARCHIVED DISCUSSIONS');
-      if(thread===null){add('h1','','Unanswered threads');
-        posts.forEach((post,i)=>{const b=button('',()=>{thread=i;seen.add(i);render()},'ar-thread');const a=make('strong','');a.textContent=post.title;const m=make('small','');m.textContent='@'+post.user+' · '+(seen.has(i)?'READ':'UNREAD');b.append(a,m);content.append(b)});
-      }else{const post=posts[thread];add('h1','',post.title);add('small','ar-kicker','@'+post.user+' / fictional post');add('p','ar-message',post.body);const replies={cursor_tenant:'@housing_admin: No pets. Kevin is an exception.',customs_404:'@quality_control: Please attach the receipt.',previous_owner:'@cursor_tenant: Check the window.',clone_union:'@customs_404: This is not a duplicate account.',finger_department:'@observer_00: Request denied.'};if(replies[post.user])add('p','ar-reply',replies[post.user]);add('p','ar-muted','[This discussion has been archived.]');content.append(button('← All threads',()=>{thread=null;render()}))}
+      if(thread===null){add('h1','','Archived discussions');
+        posts.forEach((post,i)=>{const b=button('',()=>{forumScroll=content.scrollTop;thread=i;seen.add(i);render()},'ar-thread');const a=make('strong','');a.textContent=post.title;const m=make('small','');m.textContent='@'+post.user+' · '+(seen.has(i)?'READ':'UNREAD');b.append(a,m);content.append(b)});
+      }else{const post=posts[thread];add('h1','',post.title);add('small','ar-kicker','@'+post.user+' / fictional post');add('p','ar-message',post.body);const replies={cursor_tenant:'@housing_admin: No pets. Kevin is an exception.',customs_404:'@quality_control: Please attach the receipt.',previous_owner:'@cursor_tenant: Check the window.',clone_union:'@customs_404: This is not a duplicate account.',finger_department:'@observer_00: Request denied.'};if(replies[post.user])add('p','ar-reply',replies[post.user]);add('p','ar-muted','[This discussion has been archived.]');content.append(button('← All threads',()=>{thread=null;render();content.scrollTop=forumScroll}))}
     }else if(page==='files'){
       add('small','ar-kicker','LOCAL SESSION / INCIDENT REPORT');add('h1','','It remembers.');
       [['SAFE',coffee?'CUP SPILLED':'CUP LEFT ALONE'],['HELP',timeline.refusals+' REFUSALS'],['CURSOR LIGHT',timeline.light.toUpperCase()],['PORTRAIT',portrait?'INSPECTED':'UNSEEN'],['PLANT',['UNSEEN','NAMED','BLOOMING'][timeline.plant]],['WINDOW',timeline.visitor?'CONTACT':timeline.window?'INSPECTED':'UNSEEN'],['OCCUPANT CHANGES',String(timeline.tenants)],['RECURSION',timeline.loop?'RESOLVED':'UNSEEN'],['CLONE MISMATCHES',String(timeline.cloneMisses)],['SAFE ERRORS',String(timeline.safeErrors)]].forEach(([k,v])=>{const row=make('div','ar-record');const a=make('span',''),b=make('b','');a.textContent=k;b.textContent=v;row.append(a,b);content.append(row)});
