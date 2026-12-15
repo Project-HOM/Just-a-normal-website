@@ -1,0 +1,7 @@
+# Button Security v0.53.0
+
+The original long adventure remains playable. After the first refused press, a small shortcut opens a randomly selected short entry assignment. The normal story gateway also requires an assignment, and #archive now opens an assignment rather than skipping it. Four visual task families: dock a UFO, match a hat symbol, repair a light circuit, repeat a signal sequence. Three challenge levels, no immediate repeat where local storage is available, no countdown, retry with a different assignment, keyboard and touch controls. Story flags record completed assignment type/level/attempts for local fiction only.
+
+This is NOT bot authentication or a security boundary: public static HTML, debug routes and JavaScript are inspectable and automation can solve or bypass them. No personal data collection, behavioral fingerprinting, or third-party CAPTCHA. For real abuse prevention use a server-side gate with short-lived single-use verified tokens and rate limits on protected actions. No server has been deployed.
+
+Tests: pure task solver covers all four kinds/three random levels and nonrepeat behavior; browser test solves an actual randomly selected gateway assignment. Full CI pending.

@@ -125,6 +125,21 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await page.evaluate(()=>window.__jnw.reset());
    await page.evaluate(()=>window.__jnw.goto('gateway'));
    await page.getByRole('button',{name:'Open the real website'}).click();
+   await page.locator('.access53').waitFor();
+   async function solveAccess(){
+    const panel=page.locator('.access53');const kind=await panel.getAttribute('data-kind');
+    if(kind==='dock'){
+     const cells=panel.locator('.access-cell53');const goal=Number(await panel.locator('.target53').getAttribute('data-cell'));
+     let pos=Number(await cells.filter({hasText:'🛸'}).getAttribute('data-cell'));
+     while(pos%3!==goal%3){const left=pos%3>goal%3;await panel.getByRole('button',{name:'Move '+(left?'left':'right')}).click();pos+=left?-1:1}
+     while(Math.floor(pos/3)!==Math.floor(goal/3)){const up=pos>goal;await panel.getByRole('button',{name:'Move '+(up?'up':'down')}).click();pos+=up?-3:3}
+    }else{
+     const targets=await panel.locator('.access-reference53 span').evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')));
+     if(kind==='circuit'){const buttons=panel.locator('.access-options53 button');for(let i=0;i<6;i++){const btn=buttons.nth(i),label=await btn.getAttribute('aria-label'),on=(await btn.getAttribute('aria-pressed'))==='true';if(on!==targets.includes(label))await btn.click()}}
+     else for(const label of targets)await panel.getByRole('button',{name:label,exact:true}).click();
+    }
+   }
+   await solveAccess();
    await page.locator('.archive-shell').waitFor({state:'visible'});
    assert.equal(await page.locator('.ar-content h1').textContent(),'You made it.');
    await page.evaluate(()=>window.__jnw.reset());
@@ -145,7 +160,7 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await tap('.room-radio48');
    assert.equal(await page.locator('.house.radio-on48').count(),1);
    await page.evaluate(()=>window.__jnw.reset());
-   for(const [hash,selector] of [['#behind','.lab-prompt'],['#archive','.archive-shell'],['#finale','.s-finale'],['#evil-finger','#hit']]){
+   for(const [hash,selector] of [['#behind','.lab-prompt'],['#archive','.access53'],['#finale','.s-finale'],['#evil-finger','#hit']]){
     await page.goto(url+'?preview='+hash.slice(1)+hash);
     await page.locator(selector).first().waitFor({state:'visible'});
    }
