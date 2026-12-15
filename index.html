@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.41.0">
+<meta name="version" content="0.42.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -854,6 +854,9 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 /* 0.41 — the button can be carried, not just pressed */
 #actor.carried41 #holdRing{opacity:0}
 #actor.carried41 #hit{cursor:grabbing}
+/* 0.42 — a recoverable hat is an actual interaction */
+#hatFree.returnable42{pointer-events:auto;cursor:pointer}
+#hatFree.returnable42:active{filter:brightness(1.15)}
 </style>
 </head>
 <body>
@@ -899,9 +902,9 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none'}}
 let timeline=freshTimeline();
-const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation'};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
 function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
@@ -1186,7 +1189,7 @@ const voice=(()=>{
 
 /* ───────────── 3 · CHARACTER ───────────── */
 let W=0,H=0,dpr=1,phase=0,x=0,y=0,vx=0,vy=0,z=0,vz=0,ax=0,ay=0,lastX=0,lastY=0;
-let started=0,lock=0,pressAt=-1e5,pressId=null,pressDown=false,last=0,raf=0,pressGesture=null;
+let started=0,lock=0,pressAt=-1e5,pressId=null,pressDown=false,last=0,raf=0,pressGesture=null,truceOffer=false,truceUntil=0,hatHelpOffered=false;
 let paintOn=false,painting=false,prev=null,brush=0,shade=[255,255,255],desiredShade=[255,255,255],sampleAt=0,shadeChange=0;
 let tx=0,ty=0,turnAt=0,stride=0,lastDust=0,runStyle=0,runFactor=1,runOrigin=0;
 let energy=1,heat=0,annoy=0,mood='relaxed',moodUntil=0,lastSpeak=-1e5,lastRest=0,lastSlow=0,lastTap=0;
@@ -1307,7 +1310,11 @@ function hatAttach(bounce=1){
   hatFree.style.opacity=0;hatEl.style.opacity=1;
   hyS.snap(0);hyS.kick(180*bounce);hrS.kick(-90*bounce);sqS.kick(-2.4*bounce);sfx('hatBonk');
 }
-function hatClear(){hat.state='off';hat.free=null;hat.fly=null;hat.slip=0;hat.loose=0;hatEl.style.opacity=0;hatFree.style.opacity=0}
+function returnHat(){
+  if((phase!==1&&phase!==2)||hat.state!=='free'||!hat.free?.landed)return false;
+  const from={x:hat.free.x,y:hat.free.y,r:hat.free.r};hatFree.classList.remove('returnable42');hatFlyTo(from,500,'toss',()=>{timeline.hatReturned=true;discover('hatReturned');say('You actually gave it back?',{prio:3});emote('♥');sfx('sparkle',.3)},0);return true;
+}
+function hatClear(){hatFree.classList.remove('returnable42');hat.state='off';hat.free=null;hat.fly=null;hat.slip=0;hat.loose=0;hatEl.style.opacity=0;hatFree.style.opacity=0}
 function hatStep(dt,t){
   if(hat.state==='on'){
     const sk=hat.slip;
@@ -1327,7 +1334,7 @@ function hatStep(dt,t){
       if(f.bounces>=3||imp<130){f.vy=0;f.vx=0;f.vr=0;f.landed=f.landed||t;f.r=((f.r%360)+360)%360;f.rt=f.r>180?360:0}
     }
     if(f.x<20||f.x>W-20){f.vx*=-.42;f.vr*=-.5}f.x=clamp(f.x,20,W-20);
-    if(f.landed){f.vy=0;f.y=f.ground;f.r+=(f.rt-f.r)*Math.min(1,dt*10)}
+    if(f.landed){f.vy=0;f.y=f.ground;f.r+=(f.rt-f.r)*Math.min(1,dt*10);hatFree.classList.toggle('returnable42',phase===1||phase===2)}
     hatFree.style.transform=`translate(${f.x.toFixed(1)}px,${f.y.toFixed(1)}px) rotate(${f.r.toFixed(1)}deg)`;
   }else if(hat.state==='fly'&&hat.fly){
     const f=hat.fly,u=clamp((t-f.t0)/f.dur,0,1),h=HEAD();
@@ -1568,6 +1575,7 @@ function runStep(dt,t){
   if(sp<55){if(!slowSince)slowSince=t;else if(t-slowSince>600)lastSlow=t}else slowSince=0;
   energy=clamp(energy-dt*(sp/baseSpeed())*.05+(sp<30?dt*.1:dt*.004),0,1);
   if(pressDown){ctl.speed=0;ctl.brake=7000;return}
+  if(t<truceUntil){ctl.speed=0;ctl.brake=2400;ctl.look='pointer';return}
   if(man){
     const d=MAN[man.name];man.u=clamp((t-man.t0)/man.dur,0,1);d.upd(man,dt,t);
     if(man.u>=1||man.done){const keep=man;man=null;d.end&&d.end(keep,t);nextManAt=Math.max(nextManAt,t+(keep.name==='startle'||keep.name==='panicTurn'?rand(700,1200):rand(450,1500)))}
@@ -1607,8 +1615,12 @@ function idleStep(dt,t){      // standing button: phases 0, 1 (after sliding) an
   }
   if(phase===1&&!slide){
     if(idle>2200)ctl.look='pointer';
-    if(idle>6500&&!f.sigh){f.sigh=1;vocal('sigh',{gap:0});emote('…')}
-    if(idle>12500&&!f.wait){f.wait=1;say(L.wait(),{p:1,mood:'annoyed'});sqS.kick(1.6)}
+    if(!pressDown&&!hatHelpOffered&&hat.state==='on'&&idle>3900){hatHelpOffered=true;hatLose();say('Oh. My hat.',{prio:3});}
+    if(!pressDown&&idle>7700&&!truceOffer&&timeline.truce==='none'){
+      truceOffer=true;hit.setAttribute('aria-label','Red button. Hold to accept a truce');say('Truce? Hold me for a second.',{prio:3});emote('?');
+    }
+    if(idle>6500&&!f.sigh&&!truceOffer){f.sigh=1;vocal('sigh',{gap:0});emote('…')}
+    if(idle>12500&&!f.wait&&!truceOffer){f.wait=1;say(L.wait(),{p:1,mood:'annoyed'});sqS.kick(1.6)}
     if(idle>2200)ctl.lean=Math.sin(t*.0023)*5;
   }
   if(phase===5){
@@ -1711,7 +1723,7 @@ function frame(t){
 function startLoop(){if(!raf&&phase!==4&&!document.hidden){last=0;raf=requestAnimationFrame(frame)}}
 
 /* ── story phases 0-3: hat → slide → slide → run → poke → disguise → camouflage → story ── */
-function phaseTo(n,t){phase=n;stage.dataset.phase=n;started=t;lock=t+240}
+function phaseTo(n,t){phase=n;stage.dataset.phase=n;started=t;lock=t+240;if(n!==1)truceOffer=false;}
 const hatKind=deck('hat',['drop','toss','popup','magic']);
 const openingDeck=deck('opening27',['quiet','suspicious','impatient','sleepy','confident','nervous']);
 const openingProfiles={
@@ -1870,6 +1882,11 @@ function pressStart(id){
 }
 function release(){
   if(!pressDown)return;const now=performance.now(),held=Math.max(0,now-pressAt),gesture=pressGesture;recordPress(now,held);releaseDepth=Math.max(heldDepth,5);pressDown=false;pressId=null;pressGesture=null;actor.classList.remove('holding','hold-ready','carried41');sfx('up');if(!reduced)sqS.kick(.85+Math.min(.7,held/1500));
+  if(phase===1&&truceOffer&&timeline.truce==='none'){
+    truceOffer=false;hit.setAttribute('aria-label','Red button');
+    if(held>=850){timeline.truce='accepted';discover('truce');slide=null;vx=vy=0;lock=now+1800;say('Deal. No more chasing.',{prio:3});emote('♥');sfx('sparkle',.35);later(1350,()=>{startRun(performance.now());man=null;truceUntil=performance.now()+3600;nextManAt=truceUntil+800;voice.stop();say('...until I change my mind.',{prio:3})});return}
+    timeline.truce='broken';say('Wow. Negotiations failed.',{prio:3});
+  }
   if(phase===0&&firstClicks>0&&gesture){
     if(gesture.dragged&&!timeline.buttonCarry){
       timeline.buttonCarry=true;discover('buttonCarry');lock=now+800;say(pick(['I have legs, you know.','Five stars for the ride.','Please do not fold me.']),{prio:3,mood:'annoyed'});if(!reduced){vz=155;sqS.kick(1.6)}sfx('boing',.4);return;
@@ -1900,6 +1917,7 @@ hit.addEventListener('click',e=>{if(e.detail!==0||performance.now()<lock||phase=
 stage.addEventListener('pointerdown',e=>{
   audio.init();watchMove(e);
   if(phase===4||e.target===hit||hit.contains(e.target)||pressDown||painting)return;
+  if((phase===1||phase===2)&&hat.state==='free'&&hat.free?.landed&&Math.hypot(e.clientX-hat.free.x,e.clientY-hat.free.y)<=40){e.preventDefault();returnHat();return}
   const d=Math.hypot(e.clientX-x,e.clientY-y);
   if((phase<=2||phase===3||phase===5||phase===6)&&d<=70){if(pressStart(e.pointerId))e.preventDefault();return}
   if(phase===2)missTap(d);
@@ -1936,7 +1954,7 @@ function resize(){
   actor.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
 }
 function reset(){
-  rememberIncident();timeline=freshTimeline();
+  rememberIncident();timeline=freshTimeline();truceOffer=false;truceUntil=0;hatHelpOffered=false;
   endPaint();cancelPress();laterClear();voice.stop();audio.stopAll();fxClear();storyClear();
   phase=0;stage.dataset.phase=0;started=performance.now();prepareOpening(started);lock=0;pressAt=-1e5;pressId=null;pressDown=false;paintOn=false;painting=false;prev=null;brush=0;
   ctx.clearRect(0,0,W,H);Object.assign(pl,{x:W/2,y:H/2,has:false,lastInput:performance.now(),speed:0,taps:[],t:0});x=W/2;y=H/2;vx=vy=ax=ay=z=vz=0;man=null;slide=null;nextManAt=0;forceNext=null;energy=1;heat=0;annoy=0;
@@ -2612,7 +2630,7 @@ function afterFalseSurface(t,skipSwap=false){
     later(100,round);
   }
   function gift(friend,score){
-    box.classList.remove('duel');friend.remove();score.remove();foe.remove();move(p,50,53,0,520,1.08);line(timeline.refusals>=3?'Eventually. Thank you.':timeline.buttonHold?'Maybe we are cool after all.':timeline.buttonCarry?'My personal chauffeur. Thank you.':behaviorLine('Thank you.',{rapid:'You finally clicked the right thing.',patient:'Thank you for staying.'}));
+    box.classList.remove('duel');friend.remove();score.remove();foe.remove();move(p,50,53,0,520,1.08);line(timeline.refusals>=3?'Eventually. Thank you.':timeline.hatReturned?'You even saved my hat. We are cool.':timeline.truce==='accepted'?'This time I mean it. We are cool.':timeline.buttonHold?'Maybe we are cool after all.':timeline.buttonCarry?'My personal chauffeur. Thank you.':behaviorLine('Thank you.',{rapid:'You finally clicked the right thing.',patient:'Thank you for staying.'}));
     later(660,()=>{
       const key=make('div','ef-gift',`<svg viewBox="0 0 124 72" fill="#ffcf39" stroke="#26202c" stroke-width="4" stroke-linejoin="round"><g transform="rotate(-16 62 36)"><path d="M56 27H114V56H102V44H92V52H81V44H56A25 25 0 1 1 56 27Z"/><circle cx="31" cy="35" r="10" fill="white"/><path d="M65 33H107" stroke="#fff1a7" stroke-linecap="round"/></g></svg>`);
       box.append(key);sfx('sparkle');jump();line('This is yours.');
@@ -3355,6 +3373,7 @@ function archive(){
   if(timeline.openingIncident==='hatUpdate')posts.push({user:'hat_support',title:'Version 101%',body:'The installer exceeded 100%. The hat is technically more hat than expected.'});
   if(timeline.courtWitness)posts.push({user:'legal_department',title:'Conflict of interests',body:'The judge, plaintiff and witness were all the same button. Somehow there were three invoices.'});
   if(timeline.mouseMouse)posts.push({user:'device_support',title:'Mouse recursion',body:'The mouse requested a mouse of its own. We cannot approve a third mouse.'});
+  if(timeline.hatReturned||timeline.truce!=='none')posts.push({user:'red_button',title:'An agreement between friends',body:[timeline.hatReturned?'My hat was returned. Unexpectedly civilized.':'',timeline.truce==='accepted'?'We negotiated a ceasefire. It lasted approximately four seconds.':timeline.truce==='broken'?'The visitor did not accept the ceasefire.':''].filter(Boolean).join(' ')});
   if(timeline.buttonHold||timeline.buttonCarry)posts.push({user:'red_button',title:'About our first meeting',body:timeline.buttonHold&&timeline.buttonCarry?'I was hugged and carried around. Still not sure what to make of it.':timeline.buttonHold?'Someone held the button for a surprisingly long time. Not a complaint, for once.':'Someone picked me up. I am a button, not luggage.'});
   if(timeline.roomQuiet)posts.push({user:'cursor_tenant',title:'An unusually quiet afternoon',body:'Someone stayed. Did not touch anything. I almost finished my book. Five stars.'});
   if(timeline.resortExit!=='none')posts.push({user:'resort_staff',title:'Checkout incident report',body:({towel:'The guest was launched by a towel. Towels are no longer complimentary.',wave:'A wave entered the resort without a reservation. The guest has been relocated.',drink:'A juice was spilled. The guest disputes the twelve-dollar charge.',eclipse:'A guest requested a refund for the missing sun.',shade:'The guest filed a complaint about the umbrella.',checkout:'A guest was disturbed twice and checked out early.'})[timeline.resortExit]});
