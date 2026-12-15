@@ -1,18 +1,18 @@
 # MASTER POLISH — existing content only
-Baseline: v0.30.0. Current implementation pass: v0.33.0.
+Baseline: v0.30.0. Current implementation pass: v0.34.0.
 No new chapters. Preserve the white opening, hidden discovery, mobile virtual mouse, and once-per-run recursion. All story/achievement storage remains local.
 
-Legend: [x] implementation in v0.31–0.33 (browser acceptance still pending); [ ] remaining refinement. Earlier implementations are not marked complete merely because they already exist.
+Legend: [x] implementation in v0.31–0.34 (browser acceptance still pending); [ ] remaining refinement. Earlier implementations are not marked complete merely because they already exist.
 
 ## Opening
 - [ ] 01. More individual greetings and timing.
 - [ ] 02. Refine rare false starts and their animation cleanup.
 - [x] 03. Natural idle behavior and idle-to-press interruption.
-- [ ] 04. Recognition that references previous fictional playthrough events.
+- [x] 04. Recognition that references previous fictional playthrough events.
 ## Button
 - [x] 05. Elastic press/release, held presses, sound sync.
 - [x] 06. More escape trajectories without making capture frustrating.
-- [ ] 07. Better anticipation and response to missed clicks.
+- [x] 07. Better anticipation and response to missed clicks.
 - [x] 08. Hat physics and landing consistency.
 ## Court
 - [x] 09. Alternative case titles and charges.
@@ -22,7 +22,7 @@ Legend: [x] implementation in v0.31–0.33 (browser acceptance still pending); [
 ## Resort
 - [x] 13. Calm/breezy/golden weather variations.
 - [x] 14. Foldable umbrella and shade reactions.
-- [ ] 15. Subtle environmental events.
+- [x] 15. Subtle environmental events.
 - [x] 16. Cancellation line depends on umbrella interaction.
 ## Clones
 - [x] 17. Distinct clone personalities.
@@ -45,13 +45,13 @@ Legend: [x] implementation in v0.31–0.33 (browser acceptance still pending); [
 - [x] 31. More dynamic, fair responses in existing duel.
 - [ ] 32. Impact audio timing and cleanup.
 ## Mouse / Cursor
-- [ ] 33. More natural resident activity and interruptions.
+- [x] 33. More natural resident activity and interruptions.
 - [x] 34. Inspectable mug with coffee incident callback.
-- [ ] 35. Delivery animation pacing and subtle variation.
-- [ ] 36. Miniature time loop improvements, no extra mandatory story.
+- [x] 35. Delivery animation pacing and subtle variation.
+- [x] 36. Miniature time loop improvements, no extra mandatory story.
 ## Secrets / engineering
 - [x] 37. New prop interactions recorded in fresh timeline and referenced by fictional archive.
-- [ ] 38. Existing forum thread voices, readability and internal continuity.
+- [x] 38. Existing forum thread voices, readability and internal continuity.
 - [ ] 39. Performance profiling, real mobile viewport and reduced motion.
 - [ ] 40. Browser regression across all preview routes, resets, orientation, rapid taps, timers and keyboard.
 
@@ -63,3 +63,6 @@ Added sleep/wake handling, hold-dependent release spring, bounded feint trajecto
 
 ## v0.33 acceptance evidence
 Added optional role reversal (30% per run), pointer/touch/keyboard controls with bounded duration and cleanup, outcome callback in archive, RAF-driven emergency arm, UFO sound fade and alternate exit paths. Syntax and registry count (28) and timeline reset checked. Interactive browser acceptance pending.
+
+## v0.34 acceptance evidence
+Added local fictional previous-incident memory, missed-click dialogue, optional resort bird, quiet-room response, delivery animation/callbacks, predictive loop hover and fictional forum replies. Syntax, registry count (31) and fresh timeline reset passed. Browser acceptance pending. Remaining: 01, 02, 28, 29, 32, 39, 40.
