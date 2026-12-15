@@ -132,6 +132,22 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
     await page.locator('.normal-end56').waitFor();
    }
    await page.evaluate(()=>window.__jnw.reset());
+   // Five original portal encounters, including the safe refusal route.
+   const dimensions={eyeball:'Return the eye',noodle:'Untangle it',cube:'Round its corners',snail:'Give it a shortcut',echo:'Say absolutely nothing'};
+   for(const [id,action] of Object.entries(dimensions)){
+    await page.evaluate(id=>window.__jnw.dimension(id),id);
+    await page.getByRole('button',{name:'Look through the portal',exact:true}).click();
+    await page.locator('.portal-entered58').waitFor();
+    await page.getByRole('button',{name:action,exact:true}).click();
+    await page.locator('.normal-end56').waitFor();
+    assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.portalDimension),id);
+    assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.portalGuest),true);
+   }
+   await page.evaluate(()=>window.__jnw.dimension('cube'));
+   await page.getByRole('button',{name:'Close the portal',exact:true}).click();
+   await page.locator('.normal-end56').waitFor();
+   assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.portalChoice),'closed');
+   await page.evaluate(()=>window.__jnw.reset());
    await page.evaluate(()=>window.__jnw.goto('gateway'));
    await page.getByRole('button',{name:'Open the real website'}).click();
    await page.locator('.normal-end56').waitFor({state:'visible'});
