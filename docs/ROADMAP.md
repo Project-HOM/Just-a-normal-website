@@ -1,5 +1,5 @@
 # JUST A NORMAL WEBSITE — Updated roadmap
-2026-12-15. Current version V0.11.0. Next milestone V0.12. To jump to Chapter II, open the site with #evil-finger and tap the red button.
+2026-12-15. Current version V0.15.0. Jump to Chapter III with #behind. To jump to Chapter II, open the site with #evil-finger and tap the red button.
 
 ## Permanent design rules
 - Pure white background, bright Ferrari-inspired Rosso red faceless button.
@@ -7,7 +7,8 @@
 - Acting through movement, tilt, props, legs and gesture. No facial expressions.
 - Exactly three recorded voice events: early "Oh no!", running "Oh shit" repeated four times, safe frustration "Oh, come on." Other dialogue remains subtitles only. No robot TTS. Current recordings use external preview URLs, not guaranteed durable/offline. Running cadence tracks movement.
 - Preserve mobile usability and minimal visual design.
-- Stable test URL: https://polite-liger-0d3c5c.netlify.app/ — deployment status must be checked separately.
+- Live test URL https://project-hom.github.io/Just-a-normal-website/ via GitHub Pages. The original https://polite-liger-0d3c5c.netlify.app/ requires team access.
+- Keep the rhythm of a continuous short film. Let each small action set up a gag and a reason to try the next interaction. Carry consequences across scenes and keep a tap-only path available.
 - Claude is unavailable until Saturday per user; continue independently.
 
 ## Versions
@@ -20,13 +21,20 @@
 - V0.9 — Implemented Evil Finger Start: button scolds player in invented button language, evil finger chase, elevated hiding spot, plea for help.
 - V0.10 — Implemented Help Choice + Finger Scan: YES/NO; funny repeatable NO loop, YES simulated scan and cartoon controllable finger; no biometric data.
 - V0.11 — Implemented Finger Fight: mobile-friendly fair controls, button as sidekick, victory, gift and first voluntary press. Three taps or drags to the mask, Esc key assist, golden key and voluntary press into the existing control room preview. No loss condition.
-- V0.12 — Hidden Website: coherent new world behind website, button remains important.
-- V0.13 — Virtual Mouse: mobile touch and desktop second cursor, left/right buttons, scrollwheel, drag area and rear power switch.
-- V0.14 — Cursor World: miniature house and resident inside cursor, motion-driven physics, escalating animated subtitles, extreme sustained overload.
-- V0.15 — Aftermath: abrupt silence, inspect house, countdown (10/30/60 sec candidates), cleanup and new resident.
+- V0.12 — Implemented Hidden Website: coherent new world behind website, button remains important.
+- V0.13 — Implemented Virtual Mouse: mobile touch and desktop second cursor, left/right buttons, scrollwheel, drag area and rear power switch.
+- V0.14 — Implemented Cursor World: miniature house and resident inside cursor, motion-driven physics, escalating animated subtitles, extreme sustained overload.
+- V0.15 — Implemented Aftermath: abrupt silence, inspect house, 10-second countdown with bell shortcut, cleanup and new resident.
 
 ## Release gate
 Check syntax, test scene transitions, mobile touch, repeated presses, resize, audio availability, reset and fallback; disclose tests not performed. Preserve prior functioning version and stable Netlify URL. More detailed story decisions: CHAPTER_01_FALSE_FINALE.md.
 
 ## V0.11.0 checks
 Passed JavaScript syntax and local Chromium tests with touch emulation and mouse. Checked the Chapter I finale through the fake reset, chase, rotation, repeated refusals, simulated scan, miss, three taps or drags, invitation, control room and replay. Also checked reduced motion and missing Web Audio. Physical Android, sound quality and earlier Chapter I scenes still need a device playthrough.
+
+## V0.15.0 — Room for One
+The WORLD-O-MATIC replaces the placeholder portal. The same red button moves from the invitation to the machine to the mouse. The fictional cursor opens into a furnished attic. Left click or scroll zooms, right click calls a delivery, and the rear switch parks the mouse. Shipments echo five older scenes. A sixth delivery turns the premise around, changes the room and begins another shuffled cycle. The text has two passes. The cycle is finite content and can repeat indefinitely.
+
+Local Chromium checks cover the Evil Finger transition, both question prompts, desktop and emulated touch, portrait and landscape, power, zoom, delivery sequence, short and sustained movement, delayed timer, reopening without restart, cleanup, replacement resident and replay. Audio quality, a physical phone and a full playthrough from Chapter I remain unverified.
+
+Next design opportunity — let choices in the early scenes alter the contents of later deliveries. Keep the white opening, no chapter menu, and no new spoken lines.

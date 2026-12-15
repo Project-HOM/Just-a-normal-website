@@ -2,18 +2,27 @@
 
 A single-file comedy game about a red button. Open `index.html` in a browser. No build step is required.
 
-## Playing v0.11.0
+## Playing v0.15.0
 
 Start at the plain white page. Keep playing after the apparent reset. To test Chapter II directly, open `index.html#evil-finger` and press the button once. The shortcut leaves the run counter alone. Replay and Escape return to Chapter I.
 
 - Try NO more than once. YES remains available.
 - Tap the glove once. The scan is a visual gag using an ordinary button click.
 - Tap the masked fingertip or drag your glove to it. A keyboard player can focus the arena and press Enter or Space. Three hits finish the encounter. Misses have no penalty.
-- Accept the invitation to enter the existing control room preview. The next world is still in development.
+- Take the key and accept the invitation to go behind the page.
+
+## Behind the page
+
+[Start at the machine](https://project-hom.github.io/Just-a-normal-website/?v=015#behind) or open `index.html#behind` locally. Accept both offers to create a world.
+
+- Drag the round pad to steer. A tap opens the cursor. The left mouse button, the wheel and the cursor itself can also zoom. Arrow keys move the cursor when the round pad has focus.
+- Tap the house or ring the bell. Each package plays out in three taps. Five shuffled scenes lead into a sixth reveal and the next cycle. The first five stories have a second set of lines.
+- Try moving the mouse at different speeds. Sustained vigorous motion causes a silent aftermath. Inspect the room to start the ten-second timer. The bell calls housekeeping early.
+- The rear switch turns off the virtual mouse. Tap the red button to bring it back.
 
 ## Sound and privacy
 
-The game uses local browser storage under `jnw07.` for playthroughs and variation. No fingerprints, photos or biometric identifiers are read or stored. The three recorded lines in Chapter I use external preview audio URLs and may be silent offline or after expiry. Chapter II uses local Web Audio effects and subtitles.
+The game uses local browser storage under `jnw07.` for playthroughs and variation. No fingerprints, photos or biometric identifiers are read or stored. The three recorded lines in Chapter I use external preview audio URLs and may be silent offline or after expiry. Chapters II and III use local Web Audio effects and subtitles.
 
 ## Debugging
 
