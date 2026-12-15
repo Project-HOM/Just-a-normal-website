@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.38.0">
+<meta name="version" content="0.39.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -829,6 +829,12 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .vm .pad,.vm .wheel{-webkit-tap-highlight-color:transparent}
 .world .shut{min-width:44px;min-height:44px}
 @media(max-height:500px){.world .shut{right:2%;bottom:3%}}
+/* 0.39 — scene readability and fair interaction timing */
+.s-grid.shuffling39{pointer-events:none}
+.s-grid.shuffling39 .s-red{cursor:default}
+.ufo-status strong{line-height:1.2;text-wrap:balance}
+.court-paper span{line-height:1.3}
+.ef-arena[aria-disabled="true"]{cursor:wait}
 </style>
 </head>
 <body>
@@ -1959,7 +1965,7 @@ function gagLawyer(next){
   paper.innerHTML='<small>CASE NO. 001</small><strong>'+charge+'</strong><span>'+behaviorLine('Evidence: literally everything.',{rapid:'Evidence: an unreasonable number of clicks.',patient:'Evidence: suspiciously long pauses.',curious:'Evidence: unauthorized investigations.'})+'</span>';
   paper.append(stamp);p.append(wig,brief);
   paper.setAttribute('role','button');paper.tabIndex=0;paper.setAttribute('aria-label','Inspect court document');bench.append(p,plate,hammer);g.append(bench,paper);storyLayer.append(g);
-  let act=0,done=false,inspected=false,plateTaps=0;
+  let act=0,done=false,inspected=false,plateTaps=0,verdictReady=false;b.disabled=true;
   optionalProp(plate,'Judge nameplate',()=>{if(done||!g.classList.contains('ready')||timeline.courtWitness)return;if(++plateTaps===1){setLine(msg,'Yes. That is my name.',{mute:true});return}timeline.courtWitness=true;discover('courtWitness');playStyle.inspections++;const witness=redButton('Tiny witness');witness.classList.add('court-witness36');witness.disabled=true;witness.append(make('i','s-hat'));bench.append(witness);sfx('boing');setLine(msg,'I call my lawyer’s lawyer.',{mute:true});later(1150,()=>{if(!done){setLine(msg,'...who is also me.',{mute:true});sfx('nope')}});});
   optionalProp(hammer,'Judge’s gavel',()=>{if(done||!g.classList.contains('ready')||timeline.gavel)return;timeline.gavel=true;playStyle.inspections++;discover('gavel');restart(hammer,'bang');sfx('thud',.12);setLine(msg,'I am supposed to do that.',{mute:true});});
   function inspectEvidence(){if(done||inspected||!g.classList.contains('ready'))return;inspected=true;timeline.courtRead=true;playStyle.inspections++;discover('appeal');audio.init();sfx('stamp');paper.querySelector('span').textContent='Evidence: the judge is also the plaintiff.';setLine(msg,'You weren’t supposed to read that.',{mute:true});}
@@ -1967,7 +1973,7 @@ function gagLawyer(next){
   b.setAttribute('aria-label','Challenge the button judge');
   later(160,()=>{brief.classList.add('on');sfx('thud',.1)});
   later(380,()=>{wig.classList.add('on');sfx('hatBonk')});
-  later(620,()=>{g.classList.add('ready');sfx('unfold')});
+  later(620,()=>{g.classList.add('ready');b.disabled=false;sfx('unfold')});
   const verdict=()=>{
     if(done)return;done=true;b.disabled=true;g.classList.add('dismissed');stamp.textContent='CASE DISMISSED';
     setLine(msg,timeline.courtWitness?'All three of me withdraw the case.':timeline.gavel?'Fine. You can have the court.':inspected?'Objection. Against myself.':'Wait. I am the judge?!',{mute:true});sfx('nope');restart(b,'shiver');wig.classList.add('fly');
@@ -1978,9 +1984,9 @@ function gagLawyer(next){
     if(act++===0){
       g.classList.add('guilty');sfx('stamp');sfx('thud',.12);restart(hammer,'bang');restart(b,'shiver');
       setLine(msg,inspected?'Guilty. Ignore the evidence.':pick(['Guilty. Obviously.','Guilty. Next case.','The evidence is extremely clicky.']),{mute:true});
-      paper.querySelector('span').textContent='Sentence: no more pressing.';
-      later(700,()=>{if(!done){if(!timeline.courtWitness&&!timeline.gavel&&!inspected)setLine(msg,pick(['Do NOT appeal.','The court is very busy.','That was a perfectly fair trial.']),{mute:true});paper.querySelector('small').textContent='APPEAL?'}}); 
-    }else verdict();
+      paper.querySelector('span').textContent='Sentence: no more pressing.';b.disabled=true;
+      later(700,()=>{if(!done){if(!timeline.courtWitness&&!timeline.gavel&&!inspected)setLine(msg,pick(['Do NOT appeal.','The court is very busy.','That was a perfectly fair trial.']),{mute:true});paper.querySelector('small').textContent='APPEAL?';verdictReady=true;b.disabled=false}}); 
+    }else if(verdictReady)verdict();
   });
 }
 function gagVacation(next){
@@ -1998,17 +2004,17 @@ function gagVacation(next){
   sun.onclick=eclipse;sun.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();eclipse()}};
   later(8200,()=>{if(!done&&!eclipsed){discover('patience');setLine(msg,'Wait. Are you actually letting me relax?',{mute:true});sfx('sparkle',.35)}});
   b.style.animation='s-sway 3.4s ease-in-out infinite';
-  later(650,()=>{if(!done){ad.classList.add('depart');if(!eclipsed&&!timeline.shade)setLine(msg,pick(['Finally. Peace.','No notifications. No fingers.','This is the life.']),{mute:true});sfx('sparkle')}});
-  later(1050,()=>{if(!done)sfx('whistle',680,780,.32,.022)});
+  later(950,()=>{if(!done){ad.classList.add('depart');if(!eclipsed&&!timeline.shade)setLine(msg,pick(['Finally. Peace.','No notifications. No fingers.','This is the life.']),{mute:true});sfx('sparkle')}});
+  later(1400,()=>{if(!done)sfx('whistle',680,780,.32,.022)});
   storyClick(b,()=>{
     if(done)return;done=true;b.disabled=true;b.style.animation='';ad.classList.add('depart');
     beach.classList.add('vac-ruined');tag.textContent='VACATION CANCELLED';umb.classList.add('flip');drink.classList.add('spill');
-    sfx('fwip');sfx('whistle',900,260,.4);sfx('stumble');
+    sfx('fwip');later(100,()=>sfx('whistle',900,260,.4));later(280,()=>sfx('stumble'));
     const c=centre(b);
     for(let i=0;i<5;i++)fx('puff',c.x+rand(-30,30),c.b-6,{dy:-18,dx:rand(-35,35),d:.55,bg:'#e8c97d'},storyLayer);
     anim(p,[{transform:'none'},{transform:'translateY(-13px) rotate(13deg)',offset:.28},{transform:'translateY(5px) rotate(-8deg) scale(1.05,.94)',offset:.7},{transform:'none'}],{duration:570,easing:'ease-out'});
     setLine(msg,eclipsed?'FIRST THE SUN. NOW THIS.':timeline.shade?'I EVEN LOST MY SHADE.':pick(['I JUST CHECKED IN.','THAT WAS NON-REFUNDABLE.','I HAD ONE DAY OFF.']),{mute:true});
-    later(1250,next);
+    later(1550,next);
   });
 }
 
@@ -2016,7 +2022,7 @@ function gagVacation(next){
 const cloneDeck=deck('clone',Array.from({length:16},(_,i)=>i));
 function clones(next){
   const{msg,foot}=storyScene('clones','Ctrl+C. Ctrl+V.','Find the original.',{mute:true});
-  const grid=make('div','s-grid'),items=[];let real=null,hat=null,done=false,misses=0,cycle=0;const ti=cloneDeck();
+  const grid=make('div','s-grid'),items=[];let real=null,hat=null,done=false,misses=0,cycle=0,shuffleBusy=false;const ti=cloneDeck();
   const cloneProfiles=[['whistle','look','stretch'],['sweat','shiver','look'],['hop','tiptoe','stretch'],['look','whistle','shiver']];
   const decoyIndex=(ti+1+Math.floor(Math.random()*15))%16,hasDecoy=chance(.22);let decoyUsed=false;
   function shuffleGrid(partial){
@@ -2026,7 +2032,7 @@ function clones(next){
     if(partial){for(let k=0;k<3;k++){const i=Math.floor(Math.random()*slots.length),j=Math.floor(Math.random()*slots.length);[slots[i],slots[j]]=[slots[j],slots[i]]}}
     else for(let i=slots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
     slots.forEach((b,i)=>b.style.order=orders[i]);sfx('fwip');
-    if(reduced)return;
+    if(reduced)return;shuffleBusy=true;grid.classList.add('shuffling39');later(460,()=>{shuffleBusy=false;grid.classList.remove('shuffling39')});
     live_.forEach(b=>{const a=first.get(b),c=b.getBoundingClientRect(),dx=a.left-c.left,dy=a.top-c.top;if(dx||dy)anim(b,[{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:440,easing:'cubic-bezier(.3,1.25,.5,1)'})});
   }
   function tell(){
@@ -2063,7 +2069,7 @@ function clones(next){
     const b=redButton('Button '+(i+1));b.style.order=String(i);b.dataset.cloneIndex=String(i);b.dataset.temper=String(Math.floor(Math.random()*cloneProfiles.length));b.classList.add('clone-arrive');b.style.setProperty('--clone-delay',(i%4*36+Math.floor(i/4)*34)+'ms');grid.append(b);items.push(b);
     if(i===ti){real=b;hat=make('i','s-hat');b.append(hat)}
     storyClick(b,()=>{
-      if(done)return;
+      if(done||shuffleBusy)return;
       if(b===real){
         done=true;if(!misses)discover('clone');items.forEach(el=>{el.disabled=true;if(el.getAnimations)el.getAnimations().forEach(a=>a.cancel())});hat.classList.remove('hide','peek');foot.textContent='';real.classList.remove('cough');
         setLine(msg,misses===0?'FIRST TRY?!':misses>=10?'You could have just asked.':pick(['Seriously? There were sixteen of us.','Who gave me away?','That was my best disguise.']),{mood:'annoyed'});sfx('sparkle');
@@ -2072,9 +2078,9 @@ function clones(next){
       }else{
         misses++;timeline.cloneMisses++;if(b.querySelector('.clone-imitation')){timeline.decoy=true;discover('decoy');setLine(msg,'Counterfeit hat. Sorry.',{mute:true});}b.disabled=true;b.classList.add('pop');sfx('pop');
         if(misses===3)setLine(msg,'Not even close.',{mood:'confident'});
-        if(misses===4){foot.textContent='Listen for the tiny cough.';restart(real,'cough');sfx('coughHint');later(600,()=>real.classList.remove('cough'))}
+        if(misses===4){foot.textContent='Watch for the tiny hat or listen for a cough.';restart(real,'cough');sfx('coughHint');later(600,()=>real.classList.remove('cough'))}
         if(misses===6)setLine(msg,'You are doing great. (You are not.)',{mood:'sly'});
-        if(misses===8)restart(real,'shiver');
+        if(misses===8){restart(real,'shiver');hat.classList.remove('hide');hat.classList.add('peek');later(850,()=>{if(!done){hat.classList.remove('peek');hat.classList.add('hide')}})}
       }
     });
   }
@@ -2117,17 +2123,17 @@ function ufoInspection(next,p){
   optionalProp(window_,'Look through spacecraft window',()=>{if(timeline.ufoWindow)return;timeline.ufoWindow=true;playStyle.inspections++;discover('ufoWindow');window_.classList.add('planet-seen');sfx('blip',.3);});
   later(160,()=>{machine.classList.add('scanning');sfx('blip')});
   later(550,()=>{label.textContent='RED BUTTON';meta.textContent='OBJECT 01 · VERIFIED';sfx('detent')});
-  later(1120,()=>{machine.classList.add('hat-scan');label.textContent='HAT: ALSO A BUTTON';meta.textContent='OBJECT 02 · CONFLICT';sfx('blip')});
-  later(1750,()=>{
+  later(1350,()=>{machine.classList.add('hat-scan');label.textContent='HAT: ALSO A BUTTON';meta.textContent='OBJECT 02 · CONFLICT';sfx('blip')});
+  later(2250,()=>{
     cabin.classList.add('error');machine.classList.remove('scanning');label.textContent=scanVariant;meta.textContent='CLASSIFICATION FAILED';sfx('nope');restart(b,'shiver');
   });
-  later(2370,()=>{
+  later(3150,()=>{
     label.textContent='REJECTED';meta.textContent='RETURN TO SENDER';cabin.classList.add('reject');sfx('stamp');
     if(hat)hat.classList.add('ufo-wobble');
   });
-  later(2660,()=>{audio.loopGain('ufo',.07,.08);sfx('detent',.25)});
-  later(2880,()=>{cabin.classList.add('eject');sfx('spit');anim(p,[{transform:'none'},{transform:'translateY(12px) scale(1.12,.84)',offset:.3},{transform:'translateY(42vh) rotate(22deg) scale(.65)',opacity:0}],{duration:460,fill:'forwards',easing:'ease-in'})});
-  later(3380,()=>ufoReturn(next,p));
+  later(3620,()=>{audio.loopGain('ufo',.07,.08);sfx('detent',.25)});
+  later(3900,()=>{cabin.classList.add('eject');sfx('spit');anim(p,[{transform:'none'},{transform:'translateY(12px) scale(1.12,.84)',offset:.3},{transform:'translateY(42vh) rotate(22deg) scale(.65)',opacity:0}],{duration:460,fill:'forwards',easing:'ease-in'})});
+  later(4400,()=>ufoReturn(next,p));
 }
 function ufoReturn(next,p){
   const{msg}=storyScene('ufo-return','','',{mute:true});
@@ -2139,8 +2145,8 @@ function ufoReturn(next,p){
   sticker.onclick=()=>{if(b.disabled||timeline.receipt)return;timeline.receipt=true;playStyle.inspections++;discover('receipt');audio.init();sfx('tick');sticker.textContent='RETURN TO SENDER';setLine(msg,'They charged me for the return trip.',{mute:true})};
   const exitSide=chance(.5)?1:-1;anim(ship,[{transform:'none'},{transform:'translate('+exitSide*100+'vw,-70vh) rotate('+exitSide*14+'deg)'}],{duration:850,fill:'forwards',easing:'ease-in'});
   anim(p,[{transform:'translate('+(-exitSide*12)+'vw,-36vh) rotate('+(-exitSide*24)+'deg) scale(.65)',opacity:1},{transform:'translateY(0) scale(1.22,.72)',offset:.57},{transform:'translateY(-10px) scale(.94,1.1)',offset:.78},{transform:'none'}],{duration:900,easing:'ease-out',fill:'forwards'});
-  later(500,()=>{sfx('thud',.14);const c=centre(b);for(let i=0;i<4;i++)fx('puff',c.x+rand(-25,25),c.b,{dx:rand(-30,30),dy:-12,d:.45},storyLayer)});
-  later(950,()=>{setLine(msg,pick(['Apparently, I am illegal cargo.','They don’t allow buttons on buttons.','Not even space wants me.']),{mute:true});b.disabled=false;storyClick(b,()=>{b.disabled=true;next()})});
+  later(515,()=>{sfx('thud',.14);const c=centre(b);for(let i=0;i<4;i++)fx('puff',c.x+rand(-25,25),c.b,{dx:rand(-30,30),dy:-12,d:.45},storyLayer)});
+  later(950,()=>{ship.remove();setLine(msg,pick(['Apparently, I am illegal cargo.','They don’t allow buttons on buttons.','Not even space wants me.']),{mute:true});b.disabled=false;storyClick(b,()=>{b.disabled=true;next()})});
 }
 /* G · the safe */
 const safeCombo=()=>{const last=store.get('combo','');let t;do{t=[];let prev=-1;for(let i=0;i<3;i++){let d;do{d=Math.floor(Math.random()*10)}while(d===prev);t.push(d);prev=d}}while(t.join('')===last);store.set('combo',t.join(''));return t};
@@ -2479,7 +2485,7 @@ function afterFalseSurface(t,skipSwap=false){
     });
   }
   function fight(friend){
-    storyName='finger-fight';line('Get him!','Tap or drag to the mask');
+    storyName='finger-fight';line('Get him!','Tap or drag to the mask when the finger stops.');
     box.classList.add('duel');move(p,13,18,-14,360,.60);
     const fightLabel=make('div','ef-round-label','ROUND 01 / 03');box.append(fightLabel);
     const arena=make('button','ef-arena'),score=make('div','ef-score','<i></i><i></i><i></i>');
@@ -2492,7 +2498,7 @@ function afterFalseSurface(t,skipSwap=false){
       target=[[56,50],[30,54],[73,50]][combo];
       move(foe,...target,180,390);move(friend,px,67,0,350);
       sfx('fwip');
-      later(390,()=>{ready=true;foe.classList.add('stalking')});
+      arena.setAttribute('aria-disabled','true');later(390,()=>{ready=true;arena.setAttribute('aria-disabled','false');foe.classList.add('stalking')});
     }
     function poke(x,y,drag=false){
       if(!ready)return;
@@ -2503,10 +2509,10 @@ function afterFalseSurface(t,skipSwap=false){
       
       if(!hit){
         move(friend,px,clamp(y/rect.height*100,24,68),0,65);
-        if(!drag){sfx('fwip');if(!combo)line('Aim for the mask!','Tap or drag')}
+        if(!drag){sfx('fwip',.35);line('Aim for the mask!','Tap or drag to it.')}
         return;
       }
-      ready=false;
+      ready=false;arena.setAttribute('aria-disabled','true');
       if(combo===2){
         const assist=make('div','ef-assist','Esc');box.append(assist);
         anim(assist,[{left:'13%',top:'17%'},{left:target[0]+'%',top:target[1]+'%',rotate:'210deg'}],{duration:155,fill:'forwards'});
@@ -2526,7 +2532,7 @@ function afterFalseSurface(t,skipSwap=false){
     function aim(e,drag){const r=box.getBoundingClientRect();poke(e.clientX-r.left,e.clientY-r.top,drag)}
     arena.onpointerdown=e=>{
       if(!e.isPrimary||e.button!==0||held!==null)return;
-      audio.init();held=e.pointerId;arena.setPointerCapture(held);aim(e,false);
+      audio.init();held=e.pointerId;try{arena.setPointerCapture(held)}catch{}aim(e,false);
     };
     arena.onpointermove=e=>{if(held===e.pointerId)aim(e,true)};
     arena.onlostpointercapture=arena.onpointercancel=arena.onpointerup=e=>{
