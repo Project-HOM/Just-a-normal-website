@@ -69,3 +69,9 @@ Added local fictional previous-incident memory, missed-click dialogue, optional 
 
 ## v0.35 acceptance evidence
 Expanded opening dialogue/timing, explicit transient animation cancellation, sequenced safe bolts, shorter finale and adjusted impact sounds; hidden-tab main animation suspension. Syntax passed. Browser smoke workflow and test script added (portrait, landscape/reduced motion, desktop; opening/reset, scene initialization, safe combination and preview routes). Test execution not yet verified. Performance profiling and complete browser regression (39–40) remain open.
+
+## v0.35 verified smoke result
+GitHub Actions browser smoke tests completed successfully on commit 87644b95cd58d886dc4e3c239ef0166de2e5e581 (run 49609874751). This covers scene initialization, safe combination and preview routes in three viewport configurations, not a complete playthrough or device performance profiling.
+
+## v0.36 — Absolute Nonsense Engine, first pass
+Optional 5% hat update incident, tiny courtroom witness, recursive mouse setup interaction and corresponding archive callbacks. 34 registered anomalies. Syntax and selection boundary checks passed; new browser run pending.
