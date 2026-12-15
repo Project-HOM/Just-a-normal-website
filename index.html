@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.46.0">
+<meta name="version" content="0.47.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -929,6 +929,23 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .vault-caption46.on{opacity:1;transform:none}
 @media(max-height:500px) and (orientation:landscape){.vault-caption46{bottom:4%;font-size:clamp(20px,7vh,34px)}}
 @media(prefers-reduced-motion:reduce){.vault-prank46.thrust46 .vault-arm46,.vault-prank46.withdraw46 .vault-arm46{animation-duration:.16s}.vault-hand46{animation:none!important}.vault-caption46{transition:none}}
+/* 0.47 — interactive alien console */
+.ufo-cabin:has(.ufo-console47){grid-template-rows:auto minmax(0,1fr) auto auto}
+.ufo-console47{grid-row:4;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 10px 9px}
+.ufo-console47 button{display:grid;place-items:center;gap:2px;min-height:44px;background:linear-gradient(#e3eeee,#a1b6bb);border:1px solid #536e79;border-radius:6px;color:#294650;box-shadow:0 3px #536e79;font:800 9px/1 monospace;cursor:pointer}
+.ufo-console47 button i{font:900 20px/1 Arial,sans-serif;font-style:normal}
+.ufo-console47 button:last-child{background:linear-gradient(#f4b394,#de7657);color:#54271f}
+.ufo-console47 button:disabled{opacity:.55;cursor:default}
+.ufo-console47 button[aria-pressed=true]{background:#e5cc8d;color:#634829}
+.ufo-console47 button:active:not(:disabled){translate:0 2px;box-shadow:0 1px #536e79}
+.ufo-console47 button:focus-visible{outline:2px solid #394dba;outline-offset:2px}
+.ufo-cabin.gravity-off47 .ufo-specimen{animation:spaceFloat47 1.8s ease-in-out infinite alternate}
+.ufo-cabin.gravity-off47 .ufo-operator{animation:alienFloat47 1.7s ease-in-out infinite alternate}
+.ufo-cabin.gravity-off47 .ufo-operator.right{animation-delay:-.8s}
+@keyframes spaceFloat47{0%{translate:-8px -18px;rotate:-12deg}100%{translate:13px -35px;rotate:18deg}}
+@keyframes alienFloat47{0%{translate:0 -8px;rotate:-7deg}100%{translate:4px -26px;rotate:9deg}}
+@media(max-height:500px) and (orientation:landscape){.ufo-console47{margin-bottom:5px;gap:4px}.ufo-console47 button{min-height:36px}.ufo-console47 button i{font-size:15px}.ufo-cabin:has(.ufo-console47){height:86vh}.ufo-specimen{width:min(19vh,80px)}}
+@media(prefers-reduced-motion:reduce){.ufo-cabin.gravity-off47 .ufo-specimen,.ufo-cabin.gravity-off47 .ufo-operator{animation:none!important;translate:0 -13px}}
 </style>
 </head>
 <body>
@@ -975,9 +992,9 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal'}}
 let timeline=freshTimeline();
-const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement',resortParty:'An all-inclusive incident',randomWorld:'A questionable travel agent',courtSwap:'Exhibit B',courtReverse:'Judge, jury and defendant',siteEntered:'Get cool with the button'};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement',resortParty:'An all-inclusive incident',randomWorld:'A questionable travel agent',courtSwap:'Exhibit B',courtReverse:'Judge, jury and defendant',siteEntered:'Get cool with the button',ufoGravity:'Gravity not included',ufoOverride:'Definitely a human',ufoEject:'Wrong cargo'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
 function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
@@ -2306,19 +2323,42 @@ function ufoInspection(next,p){
   const planet=make('i','ufo-planet');window_.append(planet);
   const scanVariant=timeline.courtOutcome==='reversed'?'WANTED: FORMER JUDGE':pick(['UNAUTHORIZED STACKING','DUPLICATE BUTTON DETECTED','HAT LICENSE MISSING']);
   optionalProp(window_,'Look through spacecraft window',()=>{if(timeline.ufoWindow)return;timeline.ufoWindow=true;playStyle.inspections++;discover('ufoWindow');window_.classList.add('planet-seen');sfx('blip',.3);});
-  later(160,()=>{machine.classList.add('scanning');sfx('blip')});
-  later(550,()=>{label.textContent='RED BUTTON';meta.textContent='OBJECT 01 · VERIFIED';sfx('detent')});
-  later(1350,()=>{machine.classList.add('hat-scan');label.textContent='HAT: ALSO A BUTTON';meta.textContent='OBJECT 02 · CONFLICT';sfx('blip')});
-  later(2250,()=>{
-    cabin.classList.add('error');machine.classList.remove('scanning');label.textContent=scanVariant;meta.textContent='CLASSIFICATION FAILED';sfx('nope');restart(b,'shiver');
+  const console_=make('div','ufo-console47'),gravity=make('button','','<i>↓</i><small>GRAVITY</small>'),identity=make('button','','<i>?</i><small>IDENTITY</small>'),eject=make('button','','<i>↑</i><small>EJECT</small>');
+  for(const [el,name] of [[gravity,'Toggle spacecraft gravity'],[identity,'Change specimen classification'],[eject,'Eject specimen']]){el.type='button';el.setAttribute('aria-label',name);console_.append(el)}
+  cabin.append(console_);let done=false,ready=false,gravityOn=true,scanStep=0,override=false;
+  gravity.disabled=identity.disabled=eject.disabled=true;
+  function showScan(){
+    if(done||override||!gravityOn)return;
+    if(scanStep===1){label.textContent='RED BUTTON';meta.textContent='OBJECT 01 · VERIFIED'}
+    else if(scanStep===2){label.textContent='HAT: ALSO A BUTTON';meta.textContent='OBJECT 02 · CONFLICT'}
+    else if(scanStep>=3){label.textContent=scanVariant;meta.textContent='CLASSIFICATION FAILED'}
+  }
+  function finish(mode){
+    if(done)return;done=true;timeline.ufoExit=mode;gravity.disabled=identity.disabled=eject.disabled=true;console_.classList.add('locked47');
+    cabin.classList.remove('gravity-off47');machine.classList.remove('scanning');p.getAnimations?.().forEach(x=>x.cancel());
+    if(mode==='operator'){
+      discover('ufoEject');label.textContent='WRONG SPECIMEN';meta.textContent='OPERATOR EJECTED';eject.querySelector('small').textContent='OOPS';sfx('nope');anim(alienR,[{translate:'0 0'},{translate:'-24px -8px',rotate:'-16deg',offset:.27},{translate:'55px 42vh',rotate:'160deg',opacity:0}],{duration:850,fill:'forwards'});later(900,()=>alienR.hidden=true);
+    }else if(mode==='approved'){
+      label.textContent='HUMAN VERIFIED';meta.textContent='NO TRANSPORT REQUIRED';sfx('sparkle',.35);
+    }else{label.textContent='REJECTED';meta.textContent='RETURN TO SENDER';sfx('stamp')}
+    cabin.classList.add('reject');if(hat)hat.classList.add('ufo-wobble');
+    later(mode==='operator'?1300:680,()=>{audio.loopGain('ufo',.07,.08);cabin.classList.add('eject');sfx('spit');anim(p,[{transform:'none'},{transform:'translateY(12px) scale(1.12,.84)',offset:.3},{transform:'translateY(42vh) rotate(22deg) scale(.65)',opacity:0}],{duration:460,fill:'forwards',easing:'ease-in'})});
+    later(mode==='operator'?1820:1200,()=>ufoReturn(next,p));
+  }
+  storyClick(gravity,()=>{
+    if(done||!ready)return;gravityOn=!gravityOn;gravity.setAttribute('aria-pressed',String(!gravityOn));gravity.querySelector('i').textContent=gravityOn?'↓':'○';cabin.classList.toggle('gravity-off47',!gravityOn);sfx('switchFlip');
+    if(!gravityOn){timeline.ufoGravity=true;discover('ufoGravity');label.textContent='PLEASE REMAIN ON THE FLOOR';meta.textContent='GRAVITY: OFF';}
+    else{if(override){label.textContent='HUMAN VERIFIED';meta.textContent='MANUAL OVERRIDE'}else showScan();sfx('thud',.12);restart(b,'shiver')}
   });
-  later(3150,()=>{
-    label.textContent='REJECTED';meta.textContent='RETURN TO SENDER';cabin.classList.add('reject');sfx('stamp');
-    if(hat)hat.classList.add('ufo-wobble');
+  storyClick(identity,()=>{
+    if(done||!ready||override)return;override=true;timeline.ufoOverride=true;discover('ufoOverride');identity.disabled=true;identity.querySelector('i').textContent='✓';label.textContent='100% HUMAN';meta.textContent='SOURCE: TRUST ME';cabin.classList.remove('error');sfx('detent');restart(alienL,'shiver');
   });
-  later(3620,()=>{audio.loopGain('ufo',.07,.08);sfx('detent',.25)});
-  later(3900,()=>{cabin.classList.add('eject');sfx('spit');anim(p,[{transform:'none'},{transform:'translateY(12px) scale(1.12,.84)',offset:.3},{transform:'translateY(42vh) rotate(22deg) scale(.65)',opacity:0}],{duration:460,fill:'forwards',easing:'ease-in'})});
-  later(4400,()=>ufoReturn(next,p));
+  storyClick(eject,()=>{if(!done&&ready)finish(gravityOn?(override?'approved':'operator'):'operator')});
+  later(160,()=>{if(!done){machine.classList.add('scanning');sfx('blip')}});
+  later(550,()=>{if(!done){scanStep=1;showScan();sfx('detent');ready=true;gravity.disabled=identity.disabled=eject.disabled=false}});
+  later(1350,()=>{if(!done){scanStep=2;machine.classList.add('hat-scan');showScan();sfx('blip')}});
+  later(2250,()=>{if(!done){scanStep=3;if(!override){cabin.classList.add('error');machine.classList.remove('scanning');showScan();sfx('nope');restart(b,'shiver')}}});
+  later(5700,()=>{if(!done)finish(override?'approved':'normal')});
 }
 function ufoReturn(next,p){
   const{msg}=storyScene('ufo-return','','',{mute:true});
@@ -2326,12 +2366,12 @@ function ufoReturn(next,p){
   const b=p.querySelector('.s-red'),hat=b.querySelector('.s-hat');
   if(p.getAnimations)p.getAnimations().forEach(a=>a.cancel());p.className='s-prop';p.style.cssText='';b.disabled=true;
   if(hat)hat.classList.remove('ufo-wobble');
-  const sticker=make('button','s-sticker customs-sticker','REJECTED');sticker.type='button';sticker.setAttribute('aria-label','Inspect customs sticker');p.append(sticker);storyLayer.append(ship,p);
-  sticker.onclick=()=>{if(b.disabled||timeline.receipt)return;timeline.receipt=true;playStyle.inspections++;discover('receipt');audio.init();sfx('tick');sticker.textContent='RETURN TO SENDER';setLine(msg,'They charged me for the return trip.',{mute:true})};
+  const sticker=make('button','s-sticker customs-sticker',timeline.ufoExit==='approved'?'HUMAN':timeline.ufoExit==='operator'?'OOPS':'REJECTED');sticker.type='button';sticker.setAttribute('aria-label','Inspect customs sticker');p.append(sticker);storyLayer.append(ship,p);
+  sticker.onclick=()=>{if(b.disabled||timeline.receipt)return;timeline.receipt=true;playStyle.inspections++;discover('receipt');audio.init();sfx('tick');sticker.textContent='RETURN TO SENDER';setLine(msg,timeline.ufoExit==='operator'?'The pilot is somewhere in the parking lot.':timeline.ufoExit==='approved'?'They think I am a human. Brilliant.':'They charged me for the return trip.',{mute:true})};
   const exitSide=chance(.5)?1:-1;anim(ship,[{transform:'none'},{transform:'translate('+exitSide*100+'vw,-70vh) rotate('+exitSide*14+'deg)'}],{duration:850,fill:'forwards',easing:'ease-in'});
   anim(p,[{transform:'translate('+(-exitSide*12)+'vw,-36vh) rotate('+(-exitSide*24)+'deg) scale(.65)',opacity:1},{transform:'translateY(0) scale(1.22,.72)',offset:.57},{transform:'translateY(-10px) scale(.94,1.1)',offset:.78},{transform:'none'}],{duration:900,easing:'ease-out',fill:'forwards'});
   later(515,()=>{sfx('thud',.14);const c=centre(b);for(let i=0;i<4;i++)fx('puff',c.x+rand(-25,25),c.b,{dx:rand(-30,30),dy:-12,d:.45},storyLayer)});
-  later(950,()=>{ship.remove();setLine(msg,pick(['Apparently, I am illegal cargo.','They don’t allow buttons on buttons.','Not even space wants me.']),{mute:true});b.disabled=false;storyClick(b,()=>{b.disabled=true;next()})});
+  later(950,()=>{ship.remove();setLine(msg,timeline.ufoExit==='operator'?'YOU EJECTED THE ALIEN.':timeline.ufoExit==='approved'?'Hello, fellow human.':timeline.ufoGravity?'I CAN STILL FEEL THE CEILING.':pick(['Apparently, I am illegal cargo.','They don’t allow buttons on buttons.','Not even space wants me.']),{mute:true});b.disabled=false;storyClick(b,()=>{b.disabled=true;next()})});
 }
 /* G · the safe */
 const safeCombo=()=>{const last=store.get('combo','');let t;do{t=[];let prev=-1;for(let i=0;i<3;i++){let d;do{d=Math.floor(Math.random()*10)}while(d===prev);t.push(d);prev=d}}while(t.join('')===last);store.set('combo',t.join(''));return t};
@@ -3490,6 +3530,7 @@ function archive(){
   if(timeline.courtRead||timeline.eclipse||timeline.receipt)posts.push({user:'incident_review',title:'Unusual complaints from the surface',body:[timeline.courtRead?'The evidence file was opened without the judge’s permission.':'',timeline.eclipse?'A resort has submitted a missing-sun report.':'',timeline.receipt?'A customs return receipt is being disputed.':''].filter(Boolean).join(' ')});
   if(timeline.gavel||timeline.shade||timeline.ufoWindow||timeline.seal||timeline.roomMug)posts.push({user:'quality_control',title:'Miscellaneous property damage',body:[timeline.gavel?'Unauthorized operation of judicial equipment.':'',timeline.shade?'Resort shade equipment interfered with.':'',timeline.ufoWindow?'A planet was identified by a passenger.':'',timeline.seal?'The safe warranty is no longer valid.':'',timeline.roomMug?'The apartment’s coffee inventory was inspected.':''].filter(Boolean).join(' ')});
   if(timeline.openingIncident==='hatUpdate')posts.push({user:'hat_support',title:'Version 101%',body:'The installer exceeded 100%. The hat is technically more hat than expected.'});
+  if(timeline.ufoGravity||timeline.ufoOverride||timeline.ufoExit==='operator')posts.push({user:'customs_404',title:'Incident on the spacecraft',body:[timeline.ufoGravity?'Gravity was disabled by a visitor.':'',timeline.ufoOverride?'The button was manually classified as a human.':'',timeline.ufoExit==='operator'?'One operator was accidentally ejected. He is filing a complaint.':''].filter(Boolean).join(' ')});
   if(timeline.courtOutcome==='reversed')posts.push({user:'legal_department',title:'Judge found guilty in his own court',body:'The evidence was swapped. The judge was convicted of suing himself. Intergalactic Customs has been notified.'});
   if(timeline.courtWitness)posts.push({user:'legal_department',title:'Conflict of interests',body:'The judge, plaintiff and witness were all the same button. Somehow there were three invoices.'});
   if(timeline.mouseMouse)posts.push({user:'device_support',title:'Mouse recursion',body:'The mouse requested a mouse of its own. We cannot approve a third mouse.'});
