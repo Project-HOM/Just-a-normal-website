@@ -36,3 +36,13 @@ The player goes from tormenting the button in Chapter I to protecting it in Chap
 - The player's touch repels the villain using short taps or swipes, with readable wind-ups and harmless slapstick.
 - Other button fears for possible later scenes: a vacuum cleaner, a giant stamp, a screwdriver, a delete cursor, or a childlike toy hammer.
 - The final gift could be a key, a portal, or the button itself unlocking the hidden world; no decision yet.
+
+## Chapter II refinement — help choice and finger scan (user-approved, 2026-12-15)
+- The button clasps its little hands in a begging/praying pose and displays HELP with small YES and NO choices.
+- NO keeps the situation running in a humorous loop. The eventual NO ending is intentionally undecided. The YES choice must remain available.
+- YES leads to a theatrical finger scan. The player places a finger on a marked area; touch alone triggers a fictional scan and spawns a standard cartoon finger avatar. No biometric capture, storage, permissions, or actual identification. The avatar represents the player's finger in the fight.
+- The player finger needs expressive, satisfying, fair movement. Exact control scheme is to be designed and tested; drag, short thrust and springy motion are candidates, not approved requirements.
+
+## Cross-chapter quality gate and integration plan (2026-12-15)
+User priority: develop carefully from the start, not as a pile of disconnected features. The button must remain excellent in every scene, not just the opening. Wait for Claude's V0.7 work before extending gameplay.
+Proposed architecture: a shared character system for appearance, pose, locomotion, emotional state, voice/button-language, effects and interaction; scene-specific scripts orchestrate it without creating inconsistent replacements. Inspect Claude's actual implementation before deciding whether extraction or refactoring is needed. Maintain the same visual identity and press feedback across scenes. Controlled randomness must not break narrative order, puzzle fairness or replay. Test each scene and its transitions, on touch/mobile and local ZIP, with reset/audio cleanup. Do not merge or modify Claude's branch until his work is reviewed. Plan first, implement a small coherent slice, test, then proceed. No new gameplay in this documentation commit.
