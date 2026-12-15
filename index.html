@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.8.2">
+<meta name="version" content="0.8.3">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -431,6 +431,14 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 .s-safe-help button.match{background:#d6f5dc;border-color:#438d5e;box-shadow:0 2px 0 #438d5e66}
 @media(max-height:450px) and (orientation:landscape){.ufo-cabin{width:min(65vw,420px);height:78vh}.ufo-header{padding:7px 10px}.ufo-status{padding:6px;margin:0 8px 7px}.ufo-window{height:24%}.ufo-specimen{width:min(20vh,95px)}.ufo-operator{height:24%}.ufo-status strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.ufo-wobble,.ufo-machine.scanning .ufo-scan,.ufo-cabin.error .ufo-operator,.clone-arrive{animation:none!important}.ufo-meter i{animation-duration:.16s!important}.ufo-ground-shadow{transition:none}}
+
+/* Fair discovery, no permanent marker; a fleeting outline only after inactivity. */
+.fx.trace{width:100px;height:100px;border:1.5px solid #d5d5d5;border-radius:50%;background:none;animation:trace83 var(--d,.6s) ease-out both}
+@keyframes trace83{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}35%{opacity:.6}100%{opacity:0;transform:translate(-50%,-50%) scale(1.1)}}
+#actor.caption-below #speech{bottom:auto;top:118px}
+.s-red:focus-visible{outline-offset:3px}
+@media(max-height:450px) and (orientation:landscape){#speech{font-size:13px;max-width:min(62vw,270px)}}
+@media(prefers-reduced-motion:reduce){.fx.trace{animation:none}}
 </style>
 </head>
 <body>
@@ -453,7 +461,7 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 <script>
 (()=>{'use strict';
 /* ════════════════════════════════════════════════════════════════
-   JUST A NORMAL WEBSITE · v0.8.2 "Intergalactic Customs"
+   JUST A NORMAL WEBSITE · v0.8.3 "One More Click"
    Single file, no dependencies, works from file:// (offline).
    Sections:  1 core · 2 audio+voice · 3 character · 4 story · 5 boot
    ════════════════════════════════════════════════════════════════ */
@@ -819,7 +827,7 @@ function bubble(text){
   const t=text.replace(/\{[^}]*\}/g,'').trim();if(!t)return;
   speech.textContent=t;speech.style.setProperty('--say-d',clamp(1.7+t.length*.055,2,4.8).toFixed(2)+'s');
   speech.classList.remove('show');void speech.offsetWidth;speech.classList.add('show');
-  if(reduced)later(1800,()=>speech.classList.remove('show'));
+  if(reduced){const current=text;later(clamp(1700+t.length*55,2000,4800),()=>{if(speech.textContent===t)speech.classList.remove('show')})}
 }
 function say(text,o={}){
   const t=performance.now(),prio=o.prio||1;
@@ -1157,6 +1165,7 @@ function baseRun(dt,t){
   if(mood==='exhausted'){ctl.lean=-4;ctl.bobK=1.3}
 }
 function sneakStep(dt,t){
+  if(pressDown){ctl.speed=0;ctl.brake=7000;return}
   let d=aim(tx,ty);if(d<14||t>turnAt){chooseTarget(t);aim(tx,ty)}
   const ramp=clamp((t-started-720)/400,0,1);let sp=(reduced?14:33)*ramp;
   const watching=distPl()<170&&performance.now()-pl.lastInput<600;
@@ -1197,6 +1206,7 @@ function startSlide(t,to){
 const slideKind=deck('slide',['dash','sidestep','hopaway','whirl']);
 function slideStep(dt,t){
   const s=slide;if(!s)return;
+  if(pressDown){s.t0+=dt*1000;s.ts+=dt*1000;vx=vy=ax=ay=0;return}
   if(t<s.t0){const a=clamp((t-s.ts)/Math.max(1,s.t0-s.ts),0,1);ctl.sq=-.1*a;ctl.lean=-s.dirx*8*a;ctl.look='pointer';return}
   const u=clamp((t-s.t0)/s.dur,0,1);let v=u;
   switch(s.kind){
@@ -1253,7 +1263,8 @@ function sample(t,dt){
   if(t-shadeChange>360)shade=blend(shade,desiredShade,1-Math.exp(-dt*8));
   const p=ease(clamp((t-started-110)/760,0,1));
   applyMaterial(blend(red,shade,p),blend(darkRed,shade,p),blend(lightRed,shade,p),blend(black,shade.map(v=>v-2),p),lerp(1,0,p));
-  if(!paintOn&&t-started>1650){paintOn=true;hint.style.left=(W*.13)+'px';hint.style.top=(H*.15)+'px';hint.classList.add('show')}
+  if(!paintOn&&t-started>950){paintOn=true;hint.style.left=(W*.13)+'px';hint.style.top=(H*.15)+'px';hint.classList.add('show');say('Try painting.',{prio:2})}
+  if(paintOn&&t-started>6500&&t-(idleFlags.lastTrace||0)>2600){idleFlags.lastTrace=t;fx('trace',x,y,{d:.6});}
 }
 
 /* ── main loop (sleeps completely while a story scene is on screen) ── */
@@ -1271,7 +1282,7 @@ function frame(t){
   lookMode=t<dizzyUntil?'dizzy':ctl.look;
   hatStep(dt,t);renderBody(dt,t);
   if(phase===3)sample(t,dt);
-  css('--speech-x',(55+clamp(x,Math.min(100,W/2),Math.max(W-100,W/2))-x)+'px');
+  const margin=Math.min(142,W/2);css('--speech-x',(55+clamp(x,margin,Math.max(W-margin,margin))-x)+'px');actor.classList.toggle('caption-below',y<Math.min(110,H*.28));
   actor.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
 }
 function startLoop(){if(!raf){last=0;raf=requestAnimationFrame(frame)}}
@@ -1324,14 +1335,14 @@ function startRun(t){
   setMood('panicked',1600);voice.stop();say(L.panic(),{prio:3,mood:'panicked',voiceEvent:'panic'});startMan('startle',t);
 }
 function disguiseGag(t){
-  phaseTo(5,t);actor.classList.remove('running');man=null;vx=vy=0;lock=t+700;nextWhistle=t+4200;idleFlags={};
+  phaseTo(5,t);actor.classList.remove('running');man=null;vx=vy=0;lock=t+1350;nextWhistle=t+4200;idleFlags={};
   hit.setAttribute('aria-label','Suspicious button');
   if(hat.state!=='off'){sfx('fwip');const h=HEAD();fx('puff',h.x,h.y,{dy:-22,d:.4});hatClear()}
   emote('!');vocal('gasp',{gap:0,prio:2});sqS.kick(-3);puff(x,y+50,1,3);sfx('skid');
   const in5=fn=>()=>{if(phase===5)fn()};
-  later(450,in5(()=>{rummageUntil=performance.now()+650}));
-  later(1150,in5(()=>{sfx('poof');puff(x,y+30,1,4);disguise.classList.add('on');sqS.kick(2.4);fx('spark',x+26,y-36,{dy:-14,d:.6})}));
-  later(1750,in5(()=>say('{pause:140}I\'m not the button you\'re looking for.',{prio:2,mood:'sly'})));
+  later(180,in5(()=>{rummageUntil=performance.now()+420}));
+  later(650,in5(()=>{sfx('poof');puff(x,y+30,1,4);disguise.classList.add('on');sqS.kick(2.4);fx('spark',x+26,y-36,{dy:-14,d:.6})}));
+  later(890,in5(()=>say('{pause:140}I\'m not the button you\'re looking for.',{prio:2,mood:'sly'})));
 }
 function startSneak(t){
   disguise.classList.remove('on','slip');sfx('poof');puff(x,y+40,1,3);say('You saw nothing.',{prio:2,mood:'sly'});
@@ -1347,7 +1358,7 @@ function enterStory(t){
 /* ── input ── */
 function pressSound(){if(rare('squeak',.02))sfx('squeak');else sfx('down')}
 function pressStart(id){
-  if(phase===4||performance.now()<lock||pressDown)return false;
+  if(phase===4||performance.now()<lock||pressDown||painting)return false;
   pressDown=true;pressId=id;pressAt=performance.now();holdReady=false;heldDepth=0;actor.classList.remove('hold-ready','holding');pressSound();if(!reduced)sqS.kick(-1.3);return true;
 }
 function release(){
@@ -1359,14 +1370,15 @@ hit.addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();try{hit.setPointerCapture(e.pointerId)}catch{}
 });
 addEventListener('pointerup',e=>{if(pressDown&&e.pointerId===pressId)release()});
-addEventListener('pointercancel',e=>{if(pressDown&&e.pointerId===pressId){releaseDepth=heldDepth;pressDown=false;pressId=null;actor.classList.remove('holding','hold-ready');pressAt=performance.now()}});
-hit.addEventListener('click',e=>{if(e.detail!==0||performance.now()<lock||phase===4)return;audio.init();releaseDepth=10;sfx('down');sfx('up');advance(performance.now())});
+function cancelPress(e){if(!pressDown||(e&&e.pointerId!==pressId))return;releaseDepth=heldDepth;pressDown=false;pressId=null;actor.classList.remove('holding','hold-ready');pressAt=performance.now()}
+addEventListener('pointercancel',cancelPress);hit.addEventListener('lostpointercapture',cancelPress);addEventListener('blur',()=>{cancelPress();endPaint()});
+hit.addEventListener('click',e=>{if(e.detail!==0||performance.now()<lock||phase===4||pressDown)return;audio.init();releaseDepth=10;sfx('down');sfx('up');advance(performance.now())});
 /* near taps count: a generous touch radius keeps the chase fair on a phone */
 stage.addEventListener('pointerdown',e=>{
   audio.init();watchMove(e);
-  if(phase===4||e.target===hit||hit.contains(e.target))return;
+  if(phase===4||e.target===hit||hit.contains(e.target)||pressDown||painting)return;
   const d=Math.hypot(e.clientX-x,e.clientY-y);
-  if((phase<=2||phase===5||phase===6||phase===7)&&d<=70){if(pressStart(e.pointerId))e.preventDefault();return}
+  if((phase<=2||phase===3||phase===5||phase===6||phase===7)&&d<=70){if(pressStart(e.pointerId))e.preventDefault();return}
   if(phase===2)missTap(d);
 });
 function missTap(d){
@@ -1381,10 +1393,11 @@ function drawAt(p,from){
   ctx.lineWidth=clamp(Math.min(W,H)*.18,54,105);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=ctx.fillStyle=colors[brush%colors.length];ctx.beginPath();
   if(from){ctx.moveTo(from.x,from.y);ctx.lineTo(p.x,p.y);ctx.stroke()}else{ctx.arc(p.x,p.y,ctx.lineWidth/2,0,TAU);ctx.fill()}
 }
-canvas.addEventListener('pointerdown',e=>{if(!paintOn||phase!==3)return;e.preventDefault();canvas.setPointerCapture(e.pointerId);painting=true;prev={x:e.clientX,y:e.clientY};drawAt(prev);hint.classList.remove('show')});
-canvas.addEventListener('pointermove',e=>{if(!painting||!paintOn)return;const p={x:e.clientX,y:e.clientY};drawAt(p,prev);prev=p});
-function endPaint(){if(painting)brush++;painting=false;prev=null}
-canvas.addEventListener('pointerup',endPaint);canvas.addEventListener('pointercancel',endPaint);
+let paintId=null;
+canvas.addEventListener('pointerdown',e=>{if(!paintOn||phase!==3||painting||pressDown||Math.hypot(e.clientX-x,e.clientY-y)<=70)return;e.preventDefault();try{canvas.setPointerCapture(e.pointerId)}catch{}paintId=e.pointerId;painting=true;prev={x:e.clientX,y:e.clientY};drawAt(prev);hint.classList.remove('show')});
+canvas.addEventListener('pointermove',e=>{if(!painting||!paintOn||e.pointerId!==paintId)return;const p={x:e.clientX,y:e.clientY};drawAt(p,prev);prev=p});
+function endPaint(e){if(e&&e.pointerId!==paintId)return;if(painting)brush++;painting=false;prev=null;paintId=null}
+canvas.addEventListener('pointerup',endPaint);canvas.addEventListener('pointercancel',endPaint);canvas.addEventListener('lostpointercapture',endPaint);
 
 /* ── layout / lifecycle ── */
 function resize(){
@@ -1399,7 +1412,7 @@ function resize(){
   actor.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
 }
 function reset(){
-  laterClear();voice.stop();audio.stopAll();fxClear();storyClear();
+  endPaint();cancelPress();laterClear();voice.stop();audio.stopAll();fxClear();storyClear();
   phase=0;stage.dataset.phase=0;started=performance.now();lock=0;pressAt=-1e5;pressId=null;pressDown=false;paintOn=false;painting=false;prev=null;brush=0;
   ctx.clearRect(0,0,W,H);Object.assign(pl,{x:W/2,y:H/2,has:false,lastInput:performance.now(),speed:0,taps:[],t:0});x=W/2;y=H/2;vx=vy=ax=ay=z=vz=0;man=null;slide=null;nextManAt=0;forceNext=null;energy=1;heat=0;annoy=0;
   mood='relaxed';moodUntil=0;Object.assign(P,MOODS.relaxed);firstClicks=slideClicks=runClicks=0;proudUntil=0;sneakFreezeUntil=0;idleFlags={};lookMode='dir';
@@ -1414,14 +1427,14 @@ function reset(){
 replay.addEventListener('click',()=>{audio.init();reset()});
 addEventListener('keydown',e=>{if(e.key==='Escape')reset()});
 addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(pressDown){releaseDepth=heldDepth;pressDown=false;pressId=null;actor.classList.remove('holding','hold-ready');pressAt=performance.now()}voice.stop();audio.suspend()}else audio.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelPress();endPaint();voice.stop();audio.suspend()}else audio.resume()});
 
 /* ───────────── 4 · STORY SCENES ───────────── */
 let storyName='';
 const make=(tag,cl,html)=>{const el=document.createElement(tag);el.className=cl;if(html!==undefined)el.innerHTML=html;return el};
 const restart=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
 const anim=(el,frames,opts)=>{try{return el.animate?el.animate(frames,reduced?{...opts,duration:Math.min(opts.duration,160)}:opts):null}catch{return null}};
-function storyClear(){laterClear();storyLayer.replaceChildren();storyLayer.className='';storyName='';vignette.classList.remove('on')}
+function storyClear(){laterClear();fxClear();storyLayer.replaceChildren();storyLayer.className='';storyName='';vignette.classList.remove('on')}
 function speakLine(text,m='annoyed',prio=2,event){if(event)voice.say(text,{prio,event})}
 function setLine(msg,text,o={}){msg.textContent=text;restart(msg,'pop');if(text&&!o.mute&&o.voiceEvent)speakLine(text,o.mood,2,o.voiceEvent)}
 function storyScene(name,line='',sub='',o={}){
@@ -1525,7 +1538,7 @@ function clones(next){
     if(done)return;
     const c=items.filter(b=>b!==real&&!b.disabled);
     if(c.length){
-      const b=pick(c),k=pick(['whistle','sweat','tiptoe','look','stretch','shiver','hop','squint']),r=centre(b),cls=b.classList;
+      const b=pick(c),k=pick(['whistle','sweat','tiptoe','look','stretch','shiver','hop']),r=centre(b),cls=b.classList;
       const once=(n,ms)=>{restart(b,n);later(ms,()=>cls.remove(n))};
       if(k==='whistle'){once('sway',1100);fx('txt',r.x+r.w*.3,r.y-r.h*.4,{txt:'♪',dy:-26,d:1.1},storyLayer);sfx('whistle',rand(650,800),rand(800,1000),.3)}
       else if(k==='sweat')fx('sweat',r.x-r.w*.25,r.y-r.h*.45,{dy:r.h*.5,d:.8},storyLayer);
@@ -1544,9 +1557,9 @@ function clones(next){
     storyClick(b,()=>{
       if(done)return;
       if(b===real){
-        done=true;items.forEach(el=>el.disabled=true);hat.classList.remove('hide','peek');foot.textContent='';real.classList.remove('cough');
+        done=true;items.forEach(el=>{el.disabled=true;if(el.getAnimations)el.getAnimations().forEach(a=>a.cancel())});hat.classList.remove('hide','peek');foot.textContent='';real.classList.remove('cough');
         setLine(msg,'Seriously? There were sixteen of us.',{mood:'annoyed'});sfx('sparkle');
-        items.filter(el=>el!==real).forEach((el,k)=>later(k*38,()=>{el.classList.add('pop');if(k%3===0)sfx('pop')}));
+        items.filter(el=>el!==real&&!el.classList.contains('pop')).forEach((el,k)=>later(k*28,()=>{el.classList.add('pop');if(k%3===0)sfx('pop')}));
         restart(real,'hop');later(1150,next);
       }else{
         misses++;b.disabled=true;b.classList.add('pop');sfx('pop');
@@ -1652,9 +1665,9 @@ function safe(next){
   left.onclick=()=>turn(-1);right.onclick=()=>turn(1);ok.onclick=check;
   dial.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();check()}});
   const angle=e=>{const r=dial.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
-  dial.addEventListener('pointerdown',e=>{pointer=e.pointerId;lastAngle=angle(e);acc=0;dial.classList.add('drag');try{dial.setPointerCapture(pointer)}catch{}});
+  dial.addEventListener('pointerdown',e=>{if(opened||pointer!==null)return;pointer=e.pointerId;lastAngle=angle(e);acc=0;dial.classList.add('drag');try{dial.setPointerCapture(pointer)}catch{}});
   dial.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;const a=angle(e),diff=(a-lastAngle+540)%360-180;lastAngle=a;acc+=diff;while(Math.abs(acc)>=28){const d=Math.sign(acc);turn(-d);acc-=d*28}});
-  const endDrag=()=>{pointer=null;dial.classList.remove('drag')};dial.addEventListener('pointerup',endDrag);dial.addEventListener('pointercancel',endDrag);
+  const endDrag=e=>{if(e.pointerId!==pointer)return;pointer=null;acc=0;dial.classList.remove('drag')};dial.addEventListener('pointerup',endDrag);dial.addEventListener('pointercancel',endDrag);dial.addEventListener('lostpointercapture',endDrag);
   show();hintText();
 }
 
