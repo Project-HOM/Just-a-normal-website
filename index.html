@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.49.0">
+<meta name="version" content="0.50.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -1027,7 +1027,24 @@ const store={
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
 function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal',roomGuest:'none',guestParcel:false,guestCode:false,roomRadio:false,roomBroadcast:false}}
-let timeline=freshTimeline();
+/* WORLD ENGINE v0.50 — local event ledger and causal cases. */
+function createWorld(initial){
+ const state={...initial}, events=[], decisions=Object.create(null); let scene='surface',seq=0;
+ const rules=[
+ {id:'016',title:'Lost property / CASE 016',department:'Lost Property',when:s=>s.guestCode,ready:s=>s.roomBroadcast&&s.guestParcel,body:'The suitcase and radio transmission refer to the same address.',action:'Return suitcase to Room 016',result:'DELIVERED TO ROOM 016. The recipient denies owning a suitcase.'},
+ {id:'404',title:'Misplaced spacecraft operator',department:'Customs',when:s=>s.ufoExit==='operator',ready:s=>s.roomGuest==='alien'&&s.guestParcel,body:'An ejected spacecraft operator has been redirected to residential services.',action:'Approve temporary accommodation',result:'ONE ALIEN REGISTERED. Residential services requests a larger cursor.'},
+ {id:'101',title:'Coffee inventory discrepancy',department:'Quality Control',when:s=>s.coffee==='spilled'||s.roomMug,ready:s=>s.coffee==='spilled'&&s.roomMug,body:'The safe and the cursor apartment reported suspiciously similar coffee.',action:'Reconcile the coffee accounts',result:'BALANCED. The missing coffee has been reclassified as floor.'},
+ {id:'204',title:'Jurisdiction error',department:'Legal / Customs',when:s=>s.courtOutcome==='reversed',ready:s=>s.receipt,body:'The convicted judge and a customs return receipt share a file.',action:'Forward receipt to the court',result:'APPEAL RECEIVED. The judge has recused himself from himself.'},
+ {id:'301',title:'Temporary ceasefire review',department:'Button Relations',when:s=>s.hatReturned||s.truce!=='none',ready:s=>s.hatReturned&&s.truce==='accepted',body:'Returning property and negotiating a ceasefire are unusually diplomatic acts.',action:'Register the agreement',result:'AGREEMENT REGISTERED. Valid until the next unreasonable click.'},
+ {id:'502',title:'Unlicensed recursion',department:'Device Support',when:s=>s.mouseMouse||s.loop,ready:s=>s.mouseMouse&&s.loop,body:'Two independent reports describe a mouse or a page inside itself.',action:'Close the duplicate support ticket',result:'TICKET CLOSED. The duplicate ticket has opened a duplicate ticket.'}
+ ];
+ function record(kind,key,from,to){events.push({seq:++seq,scene,kind,key,from,to});if(events.length>160)events.shift()}
+ const timeline=new Proxy(state,{set(target,key,value){if(!Object.hasOwn(target,key))return false; if(!Object.is(target[key],value)){const old=target[key];target[key]=value;record('choice',key,old,value)}return true}});
+ function cases(){return rules.filter(r=>r.when(state)).map(r=>({id:r.id,title:r.title,department:r.department,body:r.body,action:r.action,result:decisions[r.id]?r.result:null,status:decisions[r.id]?'closed':r.ready(state)?'ready':'pending'}))}
+ function resolve(id){const c=cases().find(x=>x.id===id);if(!c||c.status!=='ready')return false;decisions[id]=true;record('case',id,'ready','closed');return true}
+ return {timeline,enter(name){if(scene!==name){const old=scene;scene=name;record('scene',name,old,name)}},cases,resolve,events:()=>events.map(e=>({...e})),summary:()=>({choices:events.filter(e=>e.kind==='choice').length,closed:cases().filter(c=>c.status==='closed').map(c=>c.id),cases:cases().length})};
+}
+let world=createWorld(freshTimeline()),timeline=world.timeline;
 const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement',resortParty:'An all-inclusive incident',randomWorld:'A questionable travel agent',courtSwap:'Exhibit B',courtReverse:'Judge, jury and defendant',siteEntered:'Get cool with the button',ufoGravity:'Gravity not included',ufoOverride:'Definitely a human',ufoEject:'Wrong cargo',roomGuest:'An unexpected roommate',guestParcel:'Lost and found',guestCode:'Room 016',roomRadio:'Local frequency'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
@@ -2078,7 +2095,7 @@ function resize(){
   actor.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
 }
 function reset(){
-  rememberIncident();timeline=freshTimeline();const entry=$('entry45');entry.classList.remove('denied45');entry.querySelector('strong').textContent='Press to enter.';entry.querySelector('span').textContent='● ACCESS LOCKED';truceOffer=false;truceUntil=0;hatHelpOffered=false;
+  rememberIncident();world=createWorld(freshTimeline());timeline=world.timeline;const entry=$('entry45');entry.classList.remove('denied45');entry.querySelector('strong').textContent='Press to enter.';entry.querySelector('span').textContent='● ACCESS LOCKED';truceOffer=false;truceUntil=0;hatHelpOffered=false;
   endPaint();cancelPress();laterClear();voice.stop();audio.stopAll();fxClear();storyClear();
   phase=0;stage.dataset.phase=0;started=performance.now();prepareOpening(started);lock=0;pressAt=-1e5;pressId=null;pressDown=false;paintOn=false;painting=false;prev=null;brush=0;
   ctx.clearRect(0,0,W,H);Object.assign(pl,{x:W/2,y:H/2,has:false,lastInput:performance.now(),speed:0,taps:[],t:0});x=W/2;y=H/2;vx=vy=ax=ay=z=vz=0;man=null;slide=null;nextManAt=0;forceNext=null;energy=1;heat=0;annoy=0;
@@ -2105,7 +2122,7 @@ function storyClear(){if(disposeScene){disposeScene();disposeScene=null}laterCle
 function speakLine(text,m='annoyed',prio=2,event){if(event)voice.say(text,{prio,event})}
 function setLine(msg,text,o={}){msg.textContent=text;restart(msg,'pop');if(text&&!o.mute&&o.voiceEvent)speakLine(text,o.mood,2,o.voiceEvent)}
 function storyScene(name,line='',sub='',o={}){
-  voice.stop();audio.stopAll();storyClear();storyName=name;
+  voice.stop();audio.stopAll();storyClear();storyName=name;world.enter(name);
   storyLayer.className='active';actor.style.opacity='0';hit.disabled=true;
   hint.classList.remove('show');speech.classList.remove('show');emoteEl.classList.remove('show');replay.classList.add('show');
   const msg=make('div','s-line');msg.setAttribute('aria-live','polite');msg.textContent=line;
@@ -3669,10 +3686,31 @@ function archive(){
       if(thread===null){add('h1','','Archived discussions');
         posts.forEach((post,i)=>{const b=button('',()=>{forumScroll=content.scrollTop;thread=i;seen.add(i);render()},'ar-thread');const a=make('strong','');a.textContent=post.title;const m=make('small','');m.textContent='@'+post.user+' · '+(seen.has(i)?'READ':'UNREAD');b.append(a,m);content.append(b)});
       }else{const post=posts[thread];add('h1','',post.title);add('small','ar-kicker','@'+post.user+' / fictional post');add('p','ar-message',post.body);const replies={cursor_tenant:'@housing_admin: No pets. Kevin is an exception.',customs_404:'@quality_control: Please attach the receipt.',previous_owner:'@cursor_tenant: Check the window.',clone_union:'@customs_404: This is not a duplicate account.',finger_department:'@observer_00: Request denied.'};if(replies[post.user])add('p','ar-reply',replies[post.user]);add('p','ar-muted','[This discussion has been archived.]');content.append(button('← All threads',()=>{thread=null;render();content.scrollTop=forumScroll}))}
+    }else if(page==='desk'){
+      add('small','ar-kicker','INTERNAL SERVICES / INCIDENT DESK');
+      add('h1','','Everything is connected.');
+      const cases=world.cases(),summary=world.summary();
+      add('p','ar-muted',summary.closed.length+' closed · '+cases.length+' linked cases');
+      if(!cases.length)add('div','ar-alert','No linked reports in this session. The surface is suspiciously quiet.');
+      cases.forEach(c=>{
+        add('small','ar-kicker',c.department.toUpperCase()+' / '+c.id+' · '+c.status.toUpperCase());
+        add('h2','',c.title);add('p','',c.body);
+        if(c.status==='ready')content.append(button(c.action,()=>{if(world.resolve(c.id)){sfx('sparkle');render()}}));
+        else add('p','ar-muted',c.result||'Waiting for a matching report from another scene.');
+      });
+      content.append(button('View event ledger →',()=>go('ledger')),button('← Local files',()=>go('files')));
+    }else if(page==='ledger'){
+      add('small','ar-kicker','LOCAL SESSION / EVENT LEDGER');add('h1','','Chain of events.');
+      const entries=world.events().filter(e=>e.kind!=='scene').slice(-24).reverse();
+      if(!entries.length)add('p','ar-muted','No changed story flags yet.');
+      entries.forEach(e=>{const row=make('div','ar-record');const a=make('span',''),b=make('b','');a.textContent='#'+e.seq+' · '+e.key;b.textContent=String(e.to);row.append(a,b);content.append(row)});
+      add('p','ar-muted','Last 24 story changes. No input text, identity, network or device information is collected.');
+      content.append(button('← Incident desk',()=>go('desk')));
     }else if(page==='files'){
       add('small','ar-kicker','LOCAL SESSION / INCIDENT REPORT');add('h1','','It remembers.');
       [['SAFE',coffee?'CUP SPILLED':'CUP LEFT ALONE'],['HELP',timeline.refusals+' REFUSALS'],['CURSOR LIGHT',timeline.light.toUpperCase()],['PORTRAIT',portrait?'INSPECTED':'UNSEEN'],['PLANT',['UNSEEN','NAMED','BLOOMING'][timeline.plant]],['WINDOW',timeline.visitor?'CONTACT':timeline.window?'INSPECTED':'UNSEEN'],['OCCUPANT CHANGES',String(timeline.tenants)],['RECURSION',timeline.loop?'RESOLVED':'UNSEEN'],['CLONE MISMATCHES',String(timeline.cloneMisses)],['SAFE ERRORS',String(timeline.safeErrors)]].forEach(([k,v])=>{const row=make('div','ar-record');const a=make('span',''),b=make('b','');a.textContent=k;b.textContent=v;row.append(a,b);content.append(row)});
       add('p','ar-muted','These are fictional story flags from this playthrough, not personal data.');
+      content.append(button('Open incident desk →',()=>go('desk')));
     }else{
       add('small','ar-kicker','RESTRICTED / UNKNOWN LOCATION');
       if(!doorOpen){add('h1','','A door that shouldn’t exist.');add('p','','Archived records verified: '+[0,1,2].filter(i=>seen.has(i)).length+' / 3');content.append(button('Request access',()=>{if([0,1,2].every(i=>seen.has(i))){doorOpen=true;storyName='archive-unlocked';sfx('sparkle');render()}else{denials++;const alert=content.querySelector('.ar-alert');alert.textContent=denials>1?'Read all three threads. Not just the titles.':'ACCESS DENIED · Incomplete records';sfx('nope')}}));add('div','ar-alert','No permission on file.')}
@@ -3705,7 +3743,7 @@ if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,
   goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,archive,gateway:gateway45,start:startStory})[n]()},
   skipTo(n){const t=performance.now();lock=0;if(n>=1){firstClicks=1;hatShow(true)}},
-  get pl(){return pl}};
+  get pl(){return pl},get world(){return world}};
 })();
 </script>
 </body>

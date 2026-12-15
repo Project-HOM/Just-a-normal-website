@@ -1,0 +1,6 @@
+# World Engine v0.50.0
+
+The existing story timeline is wrapped in a local event ledger. Six cross-scene cases are derived from current flags, independently of scene ordering. Cases are optional, have pending / ready / closed states and can only be resolved once per run. The incident desk and bounded event ledger are accessible from the archive Files page. No new anomaly IDs or required scenes were added. The existing game is still self-contained and works without a server; this is client-side game logic, not an online backend or a real forum. Reset starts a fresh world and clears the ledger and case decisions; existing discovery persistence is unchanged. The ledger keeps at most 160 story changes and scene transitions, showing the most recent 24 non-scene events. No telemetry or personal identifiers.
+
+## Verification
+The development-side engine checks covered pending/ready/closed, duplicate resolution, ordering, bounded ledger and isolated state. CI runs tests/world-engine.cjs before the existing browser smoke suite. Browser/device validation is still required.

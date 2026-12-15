@@ -5,6 +5,7 @@ on:
     paths:
       - index.html
       - tests/browser-smoke.cjs
+      - tests/world-engine.cjs
       - .github/workflows/browser-smoke.yml
   workflow_dispatch:
 permissions:
@@ -19,4 +20,5 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save playwright@1.58.2
+      - run: node tests/world-engine.cjs
       - run: node tests/browser-smoke.cjs
