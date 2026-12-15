@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.29.0">
+<meta name="version" content="0.30.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -817,7 +817,8 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-let timeline={coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false};
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none'}}
+let timeline=freshTimeline();
 const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
@@ -838,7 +839,7 @@ function deck(name,items){
 }
 /* rare easter eggs: lower chance once already discovered, so more of them get seen */
 function rare(id,p){
-  const seen=store.get('eggs',{});
+  const raw=store.get('eggs',{}),seen=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
   if(Math.random()<(seen[id]?p*.4:p)){seen[id]=(seen[id]||0)+1;store.set('eggs',seen);discover(id);return true}
   return false;
 }
@@ -1686,6 +1687,7 @@ function openingEcho(){
   later(900,()=>{live.delete(ghost);ghost.remove()});sfx('pop',.35);
 }
 function openingFirst(t){
+  timeline.openingIncident=openingEvent;
   if(openingEvent==='recognition'){
     discover('recognition');say(pick(['You again?','Oh. You came back.','This feels familiar.']),{prio:3,mood:'suspicious'});hatGag(t);return 1500;
   }
@@ -1826,7 +1828,7 @@ function resize(){
   actor.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
 }
 function reset(){
-  timeline={coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false};
+  timeline=freshTimeline();
   endPaint();cancelPress();laterClear();voice.stop();audio.stopAll();fxClear();storyClear();
   phase=0;stage.dataset.phase=0;started=performance.now();prepareOpening(started);lock=0;pressAt=-1e5;pressId=null;pressDown=false;paintOn=false;painting=false;prev=null;brush=0;
   ctx.clearRect(0,0,W,H);Object.assign(pl,{x:W/2,y:H/2,has:false,lastInput:performance.now(),speed:0,taps:[],t:0});x=W/2;y=H/2;vx=vy=ax=ay=z=vz=0;man=null;slide=null;nextManAt=0;forceNext=null;energy=1;heat=0;annoy=0;
@@ -1869,7 +1871,7 @@ function storyClick(b,fn){
   b.onpointercancel=b.onpointerleave=()=>{b.__d=0};
   b.onclick=()=>{if(b.disabled||!storyLayer.contains(b))return;audio.init();if(!b.__d)sfx('down');b.__d=0;sfx('up');fn()};
 }
-const centre=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height,l:r.left,t:r.top,b:r.bottom}};
+const centre=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height,l:r.left,r:r.right,t:r.top,b:r.bottom}};
 
 /* E · faster, interactive comedy scenes */
 function gag(kind,next){kind==='lawyer'?gagLawyer(next):gagVacation(next)}
@@ -1884,7 +1886,7 @@ function gagLawyer(next){
   paper.append(stamp);p.append(wig,brief);
   paper.setAttribute('role','button');paper.tabIndex=0;paper.setAttribute('aria-label','Inspect court document');bench.append(p,plate,hammer);g.append(bench,paper);storyLayer.append(g);
   let act=0,done=false,inspected=false;
-  function inspectEvidence(){if(done||inspected||!g.classList.contains('ready'))return;inspected=true;playStyle.inspections++;discover('appeal');audio.init();sfx('stamp');paper.querySelector('span').textContent='Evidence: the judge is also the plaintiff.';setLine(msg,'You weren’t supposed to read that.',{mute:true});}
+  function inspectEvidence(){if(done||inspected||!g.classList.contains('ready'))return;inspected=true;timeline.courtRead=true;playStyle.inspections++;discover('appeal');audio.init();sfx('stamp');paper.querySelector('span').textContent='Evidence: the judge is also the plaintiff.';setLine(msg,'You weren’t supposed to read that.',{mute:true});}
   paper.onclick=inspectEvidence;paper.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectEvidence()}};
   b.setAttribute('aria-label','Challenge the button judge');
   later(160,()=>{brief.classList.add('on');sfx('thud',.1)});
@@ -1913,7 +1915,7 @@ function gagVacation(next){
   p.classList.add('vac-guest');p.append(towel,lounger,drink);beach.append(sea,sun,umb,sand,p,tag,ad);storyLayer.append(beach);
   let done=false,eclipsed=false;
   sun.setAttribute('role','button');sun.tabIndex=0;sun.setAttribute('aria-label','Sun');
-  function eclipse(){if(done||eclipsed)return;eclipsed=true;playStyle.inspections++;discover('sun');audio.init();sun.classList.add('eclipsed');beach.classList.add('eclipse-beach');sfx('fwip');setLine(msg,'I paid extra for the sun.',{mute:true});}
+  function eclipse(){if(done||eclipsed)return;eclipsed=true;timeline.eclipse=true;playStyle.inspections++;discover('sun');audio.init();sun.classList.add('eclipsed');beach.classList.add('eclipse-beach');sfx('fwip');setLine(msg,'I paid extra for the sun.',{mute:true});}
   sun.onclick=eclipse;sun.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();eclipse()}};
   later(8200,()=>{if(!done&&!eclipsed){discover('patience');setLine(msg,'Wait. Are you actually letting me relax?',{mute:true});sfx('sparkle',.35)}});
   b.style.animation='s-sway 3.4s ease-in-out infinite';
@@ -2047,7 +2049,7 @@ function ufoReturn(next,p){
   if(p.getAnimations)p.getAnimations().forEach(a=>a.cancel());p.className='s-prop';p.style.cssText='';b.disabled=true;
   if(hat)hat.classList.remove('ufo-wobble');
   const sticker=make('button','s-sticker customs-sticker','REJECTED');sticker.type='button';sticker.setAttribute('aria-label','Inspect customs sticker');p.append(sticker);storyLayer.append(ship,p);
-  sticker.onclick=()=>{if(b.disabled)return;discover('receipt');audio.init();sfx('tick');sticker.textContent='RETURN TO SENDER';setLine(msg,'They charged me for the return trip.',{mute:true})};
+  sticker.onclick=()=>{if(b.disabled||timeline.receipt)return;timeline.receipt=true;playStyle.inspections++;discover('receipt');audio.init();sfx('tick');sticker.textContent='RETURN TO SENDER';setLine(msg,'They charged me for the return trip.',{mute:true})};
   anim(ship,[{transform:'none'},{transform:'translate(100vw,-70vh) rotate(14deg)'}],{duration:850,fill:'forwards',easing:'ease-in'});
   anim(p,[{transform:'translateY(-36vh) rotate(-24deg) scale(.65)',opacity:1},{transform:'translateY(0) scale(1.22,.72)',offset:.57},{transform:'translateY(-10px) scale(.94,1.1)',offset:.78},{transform:'none'}],{duration:900,easing:'ease-out',fill:'forwards'});
   later(500,()=>{sfx('thud',.14);const c=centre(b);for(let i=0;i<4;i++)fx('puff',c.x+rand(-25,25),c.b,{dx:rand(-30,30),dy:-12,d:.45},storyLayer)});
@@ -2627,7 +2629,7 @@ function cursorWorld(p){
   const switches=[false,false,false];
   const targetPositions=[[50-side*rand(23,28),rand(47,54)],[50+side*rand(23,28),rand(65,73)],[rand(43,57),rand(51,62)]];
   const taskTargets=()=>[...taskBoard.querySelectorAll('[data-mouse-target]')];
-  function syncTasks(){taskBoard.hidden=!active||open||off||zooming; if(!taskBoard.hidden)updateHover();}
+  function syncTasks(){taskBoard.hidden=!active||open||off||zooming||life!=='alive'; if(!taskBoard.hidden)updateHover();}
   function renderTasks(){
     if(loopPhase>=0){renderLoop();return}
     taskBoard.classList.remove('nested-test');
@@ -2777,7 +2779,7 @@ function cursorWorld(p){
   point();
   anim(mouse,[{transform:'translateY(-32vh) rotate(-17deg)'},{transform:'translateY(3%)'},{transform:'none'}],{duration:480,easing:'ease-out'});
   function note(text,ms=1750,loud=false){
-    const id=++speechId;caption.className='caption'+(loud?' loud':'');caption.textContent=text;
+    const id=++speechId;caption.getAnimations?.().forEach(a=>a.cancel());caption.className='caption'+(loud?' loud':'');caption.textContent=text;
     if(text&&!reduced)anim(caption,[{scale:'.84',opacity:.1},{scale:'1',opacity:1}],{duration:145,easing:'ease-out'});
     quietUntil=performance.now()+Math.min(ms,1150);
     if(ms)later(ms,()=>{if(speechId===id)caption.textContent=''});
@@ -2915,7 +2917,7 @@ function cursorWorld(p){
   };
   function moveBy(dx,dy){
     if(!active||off||zooming||life==='cleaning')return;
-    const w=field.clientWidth,h=field.clientHeight;
+    const w=field.clientWidth,h=field.clientHeight;if(!w||!h||!Number.isFinite(dx)||!Number.isFinite(dy))return;
     const dist=Math.hypot(dx,dy)/Math.max(230,Math.min(w,h));
     if(!dist)return;
     cx=clamp(cx+dx*1.65/w,.11,.89);cy=clamp(cy+dy*1.65/h,.23,.87);point();
@@ -2952,7 +2954,7 @@ function cursorWorld(p){
         storm.append(word);anim(word,[{scale:'.35'},{scale:'1'}],{duration:160});
       }
       if(heat<1.6&&storm.firstChild)storm.replaceChildren();
-      if(heat>=3.15){if(opened)overload();else heat=2.8}
+      if(heat>=3.15){if(opened&&open&&!zooming)overload();else heat=2.8}
     }
     const moving=vel>.015||heat>.01||Math.abs(rock)+Math.abs(rate)>.06;
     if(!moving)rate=rock=heat=vel=0;
@@ -3095,9 +3097,11 @@ function cursorWorld(p){
   }
   function startClock(){
     if(deadline||life!=='gone')return;
-    deadline=performance.now()+10000;caption.className='caption timer';
+    deadline=performance.now()+10000;speechId++;caption.getAnimations?.().forEach(a=>a.cancel());caption.className='caption timer';let lastTick=performance.now();
     const tick=()=>{
-      const seconds=Math.max(0,Math.ceil((deadline-performance.now())/1000));
+      const now=performance.now(),elapsed=Math.max(0,now-lastTick);lastTick=now;
+      if(document.hidden||off||!open||zooming){deadline+=elapsed;return}
+      const seconds=Math.max(0,Math.ceil((deadline-now)/1000));
       caption.className='caption timer';caption.textContent='00:'+String(seconds).padStart(2,'0');
       if(!seconds)cleanup();
     };
@@ -3105,7 +3109,7 @@ function cursorWorld(p){
   }
   function cleanup(){
     if(life!=='gone'||!deadline)return;
-    if(zooming)return;
+    if(zooming||document.hidden||off||!open)return;
     clearInterval(cleanId);deadline=0;pendingZoom=null;
     if(off)power();if(!open){open=true;house.hidden=false;pointer.hidden=true;world.classList.remove('surface-view')}
     life='cleaning';storyName='housekeeping';release();cancelAnimationFrame(frameId);frameId=rate=rock=shock=vel=0;
@@ -3147,6 +3151,8 @@ function archive(){
     {user:'customs_404',title:coffee?'CASE 016: Coffee incident':'CASE 016: Missing coffee',body:coffee?'A stain was recovered from the safe. Whoever tipped the cup is now a witness.':'The cup was never touched. Why did the saucer take it anyway?'},
     {user:'previous_owner',title:'Please stop pressing the red button.',body:portrait?'You looked at my photograph. Good. Remember that face.':'I used to live inside the cursor. Nobody looks at the picture anymore.'}
   ];
+  if(timeline.courtRead||timeline.eclipse||timeline.receipt)posts.push({user:'incident_review',title:'Unusual complaints from the surface',body:[timeline.courtRead?'The evidence file was opened without the judge’s permission.':'',timeline.eclipse?'A resort has submitted a missing-sun report.':'',timeline.receipt?'A customs return receipt is being disputed.':''].filter(Boolean).join(' ')});
+  if(timeline.openingIncident==='double')posts.push({user:'copy_02',title:'There were two of us.',body:'One appeared before the clone army. That was not part of the plan.'});
   if(timeline.visitor)posts.push({user:'outside_the_window',title:'I saw you too.',body:'The light went out. You looked through the window. I looked back. Please leave it off.'});
   if(timeline.plant===2)posts.push({user:'kevin',title:'🌱',body:'Thank you for the rain. I can reach the window now.'});
   const style=classifyPlay(playStyle);
@@ -3183,7 +3189,7 @@ function archive(){
       else{add('h1','','You are not the first.');add('p','','The red button was never trying to escape you. It was trying to escape this place.');add('div','ar-alert','DIRECTORY 02 · CONNECTION ESTABLISHED');add('p','ar-muted','This is where the records stop. It doesn’t mean you found everything.');content.append(button('Inspect unindexed records',()=>go('anomalies')));}
     }
   }
-  function go(p){page=p;thread=null;storyName='archive-'+p;render()}
+  function go(p){page=p;thread=null;storyName='archive-'+p;render();if(!reduced)anim(content,[{opacity:.55,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:160,easing:'ease-out'})}
   tabs.forEach(t=>t.onclick=()=>{audio.init();sfx('tick');go(t.dataset.page)});
   shell.querySelector('.ar-replay').onclick=()=>reset();
   render();if(!reduced)anim(shell,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
