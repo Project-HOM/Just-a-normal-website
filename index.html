@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.7.1">
+<meta name="version" content="0.7.2">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -17,7 +17,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 
 /* ───────────── the button (actor) ───────────── */
 #actor{position:absolute;top:0;left:0;width:110px;height:110px;margin:-55px 0 0 -55px;will-change:transform;pointer-events:none;z-index:3;
-  --color:#f20c23;--dark:#b2081b;--light:#ff4652;--leg:#26232a;--detail:1}
+  --color:#ff1800;--dark:#a70700;--light:#ff5639;--leg:#26232a;--detail:1}
 #shadow{position:absolute;left:15px;top:88px;width:80px;height:16px;border-radius:50%;background:#000;filter:blur(8px);opacity:.2;transform-origin:50% 50%}
 #legs{position:absolute;left:0;top:72px;width:110px;height:55px;overflow:visible;stroke:var(--leg);stroke-width:6.5;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;pointer-events:none}
 #actor.running #legs,#actor.sneak #legs{opacity:1}
@@ -31,8 +31,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #rim{position:absolute;inset:7px 0 5px;border-radius:50%;background:linear-gradient(170deg,var(--light),var(--color) 40%,var(--dark));opacity:var(--detail)}
 #cap{position:absolute;inset:0 3px 12px;border-radius:50%;background:var(--color);will-change:transform,background}
 #cap::before{content:'';position:absolute;inset:0;border-radius:inherit;
-  background:radial-gradient(ellipse at 32% 15%,#ffffff45,transparent 58%),linear-gradient(180deg,var(--light),var(--color) 38%,var(--color) 72%,var(--dark));
-  box-shadow:inset 0 2px 2px #ffffff90,inset 0 -3px 6px #00000029;opacity:var(--detail)}
+  background:radial-gradient(ellipse at 32% 15%,#ffffff45,transparent 58%),linear-gradient(174deg,var(--light) 0%,var(--color) 26%,var(--color) 79%,var(--dark) 100%);
+  box-shadow:inset 0 2px 2px #ffffffa0,inset 0 -3px 5px #00000030,inset 0 0 0 1.5px #ffffff28;opacity:var(--detail)}
 #spec{position:absolute;left:18%;top:11%;width:43%;height:17%;background:#fff;border-radius:50%;filter:blur(3px);opacity:calc(.22 * var(--detail));transform:rotate(-18deg)}
 #actor.sneak #spec{opacity:0}
 /* eyes: only visible once the button "wakes up" */
@@ -102,7 +102,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 
 /* story buttons */
 .s-red{position:relative;display:block;width:100%;aspect-ratio:1.13;border:0;border-radius:50%;padding:0;
-  background:radial-gradient(ellipse at 32% 20%,#ff5360 0%,#f20c23 45%,#f20c23 72%,#cc1024 100%);
+  background:radial-gradient(ellipse at 32% 16%,#ff6547 0%,#ff2800 25%,#ff1800 50%,#ff1800 77%,#d00900 100%);
   box-shadow:0 6px 0 #a20820,0 11px 12px #0002,inset 0 2px 2px #fff7,inset 0 -4px 6px #0000001f;cursor:pointer;touch-action:manipulation;
   transition:transform .16s,opacity .2s,box-shadow .16s;-webkit-tap-highlight-color:transparent;--lid:.15;--tilt:0;--lx:0;--ly:0;--open:1;--pup:1}
 .s-red:active{transform:translateY(5px);box-shadow:0 1px 0 #a20820,0 4px 8px #0002,inset 0 2px 2px #fff7}
@@ -120,7 +120,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .s-red.sad .eye::after{--lid:.35;--tilt:-18}
 .s-red.wide .eye{transform:scale(1.1)}
 .s-red.chill .eye::after{--lid:.5;--tilt:0}
-.s-red .eye::after{background:#e3243a;border-bottom-color:#a20820}
+.s-red .eye::after{background:#ff1800;border-bottom-color:#a70700}
 .s-hat{position:absolute;left:24%;top:-24%;width:52%;height:37%;transform:rotate(-9deg);transition:transform .25s,opacity .25s;pointer-events:none}
 .s-hat.hide{transform:translateY(55%) scale(.2);opacity:0}
 .s-hat.peek{transform:translateY(55%) rotate(-9deg);opacity:1}
@@ -303,6 +303,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   .s-shard{animation-duration:.25s!important}
   .s-falling{animation-duration:.4s!important}
 }
+
+/* Explicit white scene surfaces in both device themes. Browser-forced colour filters can still override author colours. */
+html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-color:#ffffff!important;color-scheme:only light}
+#stage,#storyLayer{background-image:none!important}
+#actor:not(.sneak) #base{box-shadow:inset 0 -3px 5px #4d000050,inset 0 1px 1px #ff8a6870}
+#actor:not(.sneak) #rim{box-shadow:inset 0 1px 1px #ffffff55,0 1px 0 #80090055}
 </style>
 </head>
 <body>
@@ -325,7 +331,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <script>
 (()=>{'use strict';
 /* ════════════════════════════════════════════════════════════════
-   JUST A NORMAL WEBSITE · v0.7.1 "Classic White Hotfix"
+   JUST A NORMAL WEBSITE · v0.7.2 "Rosso Red / Voice Reset"
    Single file, no dependencies, works from file:// (offline).
    Sections:  1 core · 2 audio+voice · 3 character · 4 story · 5 boot
    ════════════════════════════════════════════════════════════════ */
@@ -584,66 +590,33 @@ const S=audio.S;
 /* shortcuts that only act once the user interacted (audio.init was called) */
 const sfx=(name,...a)=>{try{S[name]&&S[name](...a)}catch{}};
 
-/* ───────────── VOICE QUEUE · V0.7.1 ─────────────
-   Restore the V0.6 single natural utterance and voice preference.
-   No artificial stutter, fragmented speech or robotic speech fallback.
-   Captions remain available on devices without working English TTS. */
+/* ───────────── VOICE CHANNEL · V0.7.2 ─────────────
+   No system TTS or formant babble. Keep captions and physical SFX.
+   Recorded dialogue will be provided as locally embedded clips; no runtime
+   network or synthetic speech fallback. Empty bank = captions only. */
 const voice=(()=>{
-  let token=0,cur=null,curPrio=0,watch=0,chosen=null,protectedUntil=0,fails=0,dead=false,noEnglish=false,lastVocal=-Infinity;
-  const synth=(()=>{try{return window.speechSynthesis||null}catch{return null}})();
-  const hasTTS=!!(synth&&window.SpeechSynthesisUtterance);
-  function pickVoice(){
-    if(!hasTTS)return null;
-    try{
-      const all=synth.getVoices(),vs=all.filter(v=>/^en(?:[-_]|$)/i.test(v.lang));
-      noEnglish=all.length>0&&!vs.length;
-      const rank=v=>(v.localService?20:0)+(/natural|enhanced|premium|neural/i.test(v.name)?10:0)+(/google|samantha|daniel|microsoft|alex/i.test(v.name)?4:0)-(/espeak|festival|robot/i.test(v.name)?30:0);
-      return vs.sort((a,b)=>rank(b)-rank(a))[0]||null;
-    }catch{return null}
-  }
-  if(hasTTS){chosen=pickVoice();try{synth.addEventListener('voiceschanged',()=>{chosen=pickVoice();dead=false;fails=0})}catch{}}
-  const busy=()=>!!cur;
+  const clips=Object.freeze({}); // normalized line -> embedded audio data URI
+  let player=null,token=0,curPrio=0;
+  const key=t=>t.replace(/\{[^}]*\}/g,'').trim().toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ');
+  const busy=()=>!!player;
   function stop(){
-    token++;cur=null;curPrio=0;protectedUntil=0;clearTimeout(watch);
-    try{synth&&synth.cancel()}catch{}
-    audio.cut();audio.duck(false);
+    token++;if(player){try{player.pause();player.currentTime=0}catch{}player=null}
+    curPrio=0;audio.duck(false);
   }
-  function finish(my){if(my!==token)return;clearTimeout(watch);cur=null;curPrio=0;protectedUntil=0;audio.duck(false)}
   function say(text,o={}){
-    const prio=o.prio||1,clean=text.replace(/\{[^}]*\}/g,'').trim();
-    if(!clean)return true;
-    if(busy()&&(prio<curPrio||performance.now()<protectedUntil))return false;
-    stop();
-    if(!hasTTS||dead||noEnglish)return true;
-    const my=++token,m=o.mood||{},panic=/^OH SHIT(?:\s+OH SHIT)+!?$/i.test(clean);
-    curPrio=prio;cur='speech';
-    protectedUntil=performance.now()+(panic?2300:650);
-    try{
-      chosen=chosen||pickVoice();
-      if(noEnglish){finish(my);return true}
-      const u=new SpeechSynthesisUtterance(panic?'Oh shit, oh shit, oh shit, oh shit!':clean);
-      cur=u;if(chosen)u.voice=chosen;u.lang=chosen?.lang||'en-US';
-      const fast=panic||m.rate>1.15;
-      u.rate=panic?1.22:fast?rand(1.12,1.22):rand(.93,1.07);
-      u.pitch=panic?1.15:fast?rand(1.09,1.17):rand(.98,1.10);
-      u.volume=.72;
-      let started=false;
-      u.onstart=()=>{if(my!==token)return;started=true;fails=0;clearTimeout(watch);watch=setTimeout(()=>{if(my===token){stop()}},Math.max(3000,clean.length*125+1800))};
-      u.onend=()=>finish(my);
-      u.onerror=()=>{if(my!==token)return;if(!started&&++fails>=2)dead=true;finish(my)};
-      watch=setTimeout(()=>{if(my===token&&!started){if(++fails>=2)dead=true;stop()}},1800);
-      audio.duck(true);synth.speak(u);
-    }catch{finish(my)}
+    const src=clips[key(text)],prio=o.prio||1;
+    if(!src)return true;
+    if(player&&prio<curPrio)return false;
+    stop();const my=++token;
+    try{const p=new Audio(src);player=p;curPrio=prio;p.volume=.85;
+      const done=()=>{if(token===my)stop()};
+      p.onended=done;p.onerror=done;audio.duck(true);p.play().catch(done);
+    }catch{stop()}
     return true;
   }
-  function vocal(name,o={}){
-    // Occasional soft, short physical reactions only; never interrupt dialogue.
-    if(busy()||performance.now()-lastVocal<1700||!['cough','gasp','pant','sigh','oof','snore'].includes(name))return false;
-    lastVocal=performance.now();const my=++token;cur='effect';curPrio=o.prio||1;
-    try{const d=audio.voc(name,clamp(o.pitch||1,.85,1.12));watch=setTimeout(()=>finish(my),Math.max(100,d*1000+30))}catch{finish(my)}
-    return true;
-  }
-  return{say,vocal,stop,busy,get usingTTS(){return hasTTS&&!dead&&!noEnglish},get info(){return{hasTTS,dead,noEnglish,fails,voice:chosen&&chosen.name}}};
+  // Old synthesized grunts, screams and speech-like noises deliberately disabled.
+  function vocal(){return false}
+  return {say,vocal,stop,busy,get usingTTS(){return false},get info(){return{mode:'recorded-clips-or-captions',clips:Object.keys(clips).length}}};
 })();
 
 /* ───────────── 3 · CHARACTER ───────────── */
@@ -654,7 +627,7 @@ let tx=0,ty=0,turnAt=0,stride=0,lastDust=0,runStyle=0,runFactor=1,runOrigin=0;
 let energy=1,heat=0,annoy=0,mood='relaxed',moodUntil=0,lastSpeak=-1e5,lastRest=0,lastSlow=0,lastTap=0;
 let firstClicks=0,slideClicks=0,runClicks=0,face=1,proudUntil=0,sneakFreezeUntil=0,nextManAt=0,man=null;
 const colors=['#a98af6','#77daca','#ff9fb2','#f4c769','#86b2fa','#ef95dc'];
-const red=[242,12,35],darkRed=[178,8,27],lightRed=[255,70,82],black=[38,35,42];
+const red=[255,24,0],darkRed=[167,7,0],lightRed=[255,86,57],black=[38,35,42];
 const blend=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t));
 const rgb=c=>'rgb('+c.map(n=>Math.round(clamp(n,0,255))).join(',')+')';
 const css=(k,v)=>actor.style.setProperty(k,v);
