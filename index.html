@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.45.0">
+<meta name="version" content="0.46.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -912,6 +912,23 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 #storyLayer:has(.gate45.opening45) .s-line{color:#f3f5fc;text-shadow:0 1px 5px #111}
 @media(max-height:500px){#entry45{top:3%;gap:3px}.gate-status45{bottom:15%}}
 @media(prefers-reduced-motion:reduce){.gate-wing45,.gate-core45,.gate-status45{transition:none}}
+/* 0.46 — a physical prank from inside the vault */
+.safe-wait46{visibility:hidden;pointer-events:none}
+.vault-prank46{position:absolute;inset:0;z-index:5;pointer-events:none;display:grid;place-items:center;perspective:540px;overflow:visible}
+.vault-arm46{width:64%;height:90%;position:relative;display:grid;place-items:center;transform-origin:50% 88%;transform:translateY(19%) scale(.36) rotateX(-20deg);opacity:0}
+.vault-arm46:before{content:'';position:absolute;z-index:-1;left:34%;right:34%;bottom:-13%;height:52%;border:3px solid #28222c;border-radius:20px;background:linear-gradient(90deg,#a9130a,#f7422f 45%,#8d110b);transform:perspective(200px) rotateX(28deg)}
+.vault-hand46{width:100%;height:auto;transform-origin:50% 85%}
+.vault-hand46 svg{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 4px #0006)}
+.vault-prank46.thrust46 .vault-arm46{animation:vaultThrust46 .56s cubic-bezier(.15,.83,.3,1) forwards}
+@keyframes vaultThrust46{0%{opacity:0;transform:translateY(24%) scale(.32) rotateX(-24deg)}25%{opacity:1}72%{opacity:1;transform:translateY(-13%) scale(1.48) rotateX(7deg) rotateZ(-5deg)}100%{opacity:1;transform:translateY(-8%) scale(1.26) rotateX(3deg)}}
+.vault-prank46.thrust46:not(.withdraw46) .vault-hand46{animation:vaultWag46 .42s .66s ease-in-out}
+@keyframes vaultWag46{25%{rotate:-9deg}75%{rotate:7deg}}
+.vault-prank46.withdraw46 .vault-arm46{animation:vaultWithdraw46 .4s ease-in forwards}
+@keyframes vaultWithdraw46{from{opacity:1;transform:translateY(-8%) scale(1.26)}to{opacity:0;transform:translateY(24%) scale(.2)}}
+.vault-caption46{position:absolute;z-index:7;left:5%;right:5%;bottom:max(7%,env(safe-area-inset-bottom));text-align:center;pointer-events:none;font:900 clamp(22px,6.8vmin,44px)/1 Arial,sans-serif;letter-spacing:-.045em;opacity:0;transform:translateY(10px) scale(.93);transition:opacity .16s,transform .2s}
+.vault-caption46.on{opacity:1;transform:none}
+@media(max-height:500px) and (orientation:landscape){.vault-caption46{bottom:4%;font-size:clamp(20px,7vh,34px)}}
+@media(prefers-reduced-motion:reduce){.vault-prank46.thrust46 .vault-arm46,.vault-prank46.withdraw46 .vault-arm46{animation-duration:.16s}.vault-hand46{animation:none!important}.vault-caption46{transition:none}}
 </style>
 </head>
 <body>
@@ -2327,7 +2344,7 @@ function safe(next){
   for(let i=0;i<4;i++)door.append(make('i','s-bolt'));
   for(let i=0;i<10;i++){const n=make('span','',`<i>${i}</i>`);n.style.transform=`rotate(${i*36}deg) translateY(calc(var(--R,50) * -1px))`;n.firstChild.style.transform=`rotate(${-i*36}deg)`;dial.append(n)}
   door.append(leds,ptr,dial,help,handle);
-  const g=make('div','s-gag'),{p,b}=prop(),cup=make('button','s-coffee coffee-choice','☕');
+  const g=make('div','s-gag safe-wait46'),{p,b}=prop(),cup=make('button','s-coffee coffee-choice','☕');
   cup.type='button';cup.disabled=true;cup.setAttribute('aria-label','Touch the coffee cup');
   const stain=make('i','coffee-stain'),plate=make('div','safe-rating','MINIMUM SECURITY · ★☆☆☆☆');inside.append(stain,plate);
   for(let i=0;i<2;i++){const s=make('i','s-steam');s.style.left=(8+i*9)+'px';s.style.top='-8px';s.style.animationDelay=(i*.9)+'s';cup.append(s)}
@@ -2359,7 +2376,14 @@ function safe(next){
     later(1080,()=>{vault.classList.add('unlatched');sfx('creak',.75);
       anim(door,[{transform:'rotateY(0)',opacity:1},{transform:'rotateY(-80deg)',opacity:1,offset:.75},{transform:'rotateY(-112deg)',opacity:0}],{duration:800,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
       later(reduced?160:800,()=>{door.style.display='none'})});
-    later(2050,()=>{S.thud(.08);setLine(msg,'Oh, come on.',{mood:'annoyed',voiceEvent:'safe'});cup.disabled=false;b.disabled=false;restart(b,'shiver');storyClick(b,()=>{b.disabled=true;cup.disabled=true;next()})});
+    later(1940,()=>{
+      const reveal=make('div','vault-prank46'),arm=make('div','vault-arm46'),hand=make('div','vault-hand46',middleHand46()),caption=make('div','vault-caption46','ALL FOR THIS?');
+      reveal.setAttribute('aria-label','A cartoon middle finger emerges from the safe');arm.append(hand);reveal.append(arm);vault.append(reveal);storyLayer.append(caption);
+      sfx('clunk',.22);later(180,()=>{reveal.classList.add('thrust46');sfx('fwip',.65)});
+      later(540,()=>{caption.classList.add('on');sfx('slam',.4)});
+      later(2050,()=>{reveal.classList.add('withdraw46');caption.classList.remove('on');sfx('fwip',.35)});
+      later(2490,()=>{reveal.remove();caption.remove();g.classList.remove('safe-wait46');S.thud(.08);setLine(msg,'Anyway. Coffee?',{mute:true});cup.disabled=false;b.disabled=false;restart(b,'shiver');storyClick(b,()=>{b.disabled=true;cup.disabled=true;next()})});
+    });
   }
   left.onclick=()=>turn(-1);right.onclick=()=>turn(1);ok.onclick=check;
   dial.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turn(e.key==='ArrowRight'?1:-1)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();check()}});
@@ -2456,27 +2480,30 @@ function breakReality(state){
   later(1850,()=>{cracks.remove();if(msg)setLine(msg,'',{mute:true});});
   later(2120,()=>falseFinale(p));
 }
-/* V0.8: a deliberately absurd fake ending. No additional spoken dialogue. */
+/* Back of a cartoon glove faces the visitor; the extended finger has a nail
+   and the folded fingers show knuckles, not palm creases. */
+function middleHand46(){return `<svg viewBox="0 0 200 240" role="img" aria-label="Back of a gloved hand showing the middle finger toward the viewer">
+<defs><linearGradient id="glove46" x1="0" x2="1" y1="0.15" y2="0.8"><stop stop-color="#fff"/><stop offset=".65" stop-color="#fff"/><stop offset="1" stop-color="#d4d1de"/></linearGradient></defs>
+<g stroke="#27222b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M66 233L63 198L137 190L151 231Z" fill="#e72b1e"/>
+<path d="M63 198Q41 188 32 160L21 130Q17 114 28 110Q38 105 50 120L53 125L49 98Q47 82 61 79Q74 76 79 90L82 107L81 35Q80 13 98 12Q118 11 119 35L119 108L124 87Q129 74 144 81Q155 87 153 103L159 98Q171 92 179 103Q187 113 181 131L174 157Q168 179 139 194L137 201Q95 215 63 198Z" fill="url(#glove46)"/>
+<path d="M89 36Q88 22 99 22Q110 23 111 37L110 48Q99 53 89 47Z" fill="#e6e3ec" stroke-width="2.8"/>
+<path d="M87 71Q100 76 113 70M88 79Q100 82 113 78" fill="none" stroke="#96919e" stroke-width="2.6"/>
+<path d="M54 100Q66 95 76 105M125 103Q137 95 150 106M155 121Q166 112 177 121" fill="none" stroke="#938e9d" stroke-width="3.2"/>
+<path d="M51 125Q61 113 75 119Q88 124 88 136Q83 147 69 143L57 140M88 136Q99 125 115 131Q126 137 123 149" fill="#f3f1f7" stroke-width="4"/>
+<path d="M59 159Q100 173 156 155M69 181Q104 192 137 178" stroke="#b1abb9" stroke-width="3" fill="none"/>
+<path d="M65 199Q102 211 137 201" fill="none"/>
+</g></svg>`;}
+/* The prank now belongs to the safe. After the fracture, retain the
+   false ending and buttonroll without repeating the middle finger. */
 function falseFinale(survivor=null){
   phase=4;stage.dataset.phase=4;
-  const{msg}=storyScene('false-finale','','',{mute:true});
+  const{msg,foot}=storyScene('false-finale','Website loading...','',{mute:true});
   replay.classList.remove('show');
   const p=survivor||prop().p;p.className='s-prop finale-survivor';p.style.cssText='';
-  if(p.getAnimations)p.getAnimations().forEach(a=>a.cancel());
-  const b=p.querySelector('.s-red');b.disabled=true;storyLayer.append(p);
-  const reveal=make('div','false-reveal');
-  const hand=make('div','false-hand','<svg viewBox="0 0 170 220" role="img" aria-label="Cartoon hand showing a middle finger"><path d="M47 151 C33 139 25 122 22 107 C19 93 26 84 36 88 L48 101 L48 82 Q48 68 61 68 Q69 68 72 77 L72 29 Q72 13 87 13 Q102 13 102 29 L102 77 Q109 64 121 72 Q130 77 130 91 Q140 80 150 88 Q157 94 156 112 L153 142 Q151 163 134 176 L133 200 Q92 212 56 200 L56 178 Q49 170 47 151Z" fill="#ffffff" stroke="#262222" stroke-width="5.5" stroke-linejoin="round"/><path d="M49 103 Q56 115 67 114 M72 78 L72 102 Q84 112 102 103 L102 78 M103 91 Q107 116 130 107 L130 91 M58 174 Q92 186 134 175" fill="none" stroke="#262222" stroke-width="4" stroke-linecap="round"/><path d="M56 178 L133 178 L133 200 Q93 214 56 200Z" fill="#ff1800" stroke="#262222" stroke-width="4"/></svg>');
-  const caption=make('div','false-caption',pick(['ALL FOR THIS?','WORTH THE WAIT?','THANKS FOR CLICKING.'])),pedestal=make('div','false-pedestal'),spot=make('div','false-spot');reveal.append(spot,pedestal,hand,caption);storyLayer.append(reveal);
-  // A short quiet beat, followed by a drumroll assembled from original sound effects.
-  later(350,()=>{
-    p.classList.add('false-anticipation');reveal.classList.add('waiting');
-    let elapsed=0;const beats=reduced?9:15;
-    for(let i=0;i<beats;i++){elapsed+=Math.max(58,138-i*5);later(elapsed,()=>sfx('rollHit',.38+i*.025))}
-    later(elapsed+100,()=>{
-      p.classList.remove('false-anticipation');p.classList.add('false-sidestep');reveal.classList.add('on');sfx('slam');sfx('pop');
-      later(reduced?1550:2180,()=>buttonRoll());
-    });
-  });
+  p.getAnimations?.().forEach(a=>a.cancel());p.querySelector('.s-red').disabled=true;storyLayer.append(p);
+  later(500,()=>{setLine(msg,'Just kidding.',{mute:true});sfx('nope');restart(p.querySelector('.s-red'),'hop')});
+  later(1050,buttonRoll);
 }
 function buttonRoll(){
   const{msg}=storyScene('buttonroll','','',{mute:true});replay.classList.remove('show');
