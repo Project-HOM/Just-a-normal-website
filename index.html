@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.50.0">
+<meta name="version" content="0.51.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -654,7 +654,7 @@ body.archive-mode{touch-action:pan-y}
 .ar-nav{display:flex;gap:6px;border-bottom:1px solid #353846;padding-bottom:7px}
 .archive-shell button{font:700 13px/1.3 Arial,sans-serif;color:inherit;cursor:pointer;border:1px solid #444858;background:#222633;border-radius:6px;padding:8px 12px;min-height:40px;touch-action:manipulation}
 .archive-shell button:focus-visible{outline:2px solid #7ef0b1}
-.ar-nav button{flex:1}.ar-nav button.selected{border-color:#7ef0b1;color:#7ef0b1;background:#172920}
+.ar-nav button{flex:1;min-width:0;padding-inline:5px}.live-count51:not(:empty){font:10px monospace;color:#7ef0b1}.live-feed51{margin-top:12px}.live-post51{border-bottom:1px solid #363946;padding:10px 0}.live-post51 strong{font:700 12px monospace;color:#a4f5c5}.live-post51 p{margin:5px 0;overflow-wrap:anywhere}.ar-content .ar-action+.ar-action{margin:5px 0 5px 6px}.ar-nav button.selected{border-color:#7ef0b1;color:#7ef0b1;background:#172920}
 .ar-content{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 3px;display:block}
 .ar-content h1{font-size:clamp(23px,6vmin,36px);letter-spacing:-.045em;line-height:1.08;margin:8px 0 12px}
 .ar-content p{margin:8px 0 14px;max-width:56ch}.ar-kicker,.ar-muted,.ar-foot{color:#a7aab9}
@@ -1027,6 +1027,45 @@ const store={
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
 function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal',roomGuest:'none',guestParcel:false,guestCode:false,roomRadio:false,roomBroadcast:false}}
+/* LIVING WORLD v0.51 — fictional character simulation. */
+function createSociety(world){
+ const people=[
+ ['red_button','Red','The button','Avoiding responsibility','Argues with Judge, trusts Tenant'],
+ ['cursor_tenant','Milo','Cursor resident','Trying to read','Protective of Kevin'],
+ ['customs_404','Zorb','Space customs','Checking manifests','Disputes Judge’s paperwork'],
+ ['legal_department','Judge','Court official','Filing an appeal','Frequently sues Red'],
+ ['resort_staff','Sunny','Resort manager','Counting towels','Owes Dot a delivery'],
+ ['hat_support','Hattie','Hat technician','Installing updates','Repairs Red’s hat'],
+ ['device_support','Byte','Device technician','Debugging a mouse','Consults Milo'],
+ ['lost_property','Dot','Courier','Sorting parcels','Delivers to everyone except the recipient'],
+ ['housing_admin','Mrs. Click','Housing administrator','Checking occupancy','Disapproves of Milo’s guests'],
+ ['clone_union','Copy 02','Clone representative','Checking membership','Insists Red is the duplicate'],
+ ['kevin','Kevin','Plant','Photosynthesizing','Lives with Milo'],
+ ['previous_owner','Nobody','Former resident','Location unknown','Knows more about the surface than anyone']
+ ].map(([id,name,role,activity,relationship])=>({id,name,role,activity,relationship}));
+ const scripts=[
+ {id:'rent',when:()=>true,lines:[['housing_admin','Milo, your apartment has moved 14 times today. Is this a mobile home?'],['cursor_tenant','The entire building is a mouse. Please update the form.'],['device_support','Have you tried turning the landlord off and on again?']]},
+ {id:'hat',when:s=>s.hatReturned||s.openingIncident==='hatUpdate',lines:[['hat_support','Red’s hat is back in circulation. Warranty status: emotionally complicated.'],['red_button','It is a hat. Stop giving it firmware.'],['clone_union','We would like sixteen hats, please.']]},
+ {id:'alien',when:s=>s.ufoExit==='operator',lines:[['customs_404','I have been ejected from my own spacecraft. This is a formal complaint.'],['housing_admin','Do you have proof of terrestrial residence?'],['cursor_tenant','There is room next to the plant. No spaceships indoors.']]},
+ {id:'court',when:s=>s.courtOutcome==='reversed',lines:[['legal_department','I would like to appeal the ruling made by me against me.'],['red_button','Objection. For no particular reason.'],['customs_404','The appeal form has been detained at customs.']]},
+ {id:'coffee',when:s=>s.coffee==='spilled',lines:[['cursor_tenant','There is coffee on the floor again. I live three scenes away. Explain.'],['resort_staff','We can offer a complimentary juice for twelve dollars.'],['lost_property','The floor has signed for the coffee.']]},
+ {id:'party',when:s=>s.resortParty||s.resortDrink||s.resortTowel,lines:[['resort_staff','The minibar, towel and travel desk have filed a joint complaint.'],['lost_property','One suitcase received. Contents: mostly vacation.'],['red_button','I would like a refund for my refund.']]},
+ {id:'plant',when:s=>s.plant>0,lines:[['kevin','🌱'],['cursor_tenant','Kevin has requested a window seat.'],['housing_admin','Plants are not authorized to hold tenancy agreements.']]},
+ {id:'case016',when:(s,c)=>c.some(x=>x.id==='016'&&x.status==='closed'),lines:[['lost_property','Room 016 delivery complete.'],['previous_owner','That was my room. It still is, depending on which side you are on.'],['device_support','Address exists twice. I am going to lunch.']]},
+ {id:'case404',when:(s,c)=>c.some(x=>x.id==='404'&&x.status==='closed'),lines:[['housing_admin','Temporary accommodation approved for one alien.'],['customs_404','Thank you. Please forward my spacecraft to this address.'],['cursor_tenant','NO SPACESHIPS.']]},
+ {id:'loop',when:s=>s.loop||s.mouseMouse,lines:[['device_support','There is a mouse inside the mouse. I have opened a support ticket inside the support ticket.'],['previous_owner','Stop counting the layers.'],['clone_union','Is there another union inside our union?']]},
+ {id:'union',when:()=>true,lines:[['clone_union','Meeting canceled. Everyone voted for themselves.'],['hat_support','Your hats are ready. Which one of you ordered them?'],['clone_union','Yes.']]},
+ {id:'quiet',when:()=>true,lines:[['previous_owner','Does anyone remember who opened this website first?'],['red_button','Not now. I am having a perfectly normal day.'],['cursor_tenant','Kevin remembers. Unfortunately Kevin cannot type.']]}
+ ];
+ const feed=[],used=new Set(),rapport=Object.create(null),replied=new Set();let active=null,step=0,clock=0,next=6,seq=0;
+ function publish(id,text,topic){const p=people.find(x=>x.id===id);if(!p)return;feed.push({id:++seq,actor:id,text,topic,at:clock});if(feed.length>60)feed.shift()}
+ function advance(seconds){if(!Number.isFinite(seconds)||seconds<=0)return false;clock+=Math.min(seconds,5);if(clock<next)return false;
+  if(!active){const available=scripts.filter(x=>!used.has(x.id)&&x.when(world.timeline,world.cases()));const urgent=available.find(x=>!['rent','union','quiet'].includes(x.id));active=urgent||available[0];step=0;if(!active){next=clock+12;return false}used.add(active.id)}
+  const [id,text]=active.lines[step++];publish(id,text,active.id);if(step>=active.lines.length){active=null;next=clock+11}else next=clock+5;return true;
+ }
+ function respond(id,kind){const p=people.find(x=>x.id===id);if(!p||!['help','question'].includes(kind)||replied.has(id))return false;replied.add(id);rapport[id]=kind==='help'?1:0;const lines={red_button:['Finally. A reasonable visitor.','No, I am not secretly another button.'],cursor_tenant:['Thank you. Kevin approves.','Please direct questions about the mouse to Byte.'],customs_404:['Your assistance has been stamped.','Your question is currently in orbit.'],legal_department:['You are now a voluntary witness.','Objection to the question.'],resort_staff:['Complimentary gratitude.','Please consult the minibar invoice.'],hat_support:['Your hat warranty has been extended by one feeling.','The hat does not need Wi-Fi.'],device_support:['Ticket marked helpful. This is unprecedented.','Please do not reboot the website while I am inside.'],lost_property:['I will deliver your thanks to the wrong address.','Everything eventually arrives somewhere.'],housing_admin:['Your cooperation is noted.','Please complete form CLICK-2.'],clone_union:['We unanimously thank you.','Which one of us are you asking?'],kevin:['🌿','🌱?'],previous_owner:['Remember Room 016.','Some questions are doors.']};publish(id,lines[id][kind==='help'?0:1],'visitor');return true}
+ return {advance,respond,feed:()=>feed.map(x=>({...x})),people:()=>people.map(p=>({...p,rapport:rapport[p.id]||0,replied:replied.has(p.id)})),clock:()=>clock};
+}
 /* WORLD ENGINE v0.50 — local event ledger and causal cases. */
 function createWorld(initial){
  const state={...initial}, events=[], decisions=Object.create(null); let scene='surface',seq=0;
@@ -1044,7 +1083,7 @@ function createWorld(initial){
  function resolve(id){const c=cases().find(x=>x.id===id);if(!c||c.status!=='ready')return false;decisions[id]=true;record('case',id,'ready','closed');return true}
  return {timeline,enter(name){if(scene!==name){const old=scene;scene=name;record('scene',name,old,name)}},cases,resolve,events:()=>events.map(e=>({...e})),summary:()=>({choices:events.filter(e=>e.kind==='choice').length,closed:cases().filter(c=>c.status==='closed').map(c=>c.id),cases:cases().length})};
 }
-let world=createWorld(freshTimeline()),timeline=world.timeline;
+let world=createWorld(freshTimeline()),timeline=world.timeline,society=createSociety(world);
 const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement',resortParty:'An all-inclusive incident',randomWorld:'A questionable travel agent',courtSwap:'Exhibit B',courtReverse:'Judge, jury and defendant',siteEntered:'Get cool with the button',ufoGravity:'Gravity not included',ufoOverride:'Definitely a human',ufoEject:'Wrong cargo',roomGuest:'An unexpected roommate',guestParcel:'Lost and found',guestCode:'Room 016',roomRadio:'Local frequency'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
@@ -2095,7 +2134,7 @@ function resize(){
   actor.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
 }
 function reset(){
-  rememberIncident();world=createWorld(freshTimeline());timeline=world.timeline;const entry=$('entry45');entry.classList.remove('denied45');entry.querySelector('strong').textContent='Press to enter.';entry.querySelector('span').textContent='● ACCESS LOCKED';truceOffer=false;truceUntil=0;hatHelpOffered=false;
+  rememberIncident();world=createWorld(freshTimeline());timeline=world.timeline;society=createSociety(world);const entry=$('entry45');entry.classList.remove('denied45');entry.querySelector('strong').textContent='Press to enter.';entry.querySelector('span').textContent='● ACCESS LOCKED';truceOffer=false;truceUntil=0;hatHelpOffered=false;
   endPaint();cancelPress();laterClear();voice.stop();audio.stopAll();fxClear();storyClear();
   phase=0;stage.dataset.phase=0;started=performance.now();prepareOpening(started);lock=0;pressAt=-1e5;pressId=null;pressDown=false;paintOn=false;painting=false;prev=null;brush=0;
   ctx.clearRect(0,0,W,H);Object.assign(pl,{x:W/2,y:H/2,has:false,lastInput:performance.now(),speed:0,taps:[],t:0});x=W/2;y=H/2;vx=vy=ax=ay=z=vz=0;man=null;slide=null;nextManAt=0;forceNext=null;energy=1;heat=0;annoy=0;
@@ -3200,12 +3239,12 @@ function cursorWorld(p){
   inspectProp(tenant,'Greet the resident',()=>{
     if(routine==='sleep'){wakeResident(true);return}
     timeline.knocks++;wakeResident(false);sfx('pop',.3);
-    const lines=['Hello. I pay absolutely no rent.','Please don’t move too fast.','No, I don’t know where the internet ends.','Are you still looking at me?'];
+    const lines=['I’m Milo. I pay absolutely no rent.','Mrs. Click says I should stop moving the apartment.','Ask Byte. I don’t know where the internet ends.','Are you still looking at me?'];
     note(lines[(timeline.knocks-1)%lines.length],2200);
     if(!reduced)anim(tenant,[{translate:'0 0'},{translate:'0 -8px'},{translate:'0 0'}],{duration:300});
   });
   const guestKind=timeline.ufoExit==='operator'?'alien':timeline.hatReturned?'hat':timeline.resortParty?'party':timeline.resortDrink?'invoice':'neighbor';
-  const guestLines={alien:['That is the alien we ejected!','He says he missed his stop.','He brought a very official complaint.'],hat:['Someone from the hat department.','Apparently they owe you a favor.','A spare hat. And a strange label.'],party:['The resort travel agent found us.','He wants his suitcase back.','Wrong suitcase. Obviously.'],invoice:['The minibar department found us.','Yes. The twelve-dollar juice.','They left a case instead of change.'],neighbor:['Oh. The neighbor is here.','He is borrowing some internet.','He left something behind.']};
+  const guestLines={alien:['Zorb! The alien we ejected!','He says he missed his stop.','He brought a very official complaint.'],hat:['Hattie from the hat department.','Apparently they owe you a favor.','A spare hat. And a strange label.'],party:['Sunny from the resort found us.','He wants his suitcase back.','Wrong suitcase. Obviously.'],invoice:['Sunny from the minibar department.','Yes. The twelve-dollar juice.','They left a case instead of change.'],neighbor:['Dot is here. The courier.','He is borrowing some internet.','He left something behind.']};
   function showGuest(){
     guestStage=1;timeline.roomGuest=guestKind;guest.dataset.kind=guestKind;house.classList.add('guest-wait48');
     if(open){guestAnnounced=true;note(guestLines[guestKind][0],2900);sfx('detent',.35);later(180,()=>{if(open&&!off&&life==='alive'&&guestStage===1)sfx('detent',.25)})}
@@ -3233,7 +3272,7 @@ function cursorWorld(p){
     if(radioOn&&worldAge>=radioAt&&open&&!beat&&now>=captionUntil&&now>=ringLock){
       radioAt=worldAge+rand(12000,18000);
       if(!timeline.roomBroadcast){timeline.roomBroadcast=true;note('RADIO: Lost property in room zero-one-six.',2900);sfx('blip',.3)}
-      else{note(pick(['RADIO: Today’s weather is mouse-shaped.','RADIO: Please stop moving the building.','RADIO: Traffic is normal on the left click.']),2600);sfx('tick',.2)}
+      else{note(pick(['SUNNY FM: Today’s weather is mouse-shaped.','MRS. CLICK: Please stop moving the building.','DOT FM: Traffic is normal on the left click.']),2600);sfx('tick',.2)}
       return true;
     }
     return false;
@@ -3627,12 +3666,12 @@ function archive(){
   phase=4;stage.dataset.phase=4;rememberIncident();
   const {msg,foot}=storyScene('archive');msg.remove();foot.remove();discover('archive');replay.classList.remove('show');
   storyLayer.classList.add('archive-layer');document.body.classList.add('archive-mode');
-  disposeScene=()=>document.body.classList.remove('archive-mode');
+  let societyTimer=0;disposeScene=()=>{clearInterval(societyTimer);document.body.classList.remove('archive-mode')};
   const shell=make('section','archive-shell');
-  shell.innerHTML='<header class="ar-head"><span class="ar-brand">N<span>Ø</span>RMAL<span class="ar-dot">.</span></span><span class="ar-status">● INTERNAL NETWORK</span></header><nav class="ar-nav" aria-label="Internal website"><button data-page="home">Home</button><button data-page="forum">Forum</button><button data-page="files">Files</button><button data-page="door">?</button></nav><main class="ar-content" aria-live="polite"></main><footer class="ar-foot"><span>FICTIONAL NETWORK · LOCAL SESSION</span><button class="ar-replay">Return to surface ↗</button></footer>';
+  shell.innerHTML='<header class="ar-head"><span class="ar-brand">N<span>Ø</span>RMAL<span class="ar-dot">.</span></span><span class="ar-status">● INTERNAL NETWORK</span></header><nav class="ar-nav" aria-label="Internal website"><button data-page="home">Home</button><button data-page="forum">Forum</button><button data-page="live">Live <span class="live-count51"></span></button><button data-page="files">Files</button><button data-page="door">?</button></nav><main class="ar-content" aria-live="polite"></main><footer class="ar-foot"><span>FICTIONAL NETWORK · LOCAL SESSION</span><button class="ar-replay">Return to surface ↗</button></footer>';
   storyLayer.append(shell);
   const content=shell.querySelector('.ar-content'),tabs=[...shell.querySelectorAll('[data-page]')];
-  let page='home',thread=null,seen=new Set(),doorOpen=false,denials=0,logoTaps=0,forumScroll=0;
+  let page='home',thread=null,seen=new Set(),doorOpen=false,denials=0,logoTaps=0,forumScroll=0,profile=null,readLive=0;
   const brand=shell.querySelector('.ar-brand');brand.setAttribute('role','button');brand.tabIndex=0;brand.setAttribute('aria-label','NØRMAL');
   function brandClick(){if(++logoTaps%3===0){discover('logo');audio.init();sfx('blip');go('anomalies')}}
   brand.onclick=brandClick;brand.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();brandClick()}};
@@ -3680,12 +3719,22 @@ function archive(){
       add('h1','',timeline.siteEntered?'You made it.':'Welcome back.');add('p','',timeline.siteEntered?'The button let you in. Welcome to the actual website.':'You found the other side of a perfectly normal website.');add('p','ar-muted','GET COOL WITH THE BUTTON.');
       add('div','ar-alert','NOTICE: '+(coffee?'One coffee-related incident has been attached to this session.':'No coffee-related incidents have been reported.'));
       add('p','ar-muted','There are three records that do not belong here. Find them.');
-      content.append(button('Open community forum →',()=>go('forum')));
+      content.append(button('Open community forum →',()=>go('forum')),button('Live community →',()=>go('live')));
     }else if(page==='forum'){
       add('small','ar-kicker','COMMUNITY / ARCHIVED DISCUSSIONS');
-      if(thread===null){add('h1','','Archived discussions');
+      if(thread===null){add('h1','','Archived discussions');content.append(button('View live conversations →',()=>go('live')));
         posts.forEach((post,i)=>{const b=button('',()=>{forumScroll=content.scrollTop;thread=i;seen.add(i);render()},'ar-thread');const a=make('strong','');a.textContent=post.title;const m=make('small','');m.textContent='@'+post.user+' · '+(seen.has(i)?'READ':'UNREAD');b.append(a,m);content.append(b)});
       }else{const post=posts[thread];add('h1','',post.title);add('small','ar-kicker','@'+post.user+' / fictional post');add('p','ar-message',post.body);const replies={cursor_tenant:'@housing_admin: No pets. Kevin is an exception.',customs_404:'@quality_control: Please attach the receipt.',previous_owner:'@cursor_tenant: Check the window.',clone_union:'@customs_404: This is not a duplicate account.',finger_department:'@observer_00: Request denied.'};if(replies[post.user])add('p','ar-reply',replies[post.user]);add('p','ar-muted','[This discussion has been archived.]');content.append(button('← All threads',()=>{thread=null;render();content.scrollTop=forumScroll}))}
+    }else if(page==='live'){
+      add('small','ar-kicker','COMMUNITY / LIVE NETWORK');
+      add('h1','','Meanwhile, elsewhere.');
+      add('p','ar-muted','The residents have their own lives. Leave this page open and see what happens.');
+      content.append(button('Meet the residents →',()=>go('people')));
+      add('div','live-feed51','');renderFeed();
+    }else if(page==='people'){
+      add('small','ar-kicker','INTERNAL DIRECTORY / RESIDENTS');
+      if(!profile){add('h1','','Who lives here?');society.people().forEach(p=>{const b=button('',()=>{profile=p.id;render()},'ar-thread');const a=make('strong',''),m=make('small','');a.textContent=p.name+' · '+p.role;m.textContent=p.activity;b.append(a,m);content.append(b)});content.append(button('← Live network',()=>go('live')))}
+      else{const p=society.people().find(x=>x.id===profile);add('h1','',p.name);add('p','',p.role+' · '+p.activity);add('p','ar-muted',p.relationship);if(!p.replied){content.append(button('Offer help',()=>{society.respond(p.id,'help');render();refreshBadge()}),button('Ask a question',()=>{society.respond(p.id,'question');render();refreshBadge()}))}else{const latest=society.feed().filter(x=>x.actor===p.id&&x.topic==='visitor').at(-1);if(latest)add('p','ar-reply',latest.text);add('p','ar-muted',p.rapport?'Your offer of help was noted.':'Your question was received.')}content.append(button('← All residents',()=>{profile=null;render()}))}
     }else if(page==='desk'){
       add('small','ar-kicker','INTERNAL SERVICES / INCIDENT DESK');
       add('h1','','Everything is connected.');
@@ -3717,7 +3766,10 @@ function archive(){
       else{add('h1','','You are not the first.');add('p','','The red button was never trying to escape you. It was trying to escape this place.');add('div','ar-alert','DIRECTORY 02 · CONNECTION ESTABLISHED');add('p','ar-muted','This is where the records stop. It doesn’t mean you found everything.');content.append(button('Inspect unindexed records',()=>go('anomalies')));}
     }
   }
-  function go(p){page=p;thread=null;storyName='archive-'+p;render();if(!reduced)anim(content,[{opacity:.55,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:160,easing:'ease-out'})}
+  function go(p){page=p;thread=null;profile=null;storyName='archive-'+p;render();if(!reduced)anim(content,[{opacity:.55,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:160,easing:'ease-out'})}
+  function refreshBadge(){const latest=society.feed().at(-1)?.id||0;const unread=Math.max(0,latest-readLive);shell.querySelector('.live-count51').textContent=page==='live'||!unread?'':String(Math.min(99,unread))}
+  function renderFeed(){const box=content.querySelector('.live-feed51');if(!box)return;const entries=society.feed();const existing=Number(box.dataset.last||0);if(!entries.length){if(!box.children.length)box.append(make('p','ar-muted','Connecting to residents…'));return}if(!existing)box.replaceChildren();const names=Object.fromEntries(society.people().map(p=>[p.id,p.name]));entries.filter(e=>e.id>existing).forEach(e=>{const row=make('article','live-post51');const h=make('strong',''),p=make('p','');h.textContent=names[e.actor]+' · '+e.topic;p.textContent=e.text;row.append(h,p);box.prepend(row)});while(box.children.length>60)box.lastElementChild.remove();box.dataset.last=String(entries.at(-1).id);readLive=entries.at(-1).id;refreshBadge()}
+  societyTimer=setInterval(()=>{if(document.hidden||!shell.isConnected)return;if(society.advance(1)){if(page==='live')renderFeed();refreshBadge()}},1000);
   tabs.forEach(t=>t.onclick=()=>{audio.init();sfx('tick');go(t.dataset.page)});
   shell.querySelector('.ar-replay').onclick=()=>reset();
   render();if(!reduced)anim(shell,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
@@ -3743,7 +3795,7 @@ if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,
   goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,archive,gateway:gateway45,start:startStory})[n]()},
   skipTo(n){const t=performance.now();lock=0;if(n>=1){firstClicks=1;hatShow(true)}},
-  get pl(){return pl},get world(){return world}};
+  get pl(){return pl},get world(){return world},get society(){return society}};
 })();
 </script>
 </body>

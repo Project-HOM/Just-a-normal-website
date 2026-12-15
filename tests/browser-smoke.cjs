@@ -136,6 +136,16 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
     await page.goto(url+'?preview='+hash.slice(1)+hash);
     await page.locator(selector).first().waitFor({state:'visible'});
    }
+   await page.goto(url+'#debug');
+   await page.evaluate(()=>window.__jnw.goto('archive'));
+   await page.getByRole('button',{name:'Live',exact:true}).click();
+   await page.locator('.live-post51').first().waitFor({timeout:15000});
+   await page.getByRole('button',{name:'Meet the residents →'}).click();
+   await page.getByRole('button',{name:/Kevin · Plant/}).click();
+   await page.getByRole('button',{name:'Offer help',exact:true}).click();
+   assert.equal(await page.locator('.ar-reply').textContent(),'🌿');
+   await page.evaluate(()=>window.__jnw.reset());
+   assert.equal(await page.evaluate(()=>window.__jnw.society.feed().length),0);
    assert.deepEqual(errors,[],JSON.stringify({viewport,errors}));
    await context.close();
    console.log('PASS',viewport);
