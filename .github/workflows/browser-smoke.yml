@@ -1,0 +1,22 @@
+name: Browser smoke tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - tests/browser-smoke.cjs
+      - .github/workflows/browser-smoke.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - run: node tests/browser-smoke.cjs
