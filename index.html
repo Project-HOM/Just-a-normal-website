@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.40.0">
+<meta name="description" content="Get cool with the button.">
+<meta name="version" content="0.41.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -850,6 +851,9 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .wave-break40 .resort-foam40{animation:resortWave40 1.2s ease-in-out forwards}
 @keyframes resortWave40{0%{opacity:0;transform:translateY(-90%) scaleY(.1)}25%{opacity:.9;transform:translateY(-25%) scaleY(.85)}58%{opacity:.8;transform:translateY(18%) scaleY(1)}100%{opacity:0;transform:translateY(48%) scaleY(.22)}}
 @media(prefers-reduced-motion:reduce){.resort40 .s-red.resort-hot40{animation:none!important}.wave-break40 .resort-foam40{animation-duration:.16s}.resort40 .towel-gone40,.resort-puddle40{transition:none}}
+/* 0.41 — the button can be carried, not just pressed */
+#actor.carried41 #holdRing{opacity:0}
+#actor.carried41 #hit{cursor:grabbing}
 </style>
 </head>
 <body>
@@ -895,9 +899,9 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none'}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false}}
 let timeline=freshTimeline();
-const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation'};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
 function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
@@ -1182,7 +1186,7 @@ const voice=(()=>{
 
 /* ───────────── 3 · CHARACTER ───────────── */
 let W=0,H=0,dpr=1,phase=0,x=0,y=0,vx=0,vy=0,z=0,vz=0,ax=0,ay=0,lastX=0,lastY=0;
-let started=0,lock=0,pressAt=-1e5,pressId=null,pressDown=false,last=0,raf=0;
+let started=0,lock=0,pressAt=-1e5,pressId=null,pressDown=false,last=0,raf=0,pressGesture=null;
 let paintOn=false,painting=false,prev=null,brush=0,shade=[255,255,255],desiredShade=[255,255,255],sampleAt=0,shadeChange=0;
 let tx=0,ty=0,turnAt=0,stride=0,lastDust=0,runStyle=0,runFactor=1,runOrigin=0;
 let energy=1,heat=0,annoy=0,mood='relaxed',moodUntil=0,lastSpeak=-1e5,lastRest=0,lastSlow=0,lastTap=0;
@@ -1813,7 +1817,7 @@ function advance(t){
     phaseTo(1,t);slideClicks=0;const q=bounds(),dir=openingSide;
     startSlide(t,[clamp(x+dir*Math.max(108,W*rand(.25,.33)*openingProfiles[opening].escape),q.l,q.r),clamp(y+(Math.random()-.5)*Math.min(H*.28,115),q.t,q.b)]);
     lock=t+620;
-    say('Oh no!',{prio:3,mood:'panicked',voiceEvent:'surprise'});
+    say(timeline.buttonHold?'Wait. We were getting along!':timeline.buttonCarry?'I can move myself!':'Oh no!',{prio:3,mood:'panicked',voiceEvent:'surprise'});
   }
   else if(phase===1){
     if(slideClicks++<1){
@@ -1862,18 +1866,34 @@ function enterStory(t){
 function pressSound(){if(rare('squeak',.02))sfx('squeak');else sfx('down')}
 function pressStart(id){
   if(phase===4||performance.now()<lock||pressDown||painting)return false;
-  pressDown=true;pressId=id;pressAt=performance.now();holdReady=false;heldDepth=0;actor.classList.remove('hold-ready','holding');pressSound();if(!reduced)sqS.kick(-1.3);return true;
+  pressDown=true;pressId=id;pressAt=performance.now();pressGesture=phase===0&&firstClicks>0?{px:pl.x,py:pl.y,x,y,dragged:false}:null;holdReady=false;heldDepth=0;actor.classList.remove('hold-ready','holding');pressSound();if(!reduced)sqS.kick(-1.3);return true;
 }
 function release(){
-  if(!pressDown)return;const now=performance.now(),held=Math.max(0,now-pressAt);recordPress(now,held);releaseDepth=Math.max(heldDepth,5);pressDown=false;pressId=null;actor.classList.remove('holding','hold-ready');sfx('up');if(!reduced)sqS.kick(.85+Math.min(.7,held/1500));advance(now);
+  if(!pressDown)return;const now=performance.now(),held=Math.max(0,now-pressAt),gesture=pressGesture;recordPress(now,held);releaseDepth=Math.max(heldDepth,5);pressDown=false;pressId=null;pressGesture=null;actor.classList.remove('holding','hold-ready','carried41');sfx('up');if(!reduced)sqS.kick(.85+Math.min(.7,held/1500));
+  if(phase===0&&firstClicks>0&&gesture){
+    if(gesture.dragged&&!timeline.buttonCarry){
+      timeline.buttonCarry=true;discover('buttonCarry');lock=now+800;say(pick(['I have legs, you know.','Five stars for the ride.','Please do not fold me.']),{prio:3,mood:'annoyed'});if(!reduced){vz=155;sqS.kick(1.6)}sfx('boing',.4);return;
+    }
+    if(!gesture.dragged&&held>=1100&&!timeline.buttonHold){
+      timeline.buttonHold=true;discover('buttonHold');lock=now+850;say(pick(['Was that a hug?','Okay. That was surprisingly nice.','We are not doing this in public.']),{prio:3,mood:'relaxed'});fx('txt',x+28,y-50,{txt:'♥',dy:-30,d:1.2});sfx('sparkle',.35);return;
+    }
+  }
+  advance(now);
 }
+addEventListener('pointermove',e=>{
+  if(!pressDown||e.pointerId!==pressId||!pressGesture||phase!==0||timeline.buttonCarry)return;
+  const g=pressGesture,dx=e.clientX-g.px,dy=e.clientY-g.py;
+  if(!g.dragged&&Math.hypot(dx,dy)<32)return;
+  if(!g.dragged){g.dragged=true;actor.classList.add('carried41');sfx('fwip',.35)}
+  const q=bounds();x=clamp(g.x+dx,q.l,q.r);y=clamp(g.y+dy,q.t,q.b);
+},{passive:true});
 hit.addEventListener('pointerdown',e=>{
   audio.init();watchMove(e);
   if(!pressStart(e.pointerId))return;
   e.preventDefault();e.stopPropagation();try{hit.setPointerCapture(e.pointerId)}catch{}
 });
 addEventListener('pointerup',e=>{if(pressDown&&e.pointerId===pressId)release()});
-function cancelPress(e){if(!pressDown||(e&&e.pointerId!==pressId))return;releaseDepth=heldDepth;pressDown=false;pressId=null;actor.classList.remove('holding','hold-ready');pressAt=performance.now()}
+function cancelPress(e){if(!pressDown||(e&&e.pointerId!==pressId))return;releaseDepth=heldDepth;pressDown=false;pressId=null;pressGesture=null;actor.classList.remove('holding','hold-ready','carried41');pressAt=performance.now()}
 addEventListener('pointercancel',cancelPress);hit.addEventListener('lostpointercapture',cancelPress);addEventListener('blur',()=>{cancelPress();endPaint()});
 hit.addEventListener('click',e=>{if(e.detail!==0||performance.now()<lock||phase===4||pressDown)return;audio.init();recordPress(performance.now());releaseDepth=10;sfx('down');sfx('up');advance(performance.now())});
 /* near taps count: a generous touch radius keeps the chase fair on a phone */
@@ -2592,7 +2612,7 @@ function afterFalseSurface(t,skipSwap=false){
     later(100,round);
   }
   function gift(friend,score){
-    box.classList.remove('duel');friend.remove();score.remove();foe.remove();move(p,50,53,0,520,1.08);line(timeline.refusals>=3?'Eventually. Thank you.':behaviorLine('Thank you.',{rapid:'You finally clicked the right thing.',patient:'Thank you for staying.'}));
+    box.classList.remove('duel');friend.remove();score.remove();foe.remove();move(p,50,53,0,520,1.08);line(timeline.refusals>=3?'Eventually. Thank you.':timeline.buttonHold?'Maybe we are cool after all.':timeline.buttonCarry?'My personal chauffeur. Thank you.':behaviorLine('Thank you.',{rapid:'You finally clicked the right thing.',patient:'Thank you for staying.'}));
     later(660,()=>{
       const key=make('div','ef-gift',`<svg viewBox="0 0 124 72" fill="#ffcf39" stroke="#26202c" stroke-width="4" stroke-linejoin="round"><g transform="rotate(-16 62 36)"><path d="M56 27H114V56H102V44H92V52H81V44H56A25 25 0 1 1 56 27Z"/><circle cx="31" cy="35" r="10" fill="white"/><path d="M65 33H107" stroke="#fff1a7" stroke-linecap="round"/></g></svg>`);
       box.append(key);sfx('sparkle');jump();line('This is yours.');
@@ -3335,6 +3355,7 @@ function archive(){
   if(timeline.openingIncident==='hatUpdate')posts.push({user:'hat_support',title:'Version 101%',body:'The installer exceeded 100%. The hat is technically more hat than expected.'});
   if(timeline.courtWitness)posts.push({user:'legal_department',title:'Conflict of interests',body:'The judge, plaintiff and witness were all the same button. Somehow there were three invoices.'});
   if(timeline.mouseMouse)posts.push({user:'device_support',title:'Mouse recursion',body:'The mouse requested a mouse of its own. We cannot approve a third mouse.'});
+  if(timeline.buttonHold||timeline.buttonCarry)posts.push({user:'red_button',title:'About our first meeting',body:timeline.buttonHold&&timeline.buttonCarry?'I was hugged and carried around. Still not sure what to make of it.':timeline.buttonHold?'Someone held the button for a surprisingly long time. Not a complaint, for once.':'Someone picked me up. I am a button, not luggage.'});
   if(timeline.roomQuiet)posts.push({user:'cursor_tenant',title:'An unusually quiet afternoon',body:'Someone stayed. Did not touch anything. I almost finished my book. Five stars.'});
   if(timeline.resortExit!=='none')posts.push({user:'resort_staff',title:'Checkout incident report',body:({towel:'The guest was launched by a towel. Towels are no longer complimentary.',wave:'A wave entered the resort without a reservation. The guest has been relocated.',drink:'A juice was spilled. The guest disputes the twelve-dollar charge.',eclipse:'A guest requested a refund for the missing sun.',shade:'The guest filed a complaint about the umbrella.',checkout:'A guest was disturbed twice and checked out early.'})[timeline.resortExit]});
   if(timeline.beachVisitor)posts.push({user:'resort_staff',title:'Lost property: one seagull',body:'Please return the bird. It is not included in the holiday package.'});
@@ -3358,7 +3379,7 @@ function archive(){
       content.append(button('Return to directory',()=>go('home')));
     }else if(page==='home'){
       add('small','ar-kicker','DIRECTORY / 000');
-      add('h1','','Welcome back.');add('p','','You found the other side of a perfectly normal website.');
+      add('h1','','Welcome back.');add('p','','You found the other side of a perfectly normal website.');add('p','ar-muted','GET COOL WITH THE BUTTON.');
       add('div','ar-alert','NOTICE: '+(coffee?'One coffee-related incident has been attached to this session.':'No coffee-related incidents have been reported.'));
       add('p','ar-muted','There are three records that do not belong here. Find them.');
       content.append(button('Open community forum →',()=>go('forum')));
