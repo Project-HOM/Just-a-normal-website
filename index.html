@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.59.0">
+<meta name="version" content="0.60.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -986,6 +986,14 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 @keyframes belt59{to{background-position:33px 0}}@keyframes worker59{50%{rotate:-7deg}}@keyframes echoDrop59{from{translate:0 -28px;opacity:0}to{translate:0 0;opacity:1}}
 @media(max-height:500px){.continuity59{gap:4px}.continuity-belt59{height:clamp(100px,32vh,145px)}.continuity-item59{width:44px;height:44px;font-size:23px}.continuity-worker59{height:44px}.continuity-label59{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.continuity59 *,.echo-prop59,.portal-window59,.nested-ghost59{animation:none!important;transition:none!important}}
+/* v0.60 — physical scene transitions, kept short and local to storyLayer. */
+.reality60{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:#fff;isolation:isolate;perspective:700px}.reality-sheet60{position:absolute;inset:10% 12%;display:grid;place-items:center;border:1px solid #e3e3e5;border-radius:4px;background:#fff;box-shadow:0 6px 25px #0000000c;transform-origin:center;transition:transform .75s cubic-bezier(.23,.75,.3,1),opacity .5s;z-index:2;backface-visibility:visible}.reality-sheet60 .s-prop{width:min(20vw,92px);transition:transform .5s}.reality-mark60{position:absolute;top:7%;left:5%;font:700 10px monospace;color:#999;letter-spacing:.08em}.reality-caption60{position:absolute;bottom:9%;left:5%;right:5%;z-index:7;margin:0;text-align:center;color:#444;font:700 clamp(12px,2.4vmin,16px)/1.3 Arial}.reality-fix60{position:absolute;right:4%;bottom:18%;z-index:8;width:44px;height:44px;background:white;border:1px solid #ccc;border-radius:50%;font:bold 23px Arial;color:#444;cursor:pointer}.reality-fix60:disabled{opacity:.5}.reality-assisted60 .reality-sheet60{outline:2px solid #b2d8be}
+.reality-fold60.reality-act60 .reality-sheet60{transform:rotateX(58deg) rotateZ(-14deg) scale(.74);box-shadow:0 18px 22px #0002}.reality-wrongside60.reality-act60 .reality-sheet60{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#f6f6f6 0 15px,#fff 15px 30px)}.reality-wrongside60 .reality-mark60{backface-visibility:hidden}.reality-depth60.reality-act60 .reality-sheet60{transform:translate(24%,-18%) rotate(9deg) scale(.64)}.reality-below60{position:absolute;inset:13% 18%;background:#dddfe3;border:2px solid #92949e;display:grid;place-content:center;gap:14px;text-align:center;font:700 12px monospace;box-shadow:inset 0 0 16px #7775}.reality-gravity60.reality-act60 .reality-sheet60{transform:rotate(83deg) scale(.83)}.reality-loose60{position:absolute;left:calc(12% + var(--n)*16%);top:22%;font:bold 22px monospace;color:#777;transition:translate .65s,rotate .65s}.reality-act60 .reality-loose60{translate:0 72px;rotate:calc(var(--n)*22deg)}.reality-worker60{position:absolute;z-index:4;left:-15%;bottom:28%;width:48px;height:68px;border:2px solid #72818b;border-radius:18px 18px 7px 7px;background:#a6bac5;transition:left .7s}.reality-worker60 i{position:absolute;top:-10px;left:-5px;right:-5px;height:15px;background:#f0c450;border-radius:14px 14px 3px 3px;border:1px solid #9a7e37}.reality-worker60 span{position:absolute;right:-28px;top:25px;color:#666;font-size:26px}.reality-worker60 b{position:absolute;right:-16px;top:-22px;color:#555}.reality-act60 .reality-worker60{left:32%}.reality-maintenance60.reality-act60 .reality-sheet60{transform:translateX(10%) rotate(5deg)}.reality-creature60{position:absolute;right:-30%;bottom:22%;width:min(34vw,150px);z-index:4;transition:right .7s,rotate .6s}.reality-creature60 svg{width:100%;display:block}.reality-act60 .reality-creature60{right:12%;rotate:-10deg}.reality-hitchhiker60.reality-act60 .reality-sheet60 .s-prop{transform:translateX(-35px) rotate(-8deg)}.reality-trail60{position:absolute;z-index:4;top:22%;right:17%;font:800 15px monospace;color:#797986;opacity:0;transition:opacity .4s}.reality-rewind60.reality-act60 .reality-trail60{opacity:1}.reality-rewind60.reality-act60 .s-prop{animation:rewind60 .7s ease-in-out 2}.reality-water60{position:absolute;z-index:5;bottom:-45%;height:43%;width:100%;background:#a2d4e5ac;transition:bottom .65s;overflow:hidden;border-radius:45% 45% 0 0}.reality-water60 span{position:absolute;left:45%;top:20%;font-size:27px;color:#d97f42}.reality-leak60.reality-act60 .reality-water60{bottom:0}.reality-repair60 .reality-sheet60{transform:none!important;opacity:1}.reality-repair60 .reality-worker60{left:110%}.reality-repair60 .reality-creature60{right:110%}.reality-repair60 .reality-water60{bottom:-45%}.reality-repair60 .reality-loose60{translate:0 0;rotate:0deg}.reality-repair60 .reality-trail60{opacity:0}.reality-repair60 .s-prop{transform:none!important;animation:none!important}
+@keyframes rewind60{0%,100%{translate:0 0}50%{translate:-60px 5px;rotate:-18deg}}
+.adv-arrive60 .adv-stage57{animation:advArrive60 .48s cubic-bezier(.15,.7,.25,1.1) both}.hole-hand60{position:absolute;z-index:4;left:52%;top:40%;font-size:36px;animation:holeGrab60 .8s both;pointer-events:none}.hole-grab60{animation-duration:1.9s}.drill-dust60{position:absolute;z-index:4;left:49%;top:43%;width:7px;height:7px;border-radius:2px;background:#b8a99d;pointer-events:none;animation:drillDust60 .7s both}.drain-swirl60{position:absolute;bottom:6%;right:9%;font-size:40px;color:#5a9fb5;animation:drain60 .8s both;pointer-events:none}.parcel-star60{position:absolute;top:-27%;left:45%;color:#e8bc5c;font-size:26px;animation:parcelStar60 .8s both;z-index:5;pointer-events:none}.draw-creature60 .draw-result57{animation:draw57 .65s forwards,creatureWalk60 .5s .65s both;transform-box:fill-box;transform-origin:center}.draw-door60 .draw-result57{animation:draw57 .65s forwards,doorGlow60 .45s .65s both}.night-eyes60{position:absolute;left:35%;top:38%;color:#e5efcc;font:bold 24px monospace;opacity:0;transition:opacity .5s;pointer-events:none}.night-closed57 .night-eyes60{opacity:1;animation:eyeBlink60 2s infinite}
+@keyframes advArrive60{from{transform:scale(.92) translateY(9px);opacity:.2}to{transform:none;opacity:1}}@keyframes holeGrab60{0%,100%{scale:0;rotate:18deg}45%{scale:1;translate:-22px 0}}@keyframes drillDust60{to{translate:calc((var(--n) - 3)*19px) calc(48px - var(--n)*8px);rotate:110deg;opacity:0}}@keyframes drain60{to{rotate:300deg;scale:.1;opacity:0}}@keyframes parcelStar60{to{translate:12px -40px;rotate:70deg;opacity:0}}@keyframes creatureWalk60{to{translate:18px -8px;rotate:6deg}}@keyframes doorGlow60{50%{stroke:#5fba82;stroke-width:6}}@keyframes eyeBlink60{45%,55%{scale:1 1}50%{scale:1 .1}}
+@media(max-height:500px){.reality-caption60{bottom:7%}.reality-fix60{width:36px;height:36px;bottom:18%}.reality-worker60{height:45px;width:34px}.reality-sheet60{inset:8% 15% 16%}}
+@media(prefers-reduced-motion:reduce){.reality60 *,.adv-arrive60 .adv-stage57,.hole-hand60,.drill-dust60,.drain-swirl60,.parcel-star60,.night-eyes60{animation:none!important;transition:none!important}.draw-creature60 .draw-result57,.draw-door60 .draw-result57{animation:none!important;stroke-dashoffset:0}}
 /* 0.48 — autonomous room events, returning characters and fair clue chain */
 .house .room-guest48,.house .room-case48,.house .guest-visor48,.house .guest-hat48,.house .case-code48,.house .radio-notes48{display:none}
 .house.guest-wait48 .room-guest48,.house.guest-in48 .room-guest48{display:block}
@@ -1066,7 +1074,7 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal',roomGuest:'none',guestParcel:false,guestCode:false,roomRadio:false,roomBroadcast:false,adventureOne:'none',adventureTwo:'none',gravityFixed:false,holeRecovered:false,constructionPath:'none',cleanerChoice:'none',railTicket:false,floodKey:false,deliveryChoice:'none',timeChoice:'none',drawingChoice:'none',nightChoice:'none',portalDimension:'none',portalChoice:'none',portalGuest:false,continuityItem:'none',continuityResult:'none',portalNested:false,callbackSeen:false}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal',roomGuest:'none',guestParcel:false,guestCode:false,roomRadio:false,roomBroadcast:false,adventureOne:'none',adventureTwo:'none',gravityFixed:false,holeRecovered:false,constructionPath:'none',cleanerChoice:'none',railTicket:false,floodKey:false,deliveryChoice:'none',timeChoice:'none',drawingChoice:'none',nightChoice:'none',portalDimension:'none',portalChoice:'none',portalGuest:false,continuityItem:'none',continuityResult:'none',portalNested:false,callbackSeen:false,realityIncident:'none',realityIntervened:false}}
 /* WORLD ENGINE v0.50 — local event ledger and causal cases. */
 function createWorld(initial){
  const state={...initial}, events=[], decisions=Object.create(null); let scene='surface',seq=0;
@@ -3791,7 +3799,7 @@ function adventure57(kind,next){
  }[kind];if(!cfg){next();return}
  const {msg,foot}=storyScene('adventure-'+kind,cfg[0],cfg[1],{mute:true});
  const scene=make('section','adventure57 adv-'+kind+'57'),stage_=make('div','adv-stage57'),controls=make('div','adv-controls57'),caption=make('p','adv-caption57');caption.setAttribute('role','status');
- scene.dataset.adventure=kind;scene.append(stage_,caption,controls);storyLayer.append(scene);
+ scene.dataset.adventure=kind;scene.append(stage_,caption,controls);storyLayer.append(scene);scene.classList.add('adv-arrive60');
  let finished=false;function label(t){caption.textContent=t}
  function control(t,fn){const b=make('button','adv-action57');b.type='button';b.textContent=t;storyClick(b,()=>{if(!finished)fn()});controls.append(b);return b}
  function clear(){controls.replaceChildren()}
@@ -3804,11 +3812,11 @@ function adventure57(kind,next){
  }else if(kind==='hole'){
   const hole=figure('hole57','<i></i><i></i><i></i>'),page=figure('hole-page57','<b>PAGE 01</b><small>Perfectly normal.</small>');label('The page is slipping into the hole.');
   const {p,b}=prop();b.disabled=true;stage_.append(p);p.classList.add('hole-red57');let step=0;
-  control('Pull the page back',()=>{step++;page.style.setProperty('--pull',String(step));sfx('fwip',.35);if(step===1){label('Something is pulling from the other side.');setLine(msg,'It has hands?!',{mute:true})}else{hole.classList.add('sealed57');timeline.holeRecovered=true;finish('The hole has been politely closed.')}});
+  control('Pull the page back',()=>{step++;page.style.setProperty('--pull',String(step));sfx('fwip',.35);if(step===1){hole.classList.add('hole-grab60');const hand=make('span','hole-hand60','✋');stage_.append(hand);later(800,()=>hand.remove());label('Something is pulling from the other side.');setLine(msg,'It has hands?!',{mute:true})}else{hole.classList.add('sealed57');timeline.holeRecovered=true;finish('The hole has been politely closed.')}});
  }else if(kind==='construction'){
   const wall=figure('build-wall57','<div class="build-bricks57"></div><div class="build-hole57">?</div>'),crew=figure('build-crew57','<i></i><b>!</b>');figure('build-tape57','CAUTION · WEBSITE WORKS');
   label('The drill is pointing at the wrong wall.');let step=0;
-  function reveal(){wall.classList.add('drilled57');crew.classList.add('crew-jump57');sfx('clunk',.35);clear();label('There is a tiny tunnel behind the wall.');control('Look inside',()=>{timeline.constructionPath='tunnel';wall.querySelector('.build-hole57').textContent='🚪';finish('There was a door behind the page.')});control('Patch the hole',()=>{timeline.constructionPath='patched';wall.classList.remove('drilled57');finish('Nobody will notice. Probably.')})}
+  function reveal(){wall.classList.add('drilled57');for(let i=0;i<7;i++){const dust=make('i','drill-dust60');dust.style.setProperty('--n',i);stage_.append(dust);later(850,()=>dust.remove())}crew.classList.add('crew-jump57');sfx('clunk',.35);clear();label('There is a tiny tunnel behind the wall.');control('Look inside',()=>{timeline.constructionPath='tunnel';wall.querySelector('.build-hole57').textContent='🚪';finish('There was a door behind the page.')});control('Patch the hole',()=>{timeline.constructionPath='patched';wall.classList.remove('drilled57');finish('Nobody will notice. Probably.')})}
   control('Switch on the drill',()=>{if(!step++){crew.classList.add('crew-drill57');label('That does not sound right.');sfx('motor',.3);later(650,reveal)}});
  }else if(kind==='cleaner'){
   const wall=figure('clean-wall57','<div class="old-web57"><b>My Homepage</b><span>Under construction...</span><span>Visitor counter: 000001</span></div><div class="white-coat57"></div>'),mop=figure('mop57','<i></i>');label('Walter has started cleaning the background.');
@@ -3819,22 +3827,22 @@ function adventure57(kind,next){
   control('Train to Nowhere',()=>ride('Nowhere'));control('Train to Somewhere',()=>ride('Somewhere'));
  }else if(kind==='flood'){
   const tank=figure('flood-tank57','<div class="water57"></div><span class="fish57">◀•</span><span class="flood-key57">⚿</span><span class="drain57">◎</span>');label('There is a key attached to the fish.');
-  control('Catch the key',()=>{timeline.floodKey=true;tank.classList.add('key-caught57');clear();sfx('plop',.25);label('The fish has surrendered the key.');control('Open the drain',()=>{tank.classList.add('drained57');sfx('fwip',.35);finish('The fish has requested a refund.')})});
+  control('Catch the key',()=>{timeline.floodKey=true;tank.classList.add('key-caught57');clear();sfx('plop',.25);label('The fish has surrendered the key.');control('Open the drain',()=>{tank.classList.add('drained57');const swirl=make('span','drain-swirl60','◉');tank.append(swirl);sfx('fwip',.35);finish('The fish has requested a refund.')})});
  }else if(kind==='delivery'){
   const parcel=figure('parcel57','<div class="parcel-lid57"></div><div class="parcel-body57"><span>FRAGILE</span></div><div class="parcel-world57"><span>☀</span><b>⌂</b><i>•</i><small>POPULATION: 1</small></div>');label('The package is making very small noises.');
-  control('Open package',()=>{parcel.classList.add('parcel-open57');sfx('unfold');clear();label('A miniature world. The resident looks annoyed.');control('Leave the lid open',()=>{timeline.deliveryChoice='open';finish('The resident has finally got daylight.')});control('Close the lid',()=>{timeline.deliveryChoice='closed';parcel.classList.remove('parcel-open57');finish('The package has gone back to sleep.')})});
+  control('Open package',()=>{parcel.classList.add('parcel-open57');const star=make('i','parcel-star60','✦');parcel.append(star);later(850,()=>star.remove());sfx('unfold');clear();label('A miniature world. The resident looks annoyed.');control('Leave the lid open',()=>{timeline.deliveryChoice='open';finish('The resident has finally got daylight.')});control('Close the lid',()=>{timeline.deliveryChoice='closed';parcel.classList.remove('parcel-open57');finish('The package has gone back to sleep.')})});
  }else if(kind==='time'){
   const clock=figure('clock57','<i></i><b></b><span>12</span>'),ball=figure('time-ball57','');label('One moment ago: nothing happened.');
   control('Rewind time',()=>{clock.classList.add('rewind57');ball.classList.add('rewind57');sfx('fwip',.35);clear();label('The last few seconds are playing backwards.');setLine(msg,'Wait. I remember this.',{mute:true});control('Let time continue',()=>{timeline.timeChoice='rewound';clock.classList.remove('rewind57');ball.classList.remove('rewind57');finish('Déjà vu. Again.')})});
  }else if(kind==='illustrator'){
   const canvas=figure('drawing57','<svg viewBox="0 0 200 110" aria-hidden="true"><path class="draw-path57" d="M25 92 Q50 15 100 48 T175 92" fill="none" stroke="#262626" stroke-width="3" stroke-linecap="round"/><path class="draw-result57" d="" fill="none" stroke="#292929" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="pencil57">✎</span>');
   label('The drawing is unfinished.');
-  function draw(choice,d){timeline.drawingChoice=choice;canvas.querySelector('.draw-result57').setAttribute('d',d);canvas.classList.add('drawn57');sfx('tick',.25);finish(choice==='door'?'The drawing has become an actual door.':'The drawing has started walking.')}
+  function draw(choice,d){timeline.drawingChoice=choice;canvas.querySelector('.draw-result57').setAttribute('d',d);canvas.classList.add('drawn57');canvas.classList.add(choice==='door'?'draw-door60':'draw-creature60');sfx('tick',.25);finish(choice==='door'?'The drawing has become an actual door.':'The drawing has started walking.')}
   control('Draw a door',()=>draw('door','M77 91 V27 H124 V91 Z M113 61 H115'));control('Draw a creature',()=>draw('creature','M73 80 Q45 30 100 27 Q155 30 127 80 L145 95 M73 80 L55 95 M90 50 H91 M112 50 H113'));
  }else{
   const office=figure('night-office57','<div class="night-window57"><i></i><i></i><i></i></div><span class="night-sign57">OPEN</span><div class="night-desk57"></div>');const {p,b}=prop();b.disabled=true;office.append(p);
   label('The staff are getting ready to go home.');
-  control('Stay after closing',()=>{office.classList.add('night-closed57');office.querySelector('.night-sign57').textContent='CLOSED';sfx('switchFlip',.4);clear();label('Someone is still working in the dark.');control('Turn on the light',()=>{timeline.nightChoice='stayed';office.classList.remove('night-closed57');finish('Oh. You were not supposed to be here.')})});
+  control('Stay after closing',()=>{office.classList.add('night-closed57');const eyes=make('span','night-eyes60','• •');office.append(eyes);office.querySelector('.night-sign57').textContent='CLOSED';sfx('switchFlip',.4);clear();label('Someone is still working in the dark.');control('Turn on the light',()=>{timeline.nightChoice='stayed';office.classList.remove('night-closed57');finish('Oh. You were not supposed to be here.')})});
   control('Good night',()=>{timeline.nightChoice='left';office.classList.add('night-closed57');finish('See you tomorrow. Probably.')});
  }
 }
@@ -3920,6 +3928,44 @@ function echoProp59(place,container,msg){
  const echo=make('button','echo-prop59');echo.type='button';echo.textContent=item.icon;echo.title=item.name;echo.setAttribute('aria-label','Inspect misplaced '+item.name);echo.dataset.place=place;container.append(echo);
  storyClick(echo,()=>{if(echo.disabled)return;echo.disabled=true;timeline.callbackSeen=true;echo.classList.add('echo-taken59');setLine(msg,item.line,{mute:true});sfx('fwip',.35);later(450,()=>echo.remove())});
 }
+/* v0.60 — cinematic transition, with causally selected physical malfunctions. */
+function realityChoices60(s){
+ const choices=['fold','maintenance','wrongside'];
+ if(s.gravityFixed)choices.push('gravity');
+ if(s.portalGuest||s.portalNested)choices.push('hitchhiker');
+ if(s.holeRecovered||s.constructionPath==='tunnel'||s.drawingChoice==='door')choices.push('depth');
+ if(s.timeChoice==='rewound'||s.portalDimension==='snail')choices.push('rewind');
+ if(s.floodKey||s.coffee==='spilled')choices.push('leak');
+ return choices;
+}
+function reality60(next,forced){
+ const kind=forced||pick(realityChoices60(timeline));
+ const {msg,foot}=storyScene('reality-'+kind,'','',{mute:true});
+ const layer=make('div','reality60 reality-'+kind+'60'),sheet=make('div','reality-sheet60'),{p,b}=prop(),caption=make('p','reality-caption60'),mark=make('div','reality-mark60');
+ b.disabled=true;sheet.append(p,mark);layer.append(sheet,caption);storyLayer.append(layer);layer.dataset.kind=kind;
+ const data={
+ fold:['The world is being folded.','PLEASE KEEP FLAT.','It has been unfolded incorrectly.'],
+ maintenance:['A technician is passing through.','REALITY / SERVICE PANEL','That screw was probably important.'],
+ wrongside:['You are viewing the back of the page.','THIS SIDE UP','Nobody was supposed to see the back.'],
+ gravity:['Gravity has been recalled.','TEMPORARY FLOOR','The floor has applied for a new job.'],
+ hitchhiker:['Something has followed us.','PLEASE DO NOT FEED','It has an excellent sense of direction.'],
+ depth:['There is another page beneath this one.','LAYER −01','Apparently the website has a basement.'],
+ rewind:['The scene has already happened.','TOMORROW / YESTERDAY','No, that was not a replay.'],
+ leak:['Reality is leaking again.','NOT WATERPROOF','A very small ocean has been removed.']
+ }[kind];
+ mark.textContent=data[1];caption.textContent=data[0];timeline.realityIncident=kind;let helped=false,done=false;
+ const fix=make('button','reality-fix60');fix.type='button';fix.textContent='↻';fix.setAttribute('aria-label','Interfere with reality');layer.append(fix);
+ storyClick(fix,()=>{if(done||helped)return;helped=true;timeline.realityIntervened=true;layer.classList.add('reality-assisted60');caption.textContent='Please do not touch the universe while we are repairing it.';sfx('detent',.35);fix.disabled=true;});
+ if(kind==='hitchhiker'){const creature=make('div','reality-creature60');const d=dimensions58[timeline.portalDimension]||dimensions58.eyeball;creature.innerHTML='<svg viewBox="0 0 200 190" aria-hidden="true" stroke="#35323a" stroke-width="3" stroke-linejoin="round">'+d.svg+'</svg>';layer.append(creature)}
+ if(kind==='maintenance'){const worker=make('div','reality-worker60','<i></i><b>!</b><span>⚙</span>');layer.append(worker)}
+ if(kind==='gravity'){for(let i=0;i<5;i++){const o=make('span','reality-loose60',['A','?','☕','▱','!'][i]);o.style.setProperty('--n',i);sheet.append(o)}}
+ if(kind==='leak'){const puddle=make('div','reality-water60','<i></i><span>◀•</span>');layer.append(puddle)}
+ if(kind==='depth'){const below=make('div','reality-below60','<small>PAGE 00</small><span>YOU ARE HERE?</span>');layer.prepend(below)}
+ if(kind==='rewind'){const trail=make('div','reality-trail60');trail.textContent='↶ 03   ↶ 02   ↶ 01';layer.append(trail)}
+ later(120,()=>{layer.classList.add('reality-act60');sfx('fwip',.35)});
+ later(reduced?400:1250,()=>{if(done)return;layer.classList.add('reality-repair60');caption.textContent=helped?'Excellent. Now it is only slightly broken.':data[2];sfx('clunk',.22);fix.disabled=true;});
+ later(reduced?750:2450,()=>{if(done)return;done=true;next()});
+}
 /* order of the compatible in-between scenes changes from run to run */
 const gagOrder=deck('gagorder',['lv','vl']),midOrder=deck('midorder',['us','su']);
 function startStory(){
@@ -3927,7 +3973,7 @@ function startStory(){
   const pair=adventureCycle57.plan();store.set('adventure.deck57',adventureCycle57.remaining());
   const second=()=>adventure57(pair[1],()=>{timeline.adventureTwo=pair[1];if(adventureCycle57.commit(pair))store.set('adventure.deck57',adventureCycle57.remaining());continuityScene59(finale)});
   const toEnd=midOrder()==='us'?()=>ufo(()=>safe(second)):()=>safe(()=>ufo(second));
-  gag(g[0],()=>adventure57(pair[0],()=>{timeline.adventureOne=pair[0];clones(()=>portal58(dimensionDeck58(),()=>gag(g[1],toEnd)))}));
+  gag(g[0],()=>adventure57(pair[0],()=>{timeline.adventureOne=pair[0];clones(()=>portal58(dimensionDeck58(),()=>reality60(()=>gag(g[1],toEnd))))}));
 }
 
 /* ───────────── 5 · BOOT ───────────── */
@@ -3943,7 +3989,7 @@ if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,
   goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,archive,gateway:gateway45,end:normalEnd56,start:startStory})[n]()},
   skipTo(n){const t=performance.now();lock=0;if(n>=1){firstClicks=1;hatShow(true)}},
-  continuity(id){phase=4;stage.dataset.phase=4;const item=continuity59({gravityFixed:true,holeRecovered:true,constructionPath:'tunnel',cleanerChoice:'old',railTicket:true,floodKey:true,deliveryChoice:'open',timeChoice:'rewound',drawingChoice:'creature',nightChoice:'stayed',portalGuest:true,coffee:'spilled',resortDrink:true}).find(x=>x.id===id);continuityScene59(()=>normalEnd56(),item)}, adventure(id){phase=4;stage.dataset.phase=4;adventure57(id,()=>normalEnd56())}, dimension(id){phase=4;stage.dataset.phase=4;portal58(id,()=>normalEnd56())}, get pl(){return pl},get world(){return world}};
+  continuity(id){phase=4;stage.dataset.phase=4;const item=continuity59({gravityFixed:true,holeRecovered:true,constructionPath:'tunnel',cleanerChoice:'old',railTicket:true,floodKey:true,deliveryChoice:'open',timeChoice:'rewound',drawingChoice:'creature',nightChoice:'stayed',portalGuest:true,coffee:'spilled',resortDrink:true}).find(x=>x.id===id);continuityScene59(()=>normalEnd56(),item)}, reality(id){phase=4;stage.dataset.phase=4;reality60(()=>normalEnd56(),id)}, adventure(id){phase=4;stage.dataset.phase=4;adventure57(id,()=>normalEnd56())}, dimension(id){phase=4;stage.dataset.phase=4;portal58(id,()=>normalEnd56())}, get pl(){return pl},get world(){return world}};
 })();
 </script>
 </body>

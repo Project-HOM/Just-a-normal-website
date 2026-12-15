@@ -165,6 +165,12 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await page.getByRole('button',{name:'Round its corners',exact:true}).click();
    await page.locator('.normal-end56').waitFor();
    await page.evaluate(()=>window.__jnw.reset());
+   await page.evaluate(()=>window.__jnw.reality('fold'));
+   await page.locator('.reality60[data-kind="fold"]').waitFor();
+   await page.getByRole('button',{name:'Interfere with reality'}).click();
+   await page.locator('.normal-end56').waitFor();
+   assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.realityIntervened),true);
+   await page.evaluate(()=>window.__jnw.reset());
    await page.evaluate(()=>window.__jnw.goto('gateway'));
    await page.getByRole('button',{name:'Open the real website'}).click();
    await page.locator('.normal-end56').waitFor({state:'visible'});
