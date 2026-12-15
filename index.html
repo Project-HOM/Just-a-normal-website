@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.42.0">
+<meta name="version" content="0.43.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -857,6 +857,27 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 /* 0.42 — a recoverable hat is an actual interaction */
 #hatFree.returnable42{pointer-events:auto;cursor:pointer}
 #hatFree.returnable42:active{filter:brightness(1.15)}
+/* 0.43 — beach party, a fictional tipsy button and opt-in external travel */
+.party-sign43{position:absolute;z-index:5;top:8%;left:3%;display:grid;place-items:center;gap:3px;padding:7px;min-height:44px;background:#fff9eb;color:#674534;border:1px solid #c5a77e;border-radius:6px;box-shadow:0 3px 0 #b88d6544;transform:rotate(-5deg);font:800 9px/1.1 monospace;cursor:pointer}
+.party-sign43 span{font-size:20px}.party-sign43 small{font-size:9px}
+.party-sign43:disabled{opacity:.85;cursor:default}
+.party-sign43:focus-visible,.party-prompt43 a:focus-visible,.party-prompt43 button:focus-visible{outline:2px solid #5b65c7;outline-offset:3px}
+.party-lights43{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;overflow:hidden;border-radius:10px;transition:opacity .45s}
+.party-lights43 i{position:absolute;width:60%;height:65%;border-radius:50%;filter:blur(16px);opacity:.2;background:#f29cbb;top:5%;left:0}
+.party-lights43 i:nth-child(2){left:40%;top:20%;background:#a3a2ef}.party-lights43 i:nth-child(3){left:20%;top:40%;background:#f8cc72}
+.party43 .party-lights43{opacity:1}.party43 .party-lights43 i{animation:partyGlow43 2.4s ease-in-out infinite alternate}
+.party43 .party-lights43 i:nth-child(2){animation-delay:-.8s}.party43 .party-lights43 i:nth-child(3){animation-delay:-1.6s}
+@keyframes partyGlow43{to{transform:translate(18%,12%);opacity:.46}}
+.party-cup43{position:absolute;right:-34%;top:24%;width:28%;height:56%;background:linear-gradient(#fff5dc 12%,#f2a351 13% 79%,#f9d1a2 80%);border:2px solid #fff;border-radius:3px 3px 12px 12px;box-shadow:0 2px 3px #0002;opacity:0;z-index:5;pointer-events:none}
+.party-cup43.on{opacity:1}.party-cup43 i{position:absolute;top:-25%;left:57%;width:3px;height:53%;background:#bf6456;transform:rotate(12deg)}
+.tipsy43 .vac-guest{animation:tipsyStep43 1.55s ease-in-out infinite}
+@keyframes tipsyStep43{0%,100%{translate:0 0;rotate:0deg}25%{translate:-19px -5px;rotate:-15deg}48%{translate:9px 2px;rotate:9deg}75%{translate:23px -2px;rotate:18deg}}
+.party-prompt43{position:absolute;z-index:8;bottom:max(4%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(90vw,330px);display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:9px;border-radius:10px;background:#fff;border:1px solid #c9c4cb;box-shadow:0 6px 20px #0002;font:800 12px/1.2 Arial,sans-serif;text-align:center}
+.party-prompt43 small{grid-column:1/-1;color:#686270;font:700 10px/1.3 monospace}
+.party-prompt43 a,.party-prompt43 button{display:grid;place-items:center;min-height:42px;border-radius:6px;padding:6px;color:#29232a;text-decoration:none;background:#f3f1f5;border:1px solid #dad6de;font:inherit;cursor:pointer}
+.party-prompt43 a{color:white;background:#e62619;border-color:#a80c03}
+@media(max-height:500px) and (orientation:landscape){.party-prompt43{left:auto;right:2%;bottom:4%;transform:none;width:min(34vw,245px)}}
+@media(prefers-reduced-motion:reduce){.party43 .party-lights43 i,.tipsy43 .vac-guest{animation:none!important}.party-lights43{transition:none}}
 </style>
 </head>
 <body>
@@ -902,9 +923,9 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none'}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:''}}
 let timeline=freshTimeline();
-const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement'};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement',resortParty:'An all-inclusive incident',randomWorld:'A questionable travel agent'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
 function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
@@ -2042,6 +2063,7 @@ function gagLawyer(next){
     }else if(verdictReady)verdict();
   });
 }
+const randomWorldDeck=deck('random-world43',['https://cat-bounce.com/','https://pointerpointer.com/','https://puginarug.com/','https://bongo.cat/']);
 function gagVacation(next){
   const{msg}=storyScene('vacation','','',{mute:true});
   const beach=make('div','s-beach vacation81 resort40'),sun=make('div','s-sun'),umb=make('div','s-umb'),sand=make('div','s-sand'),sea=make('div','vac-sea'),{p,b}=prop(true);
@@ -2049,11 +2071,11 @@ function gagVacation(next){
   const lounger=make('div','vac-lounger'),drink=make('div','s-drink'),towel=make('div','s-towel'),tag=make('div','vac-tag','DO NOT DISTURB');
   const foam=make('div','resort-foam40'),puddle=make('i','resort-puddle40');foam.setAttribute('aria-hidden','true');puddle.setAttribute('aria-hidden','true');
   p.classList.add('vac-guest');p.append(towel,lounger,drink);beach.append(sea,sun,umb,sand,puddle,p,foam,tag,ad);storyLayer.append(beach);
-  let done=false,eclipsed=false,disturbed=false,acted=false,drag=null,ignoreTap=0;
+  let done=false,eclipsed=false,disturbed=false,acted=false,drag=null,ignoreTap=0,partyMode=0,partyPrompt=null;
   beach.dataset.weather=pick(['calm','breezy','golden']);
   function sayResort(line){acted=true;setLine(msg,line,{mute:true})}
   function finish(reason){
-    if(done)return;done=true;timeline.resortExit=reason;b.disabled=true;b.style.animation='';ad.classList.add('depart');
+    if(done)return;done=true;timeline.resortExit=reason;b.disabled=true;b.style.animation='';beach.classList.remove('party43','tipsy43');partyPrompt?.remove();partySign.remove();ad.classList.add('depart');
     for(const el of [sun,umb,sea,drink,towel,tag]){el.inert=true;el.tabIndex=-1}
     const outcomes={
       towel:['AIRLINE INCLUDED?!','UNSCHEDULED DEPARTURE'],
@@ -2061,7 +2083,7 @@ function gagVacation(next){
       drink:['PUT THAT ON YOUR ROOM BILL.','MINIBAR INCIDENT'],
       eclipse:['FIRST THE SUN. NOW THE REFUND.','SUN NOT INCLUDED'],
       shade:['NEXT TIME I AM STAYING HOME.','SHADE NOT INCLUDED'],
-      checkout:['THAT WAS NON-REFUNDABLE.','VACATION CANCELLED']
+      checkout:['THAT WAS NON-REFUNDABLE.','VACATION CANCELLED'],party:['I AM NEVER BOOKING ALL-INCLUSIVE AGAIN.','PARTY OVER']
     };
     const [line,notice]=outcomes[reason]||outcomes.checkout;
     beach.classList.add('vac-ruined');tag.textContent=notice;sayResort(line);
@@ -2081,10 +2103,33 @@ function gagVacation(next){
     }
     later(reason==='wave'?1900:1700,next);
   }
+  const partySign=make('button','party-sign43','<span aria-hidden="true">♫</span><small>BEACH PARTY</small>');partySign.type='button';partySign.setAttribute('aria-label','Start beach party');beach.append(partySign);
+  const lights=make('div','party-lights43','<i></i><i></i><i></i>'),cup=make('div','party-cup43','<i></i>');lights.setAttribute('aria-hidden','true');cup.setAttribute('aria-hidden','true');beach.append(lights);p.append(cup);
+  function startParty(){
+    if(done||partyMode)return;partyMode=1;timeline.resortParty=true;discover('resortParty');partySign.disabled=true;partySign.textContent='PARTY IN PROGRESS';beach.classList.add('party43');b.disabled=true;b.style.animation='';
+    sayResort('All-inclusive? Interesting.');sfx('sparkle',.35);
+    for(let i=0;i<8;i++)later(i*380,()=>{if(!done&&partyMode===1)sfx('gagBeat',i%6)});
+    const sip=(line)=>{if(done||partyMode!==1)return;cup.classList.add('on');if(!reduced){cup.getAnimations?.().forEach(a=>a.cancel());anim(cup,[{transform:'translate(0,0) rotate(0deg)'},{transform:'translate(-32px,-18px) rotate(-65deg)',offset:.42},{transform:'translate(-32px,-18px) rotate(-65deg)',offset:.72},{transform:'translate(0,0) rotate(0deg)'}],{duration:570,easing:'ease-in-out'})}sfx('pop',.3);sayResort(line)};
+    later(480,()=>sip('Cheers.'));later(1310,()=>sip('Wait. Why are there two suns?'));later(2180,()=>sip('I am perfectly... button.'));
+    later(3100,()=>{if(done||partyMode!==1)return;partyMode=2;beach.classList.add('tipsy43');partySign.textContent='AFTER PARTY';cup.classList.remove('on');b.disabled=false;tag.textContent='NAVIGATION UNRELIABLE';sayResort('I know a shortcut. Probably.');sfx('stumble',.35)});
+  }
+  function offerWorld(){
+    if(done||partyMode!==2)return;partyMode=3;beach.classList.remove('tipsy43');b.disabled=true;partySign.hidden=true;
+    sayResort('You sure? This will lead you to a random world.');
+    partyPrompt=make('div','party-prompt43');partyPrompt.setAttribute('role','group');partyPrompt.setAttribute('aria-label','Random world choice');
+    const info=make('small','','EXTERNAL WEBSITE · NEW TAB');
+    const go=make('a','party-go43','LET’S GO ↗');go.href=randomWorldDeck();go.target='_blank';go.rel='noopener noreferrer';go.referrerPolicy='no-referrer';
+    const stay=make('button','party-stay43','STAY HERE');stay.type='button';
+    go.onclick=()=>{if(done)return;timeline.randomWorld=new URL(go.href).hostname;discover('randomWorld');sfx('sparkle',.4);later(150,()=>{if(!done&&partyPrompt?.isConnected){sayResort('Where did I send you?!');info.textContent='CLOSE THE OTHER TAB TO RETURN';go.textContent='VISIT AGAIN ↗';stay.textContent='CONTINUE STORY'}})};
+    stay.onclick=()=>{if(done)return;finish('party')};
+    partyPrompt.append(info,go,stay);storyLayer.append(partyPrompt);
+  }
+  storyClick(partySign,startParty);
+  if(chance(.22))later(6800,()=>{if(!done&&!acted&&!disturbed&&!partyMode)startParty()});
   if(chance(.48))later(rand(2200,4300),()=>{if(done)return;const bird=make('i','resort-bird','<svg viewBox="0 0 64 28" aria-hidden="true"><path d="M3 19Q17 2 32 19Q47 2 61 19" fill="none" stroke="#5d6370" stroke-width="3" stroke-linecap="round"/></svg>');beach.append(bird);timeline.beachVisitor=true;discover('beachVisitor');if(!reduced)anim(bird,[{translate:'-105% 0',opacity:0},{translate:'0 -8px',opacity:1,offset:.12},{translate:'80vw 5px',opacity:1,offset:.9},{translate:'100vw 0',opacity:0}],{duration:2700,fill:'both'});later(2750,()=>bird.remove());});
   optionalProp(umb,'Beach umbrella',()=>{if(done)return;timeline.shade=true;playStyle.inspections++;discover('shade');const closed=umb.classList.toggle('folded');b.classList.toggle('resort-hot40',closed&&!eclipsed);sfx('fwip',.5);sayResort(closed?(eclipsed?'There is not even a sun anymore.':'I am turning into a tomato.'):'Shade. Finally.');});
   optionalProp(sun,'Sun',()=>{if(done||eclipsed)return;eclipsed=true;timeline.eclipse=true;playStyle.inspections++;discover('sun');sun.classList.add('eclipsed');beach.classList.add('eclipse-beach');b.classList.remove('resort-hot40');sfx('fwip');sayResort('I paid extra for the sun.');});
-  optionalProp(drink,'Beach cocktail',()=>{if(done)return;if(timeline.resortDrink){sayResort('It is empty. Thanks to you.');return}timeline.resortDrink=true;playStyle.inspections++;discover('resortDrink');drink.classList.add('spill');puddle.classList.add('on');sfx('clunk',.22);later(170,()=>sfx('spit',.4));restart(b,'shiver');sayResort('THAT WAS A TWELVE-DOLLAR JUICE.');tag.textContent='MINIBAR: $12';});
+  optionalProp(drink,'Beach cocktail',()=>{if(done||partyMode)return;if(timeline.resortDrink){sayResort('It is empty. Thanks to you.');return}timeline.resortDrink=true;playStyle.inspections++;discover('resortDrink');drink.classList.add('spill');puddle.classList.add('on');sfx('clunk',.22);later(170,()=>sfx('spit',.4));restart(b,'shiver');sayResort('THAT WAS A TWELVE-DOLLAR JUICE.');tag.textContent='MINIBAR: $12';});
   function pullTowel(){if(done)return;timeline.resortTowel=true;playStyle.inspections++;discover('resortTowel');towel.style.translate='';finish('towel')}
   optionalProp(towel,'Pull beach towel',()=>{if(performance.now()>=ignoreTap)pullTowel()});
   towel.addEventListener('pointerdown',e=>{if(done||!e.isPrimary||e.button!==0)return;drag={id:e.pointerId,x:e.clientX};try{towel.setPointerCapture(e.pointerId)}catch{}});
@@ -2092,13 +2137,13 @@ function gagVacation(next){
   const releaseTowel=()=>{drag=null;if(!done)towel.style.translate=''};
   towel.addEventListener('pointerup',releaseTowel);towel.addEventListener('pointercancel',releaseTowel);towel.addEventListener('lostpointercapture',releaseTowel);
   optionalProp(sea,'Make a wave',()=>{if(done)return;timeline.resortWave=true;playStyle.inspections++;discover('resortWave');finish('wave')});
-  optionalProp(tag,'Resort checkout',()=>{if(done)return;if(!disturbed){disturbed=true;tag.textContent='CHECK OUT?';sayResort('You want me to check out already?');return}checkout()});
+  optionalProp(tag,'Resort checkout',()=>{if(done||partyMode)return;if(!disturbed){disturbed=true;tag.textContent='CHECK OUT?';sayResort('You want me to check out already?');return}checkout()});
   function checkout(){finish(timeline.resortDrink?'drink':eclipsed?'eclipse':umb.classList.contains('folded')?'shade':'checkout')}
   later(8200,()=>{if(!done&&!acted){discover('patience');sayResort('Wait. Are you actually letting me relax?');sfx('sparkle',.35)}});
   b.style.animation='s-sway 3.4s ease-in-out infinite';
   later(950,()=>{if(!done){ad.classList.add('depart');if(!acted)setLine(msg,pick(['Finally. Peace.','No notifications. No fingers.','This is the life.']),{mute:true});sfx('sparkle')}});
   later(1400,()=>{if(!done&&!acted)sfx('whistle',680,780,.32,.022)});
-  storyClick(b,()=>{if(done)return;if(!disturbed){disturbed=true;restart(b,'shiver');b.style.animation='';tag.textContent='CHECK OUT?';sayResort(timeline.resortDrink?'You owe me a drink.':'I AM ON HOLIDAY.');return}checkout()});
+  storyClick(b,()=>{if(done)return;if(partyMode===2){offerWorld();return}if(partyMode)return;if(!disturbed){disturbed=true;restart(b,'shiver');b.style.animation='';tag.textContent='CHECK OUT?';sayResort(timeline.resortDrink?'You owe me a drink.':'I AM ON HOLIDAY.');return}checkout()});
 }
 
 /* D · clone army */
@@ -3376,7 +3421,8 @@ function archive(){
   if(timeline.hatReturned||timeline.truce!=='none')posts.push({user:'red_button',title:'An agreement between friends',body:[timeline.hatReturned?'My hat was returned. Unexpectedly civilized.':'',timeline.truce==='accepted'?'We negotiated a ceasefire. It lasted approximately four seconds.':timeline.truce==='broken'?'The visitor did not accept the ceasefire.':''].filter(Boolean).join(' ')});
   if(timeline.buttonHold||timeline.buttonCarry)posts.push({user:'red_button',title:'About our first meeting',body:timeline.buttonHold&&timeline.buttonCarry?'I was hugged and carried around. Still not sure what to make of it.':timeline.buttonHold?'Someone held the button for a surprisingly long time. Not a complaint, for once.':'Someone picked me up. I am a button, not luggage.'});
   if(timeline.roomQuiet)posts.push({user:'cursor_tenant',title:'An unusually quiet afternoon',body:'Someone stayed. Did not touch anything. I almost finished my book. Five stars.'});
-  if(timeline.resortExit!=='none')posts.push({user:'resort_staff',title:'Checkout incident report',body:({towel:'The guest was launched by a towel. Towels are no longer complimentary.',wave:'A wave entered the resort without a reservation. The guest has been relocated.',drink:'A juice was spilled. The guest disputes the twelve-dollar charge.',eclipse:'A guest requested a refund for the missing sun.',shade:'The guest filed a complaint about the umbrella.',checkout:'A guest was disturbed twice and checked out early.'})[timeline.resortExit]});
+  if(timeline.resortExit!=='none')posts.push({user:'resort_staff',title:'Checkout incident report',body:({towel:'The guest was launched by a towel. Towels are no longer complimentary.',wave:'A wave entered the resort without a reservation. The guest has been relocated.',drink:'A juice was spilled. The guest disputes the twelve-dollar charge.',eclipse:'A guest requested a refund for the missing sun.',shade:'The guest filed a complaint about the umbrella.',checkout:'A guest was disturbed twice and checked out early.',party:'The guest attended the beach party and became a deeply unreliable travel agent.'})[timeline.resortExit]});
+  if(timeline.resortParty)posts.push({user:'resort_staff',title:'Incident at the beach party',body:timeline.randomWorld?'Our guest issued a ticket to '+timeline.randomWorld+'. This was not an approved destination.':'Our guest temporarily lost the ability to navigate. The travel desk is closed.'});
   if(timeline.beachVisitor)posts.push({user:'resort_staff',title:'Lost property: one seagull',body:'Please return the bird. It is not included in the holiday package.'});
   if(timeline.roleSwap)posts.push({user:'finger_department',title:'Temporary role reassignment',body:timeline.swapEscaped?'The button escaped the finger. Apparently this is an occupational hazard.':'The new button has experienced the standard clicking procedure. A complaint is expected.'});
   if(timeline.decoy)posts.push({user:'clone_union',title:'Counterfeit hats',body:'One of us tried making a hat. The original insists this is a copyright violation.'});
