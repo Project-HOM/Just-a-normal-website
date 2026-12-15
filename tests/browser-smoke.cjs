@@ -128,6 +128,11 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await page.getByRole('button',{name:'← BACK TO THE BAR',exact:true}).click();
    await page.locator('.travel-ticket62').waitFor();
    assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.randomWorld),new URL(firstDestination).hostname);
+   await page.getByRole('button',{name:'Inspect travel souvenir'}).click();
+   assert.ok(await page.evaluate(()=>window.__jnw.world.timeline.travelSouvenirName));
+   await page.getByRole('button',{name:/^PASSPORT /}).click();
+   assert.equal(await page.locator('.passport-stamp63.earned63').count(),1);
+   await page.getByRole('button',{name:/^PASSPORT /}).click();
    await page.getByRole('button',{name:'What was that?',exact:true}).click();
    assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.travelReaction),'weird');
    await page.getByRole('button',{name:'ANOTHER TRIP',exact:true}).click();

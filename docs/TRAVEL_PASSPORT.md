@@ -1,0 +1,2 @@
+# v0.63 — souvenirs and passport
+Each of the 28 allowlisted destinations has a unique fictional souvenir. Return to the game stamps a persistent local passport once per trip. Rating and passport entries refer only to the selected destination, never external page content. The last souvenir in the current run can appear in the cursor apartment, customs scan and lost-property selection. No changes to the main opening or dashboard. Tests added for passport validation, uniqueness, persistence and bar interaction; full CI pending.
