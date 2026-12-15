@@ -1,5 +1,5 @@
 # JUST A NORMAL WEBSITE — Updated roadmap
-2026-12-15. User-approved version order. Current main V0.7.6 (17d3a90070d80a8f08567d86a9f5292c4d466538). Syntax checked; real mobile playtest and live deployment not yet verified.
+2026-12-15. User-approved version order. Current main V0.8.0 (4888b232213ad20c25d6d83ff432546f3077bd60). Syntax checked; real mobile playtest and live deployment not yet verified.
 
 ## Permanent design rules
 - Pure white background, bright Ferrari-inspired Rosso red faceless button.
@@ -12,8 +12,8 @@
 
 ## Versions
 - V0.7.6 — Button Feel Polish: implemented miniature button hat, press/release and hold feedback, running voice cadence. Hold remains release-to-advance; no new mandatory hold mechanic.
-- V0.7.7 — Cleanup Pass: remove obsolete facial code, inspect all scenes and props, ensure consistent button quality, tune subtitle timing, test replay and touch.
-- V0.8 — False Finale: buildup, drumroll, middle-finger reveal, ALL FOR THIS?, brief Rickroll gag (authorized media or original alternative), fake reset to white screen preserving chapter state.
+- V0.7.7 — Cleanup Pass: implemented facial cleanup, story click handler replacement, subtitle changes and new emergency press/fracture animation; the character survives. Browser testing still pending.
+- V0.8 — False Finale: implemented drumroll, middle-finger reveal, ALL FOR THIS?, original two-second BUTTONROLL dance/percussion gag (no copyrighted recording), and fake reset with dedicated phases 6/7 preserving chapter state. Next: replace chapter-two-ready reaction with V0.9 Evil Finger sequence. Browser testing pending.
 - V0.9 — Evil Finger Start: button scolds player in invented button language, evil finger chase, elevated hiding spot, plea for help.
 - V0.10 — Help Choice + Finger Scan: YES/NO; funny repeatable NO loop, YES simulated scan and cartoon controllable finger; no biometric data.
 - V0.11 — Finger Fight: mobile-friendly fair controls, button as sidekick, victory, gift and first voluntary press.
