@@ -71,6 +71,20 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    }else await tap('.resort40 .s-towel');
    assert.equal(await page.locator('.towel-gone40').count(),1);
    await page.evaluate(()=>window.__jnw.reset());
+   // Party travel is opt-in; inspect the real external link without visiting it.
+   await resort();
+   await tap('.party-sign43');
+   await page.locator('.tipsy43').waitFor({state:'visible'});
+   await tap('.vac-guest .s-red');
+   await page.locator('.party-prompt43').waitFor({state:'visible'});
+   const go=page.locator('.party-go43');
+   assert.ok(['https://cat-bounce.com/','https://pointerpointer.com/','https://puginarug.com/','https://bongo.cat/'].includes(await go.getAttribute('href')));
+   assert.equal(await go.getAttribute('target'),'_blank');
+   assert.equal(await go.getAttribute('rel'),'noopener noreferrer');
+   assert.equal(context.pages().length,1,'External navigation must not occur without consent');
+   await page.locator('.party-stay43').click();
+   assert.equal(await page.locator('.vac-tag').textContent(),'PARTY OVER');
+   await page.evaluate(()=>window.__jnw.reset());
    for(const [hash,selector] of [['#behind','.lab-prompt'],['#archive','.archive-shell'],['#finale','.s-finale'],['#evil-finger','#hit']]){
     await page.goto(url+'?preview='+hash.slice(1)+hash);
     await page.locator(selector).first().waitFor({state:'visible'});
