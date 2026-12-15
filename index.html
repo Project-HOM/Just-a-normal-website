@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.20.0">
+<meta name="version" content="0.21.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -689,6 +689,18 @@ body.archive-mode{touch-action:pan-y}
 .emergency-arm20 .arm-light{fill:none;stroke:#f2eee9;stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
 .emergency-arm20 .arm-shoulder{fill:#f33420;stroke:#262222;stroke-width:2}
 .s-case .emergency-latched{animation:none!important;transition:none;transform:translateY(4px) scale(1.03,.96)}
+/* 0.21 — a resident with an independent little routine */
+.house .tenant .activity-cup,.house .tenant .activity-book,.house .tenant .activity-sleep{display:none;pointer-events:none}
+.house .tenant[data-activity="coffee"] .activity-cup,.house .tenant[data-activity="read"] .activity-book,.house .tenant[data-activity="sleep"] .activity-sleep{display:block}
+.house .tenant[data-activity="coffee"]{translate:-36px 0}
+.house .tenant[data-activity="read"]{translate:-15px 0}
+.house .tenant[data-activity="sleep"]{translate:13px 10px;rotate:18deg}
+.house .tenant[data-activity="sleep"] .eyes{transform:scaleY(.25);transform-origin:193px 231px}
+.house .activity-steam{animation:steam21 1.8s ease-in-out infinite}
+.house .activity-sleep{animation:sleep21 2.4s ease-in-out infinite}
+@keyframes steam21{0%,100%{opacity:.15;translate:0 2px}50%{opacity:.8;translate:0 -4px}}
+@keyframes sleep21{0%,100%{opacity:.4;translate:0 1px}50%{opacity:1;translate:0 -5px}}
+@media(prefers-reduced-motion:reduce){.house .activity-steam,.house .activity-sleep{animation:none}}
 </style>
 </head>
 <body>
@@ -2401,6 +2413,9 @@ function homeArt(){
           <path class="hair" d="M178 230Q170 221 180 214Q181 205 189 211Q202 202 210 219Q212 224 207 226L203 219L197 222L192 218Q187 224 181 222Z" fill="#593334" stroke-width="3"/>
           <path class="eyes" d="M187 230V232M198 230V232" stroke-width="3.5"/>
           <path class="x-eyes" d="M184 228L190 234M190 228L184 234M195 228L201 234M201 228L195 234" stroke-width="2.6"/>
+          <g class="activity-cup" stroke-width="2"><path d="M206 246H218V255Q211 259 206 255Z" fill="#fffdf3"/><path d="M218 247Q226 246 222 253L218 254"/><path class="activity-steam" d="M210 243Q206 239 211 235M216 243Q212 239 217 235" stroke="#fff9dc" fill="none"/></g>
+          <g class="activity-book" stroke-width="2"><path d="M173 243L192 248L211 243V258L192 263L173 258Z" fill="#e9e1b5"/><path d="M192 248V263M178 248L187 251M197 251L206 248" stroke="#705447"/></g>
+          <g class="activity-sleep" stroke="none" fill="#4a3f63" font-family="monospace" font-weight="900"><text x="209" y="214" font-size="12">z</text><text x="219" y="204" font-size="16">Z</text></g>
         </g>
         <g class="sweeper">
           <path d="M62 248V281H79M47 246V281H35M84 250L99 256L112 237M97 218L120 278" stroke-width="6"/>
@@ -2433,6 +2448,8 @@ function cursorWorld(p){
   if(coffeeEcho){mug.insertAdjacentHTML('beforeend','<path d="M116 225L130 230M120 224L118 231" stroke="#b87735" stroke-width="3"/><path d="M111 238H137" stroke="#89513a" stroke-width="4"/>');}
   const events=new AbortController(),listen=(el,name,fn,opts={})=>el.addEventListener(name,fn,{...opts,signal:events.signal});
   let active=false,open=false,off=false,life='alive',resident=1,opened=false,zooming=false;
+  let routine='idle',routineIndex=0,routineDue=0,routineId=0;
+  const routineOrder=['coffee','read','idle','sleep','idle','read'];
   world.classList.add('surface-view');
   let cx=.48,cy=.53,frameId=0,last=0,vel=0,shock=0,rock=0,rate=0,heat=0,mess=0;
   let press=null,turn=0,moved=0,speechId=0,quietUntil=0,deadline=0,cleanId=0;
@@ -2461,11 +2478,29 @@ function cursorWorld(p){
     }else note('We’re on the ground floor. Somehow.',2100);
   });
   inspectProp(tenant,'Greet the resident',()=>{
-    timeline.knocks++;sfx('pop',.3);
+    if(routine==='sleep'){wakeResident(true);return}
+    timeline.knocks++;wakeResident(false);sfx('pop',.3);
     const lines=['Hello. I pay absolutely no rent.','Please don’t move too fast.','No, I don’t know where the internet ends.','Are you still looking at me?'];
     note(lines[(timeline.knocks-1)%lines.length],2200);
     if(!reduced)anim(tenant,[{translate:'0 0'},{translate:'0 -8px'},{translate:'0 0'}],{duration:300});
   });
+  function setRoutine(next){
+    if(routine===next)return;
+    routine=next;tenant.dataset.activity=next;
+  }
+  function wakeResident(interrupt=false){
+    if(routine==='sleep'&&interrupt&&life==='alive'&&performance.now()>quietUntil){note('I was having a perfectly normal dream.',2100);sfx('fidget')}
+    setRoutine('idle');routineDue=performance.now()+7000;
+  }
+  function routineTick(){
+    if(!active||document.hidden||life!=='alive'||off||zooming)return;
+    const now=performance.now();
+    if(vel>.17||heat>.2||beat||now<ringLock||now<quietUntil){if(routine!=='idle')wakeResident(false);routineDue=Math.max(routineDue,now+4000);return}
+    if(now<routineDue)return;
+    const next=routineOrder[routineIndex++%routineOrder.length];
+    setRoutine(next);routineDue=now+(next==='sleep'?13500:next==='idle'?5000:9000);
+    if(open&&next==='coffee')sfx('tick',.2);
+  }
   const point=()=>{pointer.style.left=cx*100+'%';pointer.style.top=cy*100+'%';
     world.style.setProperty('--speech-x',cx*100+'%');world.style.setProperty('--speech-y',cy*100+'%');};
   point();
@@ -2491,6 +2526,7 @@ function cursorWorld(p){
     opts.remove();setLine(msg,'OK.');sfx('switchFlip');restart(hero,'hop');
     later(620,()=>{
       msg.remove();foot.remove();active=true;mouse.inert=false;pointer.disabled=false;storyName='cursor';hint();
+      routineDue=performance.now()+4000;routineId=setInterval(routineTick,750);
       later(1900,()=>{if(!moved&&!opened&&!off&&life==='alive'){note('Hello?',1550);sfx('fidget')}});
       later(5400,()=>{if(!moved&&!opened&&!off&&life==='alive'){note('Is anybody there?',1750);sfx('tick')}});
     });
@@ -2606,6 +2642,7 @@ function cursorWorld(p){
     const dist=Math.hypot(dx,dy)/Math.max(230,Math.min(w,h));
     if(!dist)return;
     cx=clamp(cx+dx*1.65/w,.11,.89);cy=clamp(cy+dy*1.65/h,.23,.87);point();
+    if(routine!=='idle'&&dist>.013)wakeResident(true);
     moved+=dist*10;shock=clamp(shock+(dx+dy*.43)*90/Math.min(w,h),-20,20);
     vel=Math.min(4,vel+dist*12);
     if(!frameId){last=performance.now();frameId=requestAnimationFrame(step)}
@@ -2647,7 +2684,7 @@ function cursorWorld(p){
   }
   const pause=()=>{release();if(document.hidden){heat=vel=0;storm.replaceChildren()}};
   listen(window,'blur',()=>release());listen(document,'visibilitychange',pause);
-  disposeScene=()=>{events.abort();cancelAnimationFrame(frameId);clearInterval(cleanId)};
+  disposeScene=()=>{events.abort();cancelAnimationFrame(frameId);clearInterval(cleanId);clearInterval(routineId)};
 
   // Three clicks per parcel. Props echo the first chapter. No immediate repeats.
   const deliveries=deck('parcels',['vacation','saucer','button','clone','court']);
@@ -2690,7 +2727,7 @@ function cursorWorld(p){
     if(zooming)return;
     if(life==='gone'){if(open&&deadline)cleanup();return}
     if(!open){surfaceClick();return}
-    restart(hero,'hop');sfx('detent');later(115,()=>{if(life==='alive')sfx('bonk')});
+    wakeResident(false);restart(hero,'hop');sfx('detent');later(115,()=>{if(life==='alive')sfx('bonk')});
     if(!beat){
       clearToy();episode=parcels%6===5?'nested':deliveries();const k=ticket;
       drawToy(`<g transform="rotate(8 282 148)"><path d="M239 123L280 104L326 122V172L286 193L239 170Z" fill="#d79a5e"/><path d="M239 123L285 144L326 122M285 144V193"/><path d="M258 115L305 135V151" stroke="#ffe0a2" stroke-width="10"/><path d="M249 146L273 157V175L249 163Z" fill="white" stroke-width="2"/><path d="M254 155L266 161" stroke-width="3"/><path d="M230 132L218 128M248 105L243 94M324 108L332 97"/></g>`);
@@ -2773,7 +2810,7 @@ function cursorWorld(p){
     for(const node of [toy,mug,tenant])node.getAnimations?.().forEach(a=>a.cancel());
   }
   function overload(){
-    life='gone';timeline.tenants++;storyName='silence';heat=vel=rate=rock=shock=0;mess=1;
+    setRoutine('idle');life='gone';timeline.tenants++;storyName='silence';heat=vel=rate=rock=shock=0;mess=1;
     clearToy();storm.replaceChildren();house.classList.add('gone');note('',0);audio.stopAll();
     if(open)startClock();
     hint();
@@ -2804,7 +2841,7 @@ function cursorWorld(p){
       const colors=['#478cff','#ee704d','#31b982','#ad72f3','#ffbd27'];
       house.style.setProperty('--shirt',colors[(resident-1)%colors.length]);
       get('.hair').setAttribute('fill',resident%2?'#422d36':'#e79b38');
-      house.classList.remove('gone');life='alive';storyName='inside-cursor';pose();
+      house.classList.remove('gone');life='alive';routineIndex=0;wakeResident(false);storyName='inside-cursor';pose();
       anim(tenant,[{translate:'-190px 0'},{translate:'0 0'}],{duration:440,easing:'ease-out'});
       sfx('hatLand');mouse.inert=false;close.hidden=true;hint();
       note(['Is the last tenant still here?','Great view. Does it move?','They said this was a quiet area.','I brought a travel mug.'][(resident-2)%4],2800);
