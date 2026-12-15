@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.7.5">
+<meta name="version" content="0.7.6">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -44,15 +44,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .eye b{position:absolute;left:50%;top:50%;width:52%;height:44%;margin:-22% 0 0 -26%;border-radius:50%;background:#1b1520;transform:translate(calc(var(--lx) * 1px),calc(var(--ly) * 1px)) scale(var(--pup))}
 .eye::after{content:'';position:absolute;left:-40%;right:-40%;top:-35%;height:calc(35% + var(--lid) * 65%);background:var(--color);border-bottom:2px solid var(--dark);transform-origin:50% 0;transform:rotate(calc(var(--tilt) * 1deg))}
 .eye.r::after{transform:rotate(calc(var(--tilt) * -1deg))}
-/* hat (attached) */
+/* Button hat — miniature of the main red mechanical button. */
 .hat{position:absolute;width:50px;height:34px;pointer-events:none}
-.hat::before,.s-hat::before{content:'';position:absolute;left:11%;top:0;width:78%;height:83%;border-radius:5px 5px 2px 2px;
-  background:linear-gradient(90deg,#ffffff00 0 62%,#ffffff1c 62% 74%,#ffffff00 74%),linear-gradient(90deg,#18171b,#55505b 45%,#151419);box-shadow:inset 0 -7px #77717d}
-.hat::after,.s-hat::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:19%;border-radius:50%;background:#242229;box-shadow:0 2px 3px #0003}
+.hat::after,.s-hat::after{content:'';position:absolute;left:2%;right:2%;top:30%;bottom:3%;border-radius:50%;background:#a70700;box-shadow:0 2px 2px #4d000030,inset 0 -2px 2px #65050066}
+.hat::before,.s-hat::before{content:'';position:absolute;left:4%;right:4%;top:5%;bottom:24%;border-radius:50%;z-index:1;background:radial-gradient(ellipse at 30% 16%,#ffffff50,transparent 52%),linear-gradient(174deg,#ff5639 0%,#ff1800 26%,#ff1800 79%,#a70700 100%);box-shadow:inset 0 1.5px 1.5px #ffffff90,inset 0 -2px 2px #70000030}
 #hat{left:23px;top:-21px;opacity:0;transform-origin:50% 90%;will-change:transform}
 #hatFree{left:0;top:0;margin:-17px 0 0 -25px;opacity:0;z-index:4;position:absolute;will-change:transform}
-.hat.crown::before,.s-hat.crown::before{background:linear-gradient(90deg,#c8941a,#ffd95a 45%,#b98312);box-shadow:inset 0 -7px #e9b630;clip-path:polygon(0 100%,0 20%,22% 55%,50% 0,78% 55%,100% 20%,100% 100%);border-radius:0}
-.hat.crown::after,.s-hat.crown::after{background:#b98312}
 /* disguise */
 #disguise{position:absolute;inset:0;pointer-events:none;opacity:0;transform-origin:50% 50%}
 #disguise svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -317,6 +314,11 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 #holdRing{position:absolute;inset:-4px;border-radius:50%;pointer-events:none;opacity:0;background:conic-gradient(#ff1800 calc(var(--hold-progress,0)*360deg),transparent 0);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 0);transition:opacity .15s}
 #actor.holding:not(.sneak) #holdRing{opacity:.55}
 @media(prefers-reduced-motion:reduce){#holdRing{transition:none}}
+
+/* Pressure polish: no persistent progress UI; feedback exists only during a hold. */
+#actor.hold-ready:not(.sneak) #holdRing{opacity:.84}
+#actor.hold-ready:not(.sneak) #cap::before{box-shadow:inset 0 2px 2px #ffffffa0,inset 0 -5px 8px #00000030,inset 0 0 0 2px #fff5}
+.s-red:active:not(:disabled){transform:translateY(4px) scale(1.025,.965);box-shadow:0 2px 0 #a70700,0 3px 4px #0002,inset 0 2px 3px #fff7}
 </style>
 </head>
 <body>
@@ -339,7 +341,7 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 <script>
 (()=>{'use strict';
 /* ════════════════════════════════════════════════════════════════
-   JUST A NORMAL WEBSITE · v0.7.5 "Silent Acting"
+   JUST A NORMAL WEBSITE · v0.7.6 "Button on a Button"
    Single file, no dependencies, works from file:// (offline).
    Sections:  1 core · 2 audio+voice · 3 character · 4 story · 5 boot
    ════════════════════════════════════════════════════════════════ */
@@ -464,8 +466,8 @@ const audio=(()=>{
 
   /* — sound effects — */
   const S={
-    down(){osc('sine',[rand(116,136),58],.2,.1,{lp:520,att:.008});osc('triangle',[rand(88,104),52],.07,.07,{lp:420,att:.005});nz(.03,.035,{f1:rand(800,1100),f2:500,q:.6})},
-    up(){osc('sine',[rand(190,230),110],.085,.07,{lp:600});nz(.018,.03,{f1:1400,f2:800,q:.7})},
+    down(){osc('sine',[145,62],.22,.11,{lp:650,att:.004});osc('triangle',[320,165],.047,.048,{lp:1150,att:.002});nz(.038,.033,{f1:1900,f2:700,q:.8});osc('sine',[95,52],.08,.07,{at:.021,att:.003})},
+    up(){osc('sine',[245,145],.105,.075,{lp:800,att:.003});nz(.024,.027,{f1:1950,f2:850,q:.8});osc('triangle',[530,310],.022,.038,{at:.012,lp:1800})},
     step(kind='run',sp=1){
       const v=clamp(sp,.3,1.4);
       if(kind==='tip'){nz(.008*v,.03,{f1:rand(2000,3000),q:1.2});return}
@@ -478,7 +480,7 @@ const audio=(()=>{
     fall(){S.thud(.22);osc('triangle',[1800,1400],.014,.1,{at:.22});osc('triangle',[2100,1700],.012,.1,{at:.3})},
     fwip(){nz(.028,.1,{f1:3200,f2:1100,q:.6,att:.015})},
     hatBonk(){osc('triangle',[rand(320,360),210],.08,.07,{att:.003});osc('sine',[150,100],.06,.09)},
-    hatLand(){osc('sine',[260,150],.05,.06);nz(.02,.03,{f1:1200,q:.8})},
+    hatLand(v=1){osc('sine',[180,80],.07*v,.09);nz(.025*v,.035,{f1:1450,q:.8});osc('triangle',[410,250],.022*v,.055,{lp:1100})},
     poof(){nz(.07,.24,{type:'lowpass',f1:2200,f2:300,q:.4,att:.01});osc('sine',[460,170],.05,.12)},
     boing(){osc('sine',[170,420,200],.1,.3,{att:.01,lp:1600})},
     whistle(a,b,d=.25,vol=.035){osc('sine',[a,b],vol,d,{att:.03,lp:3000})},
@@ -626,9 +628,9 @@ const voice=(()=>{
         // preserve the recorded words and let the existing footfalls sell motion.
         mod=setInterval(()=>{
           if(token!==my||phase!==2||!player)return;
-          const beat=Math.sin(p.currentTime*19),surge=Math.sin(p.currentTime*6);
-          p.playbackRate=clamp(1.30+.055*beat+.10*surge,1.14,1.46);
-          p.volume=.78+.055*beat;
+          const beat=Math.sin(stride*TAU*2),surge=Math.sin(p.currentTime*6),moving=clamp(Math.hypot(vx,vy)/220,0,1);
+          p.playbackRate=clamp(1.25+.09*moving+.045*beat*moving+.085*surge,1.12,1.46);
+          p.volume=.79+.045*beat*moving;
         },85);
       }).catch(done);
     }catch{stop()}
@@ -743,7 +745,7 @@ function hatShow(on,popAnim=false){
   hat.slip=0;hat.loose=0;hxS.snap(0);hrS.snap(0);hyS.snap(0);
   if(!on)hatFree.style.opacity=0;
 }
-function hatClass(){hatEl.classList.toggle('crown',hat.crown);hatFree.classList.toggle('crown',hat.crown)}
+function hatClass(){hatEl.classList.remove('crown');hatFree.classList.remove('crown')}
 function hatShake(p){
   if(hat.state!=='on')return;
   hat.loose+=p;
@@ -779,7 +781,7 @@ function hatStep(dt,t){
       f.y=f.ground;f.bounces++;const imp=Math.abs(f.vy);
       if(imp>90)sfx('hatLand',clamp(imp/600,.4,1))
       f.vy=-imp*.38;f.vx*=.55;f.vr*=.5;
-      if(f.bounces>=3||imp<130){f.vy=0;f.vx=0;f.vr=0;f.landed=f.landed||t;f.r=((f.r%360)+360)%360;f.rt=f.r>180?270:90}
+      if(f.bounces>=3||imp<130){f.vy=0;f.vx=0;f.vr=0;f.landed=f.landed||t;f.r=((f.r%360)+360)%360;f.rt=f.r>180?360:0}
     }
     f.x=clamp(f.x,20,W-20);
     if(f.landed){f.vy=0;f.y=f.ground;f.r+=(f.rt-f.r)*Math.min(1,dt*10)}
@@ -1097,7 +1099,7 @@ function slideStep(dt,t){
 /* ── the body: squash & stretch, lean, weight shift, shadow ── */
 function applyMaterial(c,dark,light,leg,det){detail=det;css('--color',rgb(c));css('--dark',rgb(dark));css('--light',rgb(light));css('--leg',rgb(leg));css('--detail',det)}
 function original(){applyMaterial(red,darkRed,lightRed,black,1);}
-let pressV=-1,asmKey='',shKey='';
+let pressV=-1,asmKey='',shKey='',releaseDepth=0,heldDepth=0,holdReady=false;
 function renderBody(dt,t){
   const sp=Math.hypot(vx,vy),legsOn=actor.classList.contains('running')||actor.classList.contains('sneak');
   const sneak=phase===3,proud=t<proudUntil;
@@ -1119,8 +1121,15 @@ function renderBody(dt,t){
   if(shk!==shKey){shKey=shk;shadowEl.style.transform=`translate(${(4+Math.abs(lean>90?0:lean)*.6*sign(lean)).toFixed(1)}px,2px) scale(${((1-zs*.45)*(sx*.6+.4)*(Math.abs(lean)>60&&Math.abs(lean)<120?1.25:1)).toFixed(3)},${(1-zs*.3).toFixed(3)})`;shadowEl.style.opacity=((sneak?.12:.2)*(1-zs*.55)*detail).toFixed(3)}
   // cap press
   let press;
-  if(pressDown){const held=Math.max(0,t-pressAt);press=10*ease(clamp(held/48,0,1))+3*ease(clamp((held-180)/650,0,1));actor.style.setProperty('--hold-progress',clamp((held-180)/650,0,1).toFixed(3));actor.classList.toggle('holding',held>180)}
-  else{const u=clamp((t-pressAt)/160,0,1);press=u<.46?9*(1-ease(u/.46)):-2.2*Math.sin((u-.46)/.54*Math.PI)}
+  if(pressDown){
+    const held=Math.max(0,t-pressAt),progress=clamp((held-180)/650,0,1);
+    press=11*ease(clamp(held/42,0,1))+3*ease(progress);heldDepth=press;
+    actor.style.setProperty('--hold-progress',progress.toFixed(3));actor.classList.toggle('holding',held>180);
+    if(progress>=1&&!holdReady){holdReady=true;actor.classList.add('hold-ready');sfx('detent');if(!reduced)sqS.kick(-.9)}
+  }else{
+    const u=clamp((t-pressAt)/190,0,1);
+    press=u<.40?releaseDepth*(1-ease(u/.40)):-(reduced?0:Math.min(2.6,releaseDepth*.18))*Math.sin((u-.40)/.60*Math.PI);
+  }
   if(press.toFixed(1)!==pressV){pressV=press.toFixed(1);capEl.style.transform=`translateY(${pressV}px)`}
 }
 /* camouflage: colour of the body follows the painted canvas under it */
@@ -1162,7 +1171,7 @@ function proudPose(){
   if(chance(.5))vocal('hm',{gap:0,pitch:1.15});
 }
 function hatGag(t){
-  hat.crown=rare('crown',.05);hatClass();const kind=hatKind();
+  hat.crown=false;hatClass();const kind=hatKind();
   if(kind==='drop'){hatFlyTo({x,y:-50,r:-70},reduced?150:540,'drop',proudPose,120)}
   else if(kind==='toss'){hatFlyTo({x:x<W/2?-60:W+60,y:y-130,r:-200},reduced?150:760,'toss',proudPose,540)}
   else if(kind==='popup'){hatShow(true,true);sqS.kick(2.4);sfx('boing');later(reduced?60:430,proudPose)}
@@ -1224,10 +1233,10 @@ function enterStory(t){
 function pressSound(){if(rare('squeak',.02))sfx('squeak');else sfx('down')}
 function pressStart(id){
   if(phase===4||performance.now()<lock||pressDown)return false;
-  pressDown=true;pressId=id;pressAt=performance.now();pressSound();return true;
+  pressDown=true;pressId=id;pressAt=performance.now();holdReady=false;heldDepth=0;actor.classList.remove('hold-ready','holding');pressSound();if(!reduced)sqS.kick(-1.3);return true;
 }
 function release(){
-  if(!pressDown)return;pressDown=false;pressId=null;actor.classList.remove('holding');sfx('up');advance(performance.now());
+  if(!pressDown)return;releaseDepth=Math.max(heldDepth,5);pressDown=false;pressId=null;actor.classList.remove('holding','hold-ready');sfx('up');if(!reduced)sqS.kick(.85);advance(performance.now());
 }
 hit.addEventListener('pointerdown',e=>{
   audio.init();watchMove(e);
@@ -1235,8 +1244,8 @@ hit.addEventListener('pointerdown',e=>{
   e.preventDefault();e.stopPropagation();try{hit.setPointerCapture(e.pointerId)}catch{}
 });
 addEventListener('pointerup',e=>{if(pressDown&&e.pointerId===pressId)release()});
-addEventListener('pointercancel',e=>{if(pressDown&&e.pointerId===pressId){pressDown=false;pressId=null;actor.classList.remove('holding');pressAt=performance.now()}});
-hit.addEventListener('click',e=>{if(e.detail!==0||performance.now()<lock||phase===4)return;audio.init();sfx('down');sfx('up');advance(performance.now())});
+addEventListener('pointercancel',e=>{if(pressDown&&e.pointerId===pressId){releaseDepth=heldDepth;pressDown=false;pressId=null;actor.classList.remove('holding','hold-ready');pressAt=performance.now()}});
+hit.addEventListener('click',e=>{if(e.detail!==0||performance.now()<lock||phase===4)return;audio.init();releaseDepth=10;sfx('down');sfx('up');advance(performance.now())});
 /* near taps count: a generous touch radius keeps the chase fair on a phone */
 stage.addEventListener('pointerdown',e=>{
   audio.init();watchMove(e);
@@ -1283,14 +1292,14 @@ function reset(){
   actor.className='';actor.style.opacity='1';disguise.className='';hatClear();hat.crown=false;hatClass();hat.wiggleAt=performance.now()+6000;
   [sqS,leanS,oxS,skewS,hxS,hrS,hyS].forEach(s=>s.snap(0));
   speech.classList.remove('show');emoteEl.classList.remove('show');hint.classList.remove('show');vignette.classList.remove('on');replay.classList.remove('show');
-  hit.disabled=false;hit.setAttribute('aria-label','Red button');original();asmKey='';shKey='';
+  hit.disabled=false;hit.setAttribute('aria-label','Red button');original();asmKey='';shKey='';releaseDepth=heldDepth=0;holdReady=false;actor.style.setProperty('--hold-progress','0');
   actor.style.transform=`translate3d(${x}px,${y}px,0)`;
   startLoop();
 }
 replay.addEventListener('click',()=>{audio.init();reset()});
 addEventListener('keydown',e=>{if(e.key==='Escape')reset()});
 addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){voice.stop();audio.suspend()}else audio.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(pressDown){releaseDepth=heldDepth;pressDown=false;pressId=null;actor.classList.remove('holding','hold-ready');pressAt=performance.now()}voice.stop();audio.suspend()}else audio.resume()});
 
 /* ───────────── 4 · STORY SCENES ───────────── */
 let storyName='';
