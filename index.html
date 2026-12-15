@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.51.0">
+<meta name="version" content="0.51.1">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -946,6 +946,16 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 @keyframes alienFloat47{0%{translate:0 -8px;rotate:-7deg}100%{translate:4px -26px;rotate:9deg}}
 @media(max-height:500px) and (orientation:landscape){.ufo-console47{margin-bottom:5px;gap:4px}.ufo-console47 button{min-height:36px}.ufo-console47 button i{font-size:15px}.ufo-cabin:has(.ufo-console47){height:86vh}.ufo-specimen{width:min(19vh,80px)}}
 @media(prefers-reduced-motion:reduce){.ufo-cabin.gravity-off47 .ufo-specimen,.ufo-cabin.gravity-off47 .ufo-operator{animation:none!important;translate:0 -13px}}
+/* 0.51.1 — scanner specimen must remain visible and centered. */
+.ufo-machine{width:100%;height:100%;container-type:size;overflow:visible}
+.ufo-machine>.ufo-specimen{position:relative;grid-area:1/1;align-self:center;justify-self:center;width:min(25vw,23vh,100px);width:min(25vw,23vh,100px,58cqh);min-width:28px;opacity:1;visibility:visible;margin:0;z-index:3;isolation:isolate}
+.ufo-machine>.ufo-specimen>.s-red{display:block;width:100%;opacity:1;visibility:visible;cursor:default}
+.ufo-machine .ufo-pad{bottom:12%;height:16%}
+.ufo-machine .ufo-scan{left:28%;right:28%;top:13%;height:14%;background:linear-gradient(transparent,#67ffe14a);z-index:4}
+.ufo-machine.scanning .ufo-scan{animation:scanFit511 1.05s ease-in-out infinite alternate}
+@keyframes scanFit511{from{top:13%}to{top:76%}}
+@media(max-height:500px) and (orientation:landscape){.ufo-machine>.ufo-specimen{width:min(19vh,80px,58cqh)}.ufo-cabin.gravity-off47 .ufo-specimen{animation-name:spaceFloatCompact511}@keyframes spaceFloatCompact511{from{translate:-4px -5px;rotate:-9deg}to{translate:8px -12px;rotate:10deg}}}
+@media(prefers-reduced-motion:reduce){.ufo-machine.scanning .ufo-scan{animation:none!important;top:48%}.ufo-cabin.gravity-off47 .ufo-specimen{translate:0 -5px}}
 /* 0.48 — autonomous room events, returning characters and fair clue chain */
 .house .room-guest48,.house .room-case48,.house .guest-visor48,.house .guest-hat48,.house .case-code48,.house .radio-notes48{display:none}
 .house.guest-wait48 .room-guest48,.house.guest-in48 .room-guest48{display:block}
@@ -2397,15 +2407,15 @@ function ufo(next){
       const hat=b.querySelector('.s-hat');if(hat)hat.classList.add('ufo-wobble');
       sfx('fwip');
     });
-    later(2320,()=>ufoInspection(next,p));
+    later(2320,()=>ufoInspection(next));
   });
 }
-function ufoInspection(next,p){
+function ufoInspection(next){
   const{msg,foot}=storyScene('ufo-inspection','','',{mute:true});
   const cabin=make('div','ufo-cabin'),header=make('div','ufo-header','<span>INTERGALACTIC CUSTOMS</span><small>SECTOR 09</small>'),window_=make('div','ufo-window'),machine=make('div','ufo-machine'),pad=make('div','ufo-pad'),scan=make('div','ufo-scan'),status=make('div','ufo-status','<small>SPECIMEN 001</small><strong>ANALYZING...</strong><div class="ufo-meter"><i></i></div>'),alienL=make('div','ufo-operator left'),alienR=make('div','ufo-operator right'),arm=make('div','ufo-arm'),hatch=make('div','ufo-hatch');
-  if(p.getAnimations)p.getAnimations().forEach(a=>a.cancel());
-  p.className='s-prop ufo-specimen';p.style.cssText='';
-  const b=p.querySelector('.s-red'),hat=b.querySelector('.s-hat');if(hat)hat.classList.remove('ufo-wobble');
+  // A fresh specimen avoids inheriting the exterior beam's filled animation.
+  const {p,b}=prop();p.classList.add('ufo-specimen');b.disabled=true;b.setAttribute('aria-label','Red button being scanned');
+  const hat=b.querySelector('.s-hat');
   const label=status.querySelector('strong'),meta=status.querySelector('small');
   header.querySelector('small').textContent='SECTOR '+String(Math.floor(rand(1,99))).padStart(2,'0');
   machine.append(p,pad,scan,arm);cabin.append(window_,header,alienL,alienR,machine,status,hatch);storyLayer.append(cabin);
@@ -2436,7 +2446,7 @@ function ufoInspection(next,p){
     }else{label.textContent='REJECTED';meta.textContent='RETURN TO SENDER';sfx('stamp')}
     if(mode!=='approved')cabin.classList.add('reject');if(hat)hat.classList.add('ufo-wobble');
     later(mode==='operator'?1300:680,()=>{audio.loopGain('ufo',.07,.08);cabin.classList.add('eject');sfx('spit');anim(p,[{transform:'none'},{transform:'translateY(12px) scale(1.12,.84)',offset:.3},{transform:'translateY(42vh) rotate(22deg) scale(.65)',opacity:0}],{duration:460,fill:'forwards',easing:'ease-in'})});
-    later(mode==='operator'?1820:1200,()=>ufoReturn(next,p));
+    later(mode==='operator'?1820:1200,()=>ufoReturn(next));
   }
   storyClick(gravity,()=>{
     if(done||!ready)return;extendScan();gravityOn=!gravityOn;gravity.setAttribute('aria-pressed',String(!gravityOn));gravity.querySelector('i').textContent=gravityOn?'↓':'○';cabin.classList.toggle('gravity-off47',!gravityOn);sfx('switchFlip');
@@ -2453,12 +2463,10 @@ function ufoInspection(next,p){
   later(2250,()=>{if(!done){scanStep=3;if(!override){cabin.classList.add('error');machine.classList.remove('scanning');showScan();sfx('nope');restart(b,'shiver')}}});
   scheduleExit();
 }
-function ufoReturn(next,p){
+function ufoReturn(next){
   const{msg}=storyScene('ufo-return','','',{mute:true});
   const ship=make('div','s-ufo ufo82','<div class="s-ufo-inner"></div><div class="s-ufo-lights"><i></i><i></i><i></i><i></i></div>');
-  const b=p.querySelector('.s-red'),hat=b.querySelector('.s-hat');
-  if(p.getAnimations)p.getAnimations().forEach(a=>a.cancel());p.className='s-prop';p.style.cssText='';b.disabled=true;
-  if(hat)hat.classList.remove('ufo-wobble');
+  const {p,b}=prop();b.disabled=true;
   const sticker=make('button','s-sticker customs-sticker',timeline.ufoExit==='approved'?'HUMAN':timeline.ufoExit==='operator'?'OOPS':'REJECTED');sticker.type='button';sticker.setAttribute('aria-label','Inspect customs sticker');p.append(sticker);storyLayer.append(ship,p);
   sticker.onclick=()=>{if(b.disabled||timeline.receipt)return;timeline.receipt=true;playStyle.inspections++;discover('receipt');audio.init();sfx('tick');sticker.textContent='RETURN TO SENDER';setLine(msg,timeline.ufoExit==='operator'?'The pilot is somewhere in the parking lot.':timeline.ufoExit==='approved'?'They think I am a human. Brilliant.':'They charged me for the return trip.',{mute:true})};
   const exitSide=chance(.5)?1:-1;anim(ship,[{transform:'none'},{transform:'translate('+exitSide*100+'vw,-70vh) rotate('+exitSide*14+'deg)'}],{duration:850,fill:'forwards',easing:'ease-in'});

@@ -51,10 +51,23 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await page.evaluate(()=>window.__jnw.goto('ufo'));
    await page.locator('.s-fly .s-red').click();
    await page.locator('.ufo-console47 button').first().waitFor({state:'visible'});
+   const specimen=page.locator('.ufo-machine .ufo-specimen .s-red');
+   await page.locator('.ufo-machine.scanning').waitFor();
+   async function assertSpecimen(){
+    const visible=await specimen.evaluate(el=>{
+     const r=el.getBoundingClientRect(),m=el.closest('.ufo-machine').getBoundingClientRect(),p=el.parentElement;
+     const center=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+     return {width:r.width,height:r.height,opacity:Number(getComputedStyle(el).opacity)*Number(getComputedStyle(p).opacity),inside:r.left>=m.left-1&&r.right<=m.right+1&&r.top>=m.top-1&&r.bottom<=m.bottom+1,painted:el===center||el.contains(center)};
+    });
+    assert.ok(visible.width>=28&&visible.height>=24&&visible.opacity>=.95&&visible.inside&&visible.painted,JSON.stringify(visible));
+   }
+   await assertSpecimen();
    await page.getByRole('button',{name:'Toggle spacecraft gravity'}).click();
    assert.equal(await page.locator('.gravity-off47').count(),1);
+   await assertSpecimen();
    await page.getByRole('button',{name:'Change specimen classification'}).click();
    assert.equal(await page.locator('.ufo-status strong').textContent(),'100% HUMAN');
+   await assertSpecimen();
    await page.getByRole('button',{name:'Eject specimen'}).click();
    assert.equal(await page.locator('.ufo-status small').textContent(),'OPERATOR EJECTED');
    await page.locator('.customs-sticker').waitFor({state:'visible'});
