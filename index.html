@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.25.0">
+<meta name="version" content="0.26.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -758,6 +758,15 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .world .pointer.on-target svg{filter:drop-shadow(0 1px 2px #9691bf)}
 .world .pointer.clicked svg{transition:scale .08s}
 @media(prefers-reduced-motion:reduce){.mt-target.mt-hit,.mt-switch i,.mt-switch i:after,.world .pointer.clicked svg{transition:none}}
+/* 0.26 — tactile polish, readable feedback and motion continuity */
+.world .caption:empty{visibility:hidden}
+.house .inspectable:focus-visible{outline:2px solid #7366af;outline-offset:2px}
+.world .clicker:active{filter:brightness(.94)}
+.mt-target:active{filter:brightness(.96)}
+.archive-shell .ar-thread:active,.archive-shell .ar-action:active{transform:translateY(1px)}
+.ar-content{scrollbar-width:thin;scrollbar-color:#55596c transparent}
+.customs-sticker:active{filter:brightness(.92)}
+@media(max-height:500px){.s-safe-help{gap:4px}.s-safe-help button{min-width:40px}}
 </style>
 </head>
 <body>
@@ -1914,7 +1923,7 @@ function ufo(next){
   let started_=false;
   storyClick(b,()=>{
     if(started_)return;started_=true;b.disabled=true;
-    setLine(msg,'GET ME OUT OF HERE.',{mute:true});restart(b,'hop');
+    setLine(msg,pick(['GET ME OUT OF HERE.','ANYWHERE BUT HERE.','ONE WAY TICKET, PLEASE.']),{mute:true});restart(b,'hop');
     shadow.classList.add('on');audio.loop('ufo');audio.loopGain('ufo',.3);
     anim(ship,[{transform:'translate(-120vw,-120%) rotate(-12deg)'},{transform:'translate(8vw,5%) rotate(5deg)',offset:.75},{transform:'none'}],{duration:900,easing:'ease-out',fill:'forwards'});
     later(1000,()=>{
@@ -1933,6 +1942,7 @@ function ufoInspection(next,p){
   p.className='s-prop ufo-specimen';p.style.cssText='';
   const b=p.querySelector('.s-red'),hat=b.querySelector('.s-hat');if(hat)hat.classList.remove('ufo-wobble');
   const label=status.querySelector('strong'),meta=status.querySelector('small');
+  header.querySelector('small').textContent='SECTOR '+String(Math.floor(rand(1,99))).padStart(2,'0');
   machine.append(p,pad,scan,arm);cabin.append(window_,header,alienL,alienR,machine,status,hatch);storyLayer.append(cabin);
   audio.loop('ufo');audio.loopGain('ufo',.16);
   later(160,()=>{machine.classList.add('scanning');sfx('blip')});
@@ -1959,7 +1969,7 @@ function ufoReturn(next,p){
   anim(ship,[{transform:'none'},{transform:'translate(100vw,-70vh) rotate(14deg)'}],{duration:850,fill:'forwards',easing:'ease-in'});
   anim(p,[{transform:'translateY(-36vh) rotate(-24deg) scale(.65)',opacity:1},{transform:'translateY(0) scale(1.22,.72)',offset:.57},{transform:'translateY(-10px) scale(.94,1.1)',offset:.78},{transform:'none'}],{duration:900,easing:'ease-out',fill:'forwards'});
   later(500,()=>{sfx('thud',.14);const c=centre(b);for(let i=0;i<4;i++)fx('puff',c.x+rand(-25,25),c.b,{dx:rand(-30,30),dy:-12,d:.45},storyLayer)});
-  later(950,()=>{setLine(msg,'Apparently, I am illegal cargo.',{mute:true});b.disabled=false;storyClick(b,()=>{b.disabled=true;next()})});
+  later(950,()=>{setLine(msg,pick(['Apparently, I am illegal cargo.','They don’t allow buttons on buttons.','Not even space wants me.']),{mute:true});b.disabled=false;storyClick(b,()=>{b.disabled=true;next()})});
 }
 /* G · the safe */
 const safeCombo=()=>{const last=store.get('combo','');let t;do{t=[];let prev=-1;for(let i=0;i<3;i++){let d;do{d=Math.floor(Math.random()*10)}while(d===prev);t.push(d);prev=d}}while(t.join('')===last);store.set('combo',t.join(''));return t};
@@ -1985,7 +1995,8 @@ function safe(next){
     later(1050,()=>{foot.textContent='Please leave the crime scene.'});
   });
   vault.append(inside,door,make('i','s-hinge a'),make('i','s-hinge b'));storyLayer.append(vault);
-  dial.style.setProperty('--R',(dial.getBoundingClientRect().width*.4).toFixed(1));
+  const sizeDial=()=>{if(dial.isConnected)dial.style.setProperty('--R',(dial.offsetWidth*.4).toFixed(1))};sizeDial();
+  const safeResize=new AbortController();window.addEventListener('resize',sizeDial,{signal:safeResize.signal});disposeScene=()=>safeResize.abort();
   const targets=safeCombo();let value=Math.floor(Math.random()*10);if(value===targets[0])value=(value+3)%10;
   let step=0,pointer=null,lastAngle=0,acc=0,opened=false;const label=dial.querySelector('b');
   function show(){dial.style.transform='rotate('+(-value*36)+'deg)';label.style.transform='rotate('+(value*36)+'deg)';label.textContent=value}
@@ -1993,7 +2004,7 @@ function safe(next){
   function turn(d){if(opened)return;value=(value+d+10)%10;show();sfx('tick');if(value===targets[step])sfx('detent');hintText()}
   function check(){
     if(opened)return;
-    if(value!==targets[step]){setLine(msg,'Still locked.',{mute:true});sfx('nope');restart(vault,'shake');const l=leds.children[Math.min(step,2)];l.classList.add('bad');later(420,()=>l.classList.remove('bad'));return}
+    if(value!==targets[step]){setLine(msg,pick(['Still locked.','Nope.','Minimum security, remember?']),{mute:true});sfx('nope');restart(vault,'shake');const l=leds.children[Math.min(step,2)];l.classList.add('bad');later(420,()=>l.classList.remove('bad'));return}
     leds.children[step].classList.add('ok');step++;sfx('detent');later(70,()=>sfx('detent'));
     if(step<3){setLine(msg,'...',{mute:true});hintText();return}
     opened=true;left.disabled=right.disabled=ok.disabled=dial.disabled=true;foot.textContent='';setLine(msg,'',{mute:true});
@@ -2402,15 +2413,15 @@ function room(survivor){
   machine.append(p);opts.append(yes,no);storyLayer.append(machine,opts);
   const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
   const question=mobile?'Do you want a mouse and a cursor?':'Do you want a virtual mouse?';
-  let refusals=0,printing=false;
+  let refusals=0,printing=false,questionStamp=0;
   setLine(msg,question);foot.textContent='';audio.loop('room');
   anim(machine,[{clipPath:'circle(2% at 50% 50%)'},{clipPath:'circle(75% at 50% 50%)'}],{duration:540,easing:'ease-out'});
   storyClick(no,()=>{
     const answers=['Fair. You already have a finger.','I kept the receipt.','It’s house-trained.'];
     setLine(msg,answers[refusals++%answers.length]);restart(b,'shiver');sfx('nope');
-    const n=refusals;later(1690,()=>{if(!printing&&n===refusals)setLine(msg,question)});
+    const n=++questionStamp;later(1690,()=>{if(!printing&&n===questionStamp)setLine(msg,question)});
   });
-  storyClick(b,()=>{restart(b,'hop');setLine(msg,'I made it from spare clicks.');later(1650,()=>{if(!printing)setLine(msg,question)})});
+  storyClick(b,()=>{const n=++questionStamp;restart(b,'hop');setLine(msg,pick(['I made it from spare clicks.','Batteries not included.','I found it behind the website.']));later(1650,()=>{if(!printing&&n===questionStamp)setLine(msg,question)})});
   storyClick(yes,()=>{
     printing=true;opts.remove();b.disabled=true;setLine(msg,'One mouse. Coming right up.');
     machine.classList.add('busy');sfx('motor',.52);restart(b,'hop');
@@ -2524,6 +2535,7 @@ function cursorWorld(p){
   let cx=.48,cy=.53,frameId=0,last=0,vel=0,shock=0,rock=0,rate=0,heat=0,mess=0;
   let press=null,turn=0,moved=0,speechId=0,quietUntil=0,deadline=0,cleanId=0;
   let ticket=0,episode=null,beat=0,ringLock=0,queued=false,parcels=0,portalReady=false;
+  let pendingZoom=null;
   let taskStage=0,taskHits=0,taskWheel=false,taskBusy=false,taskClicks=0;
   let loopPhase=-1,loopMisses=0,loopReal=0;
   const side=chance(.5)?1:-1;
@@ -2724,8 +2736,10 @@ function cursorWorld(p){
     if(performance.now()>quietUntil){note(pick(['Hey.','What was that?','...hello?']),1250);sfx('fidget')}
   }
   function zoom(on){
-    if(!active||off||life==='cleaning'||on===open||zooming)return;
-    release();
+    if(!active||off||life==='cleaning')return;
+    if(zooming){pendingZoom=on;return}
+    if(on===open)return;
+    pendingZoom=null;release();
     const first=!opened&&on;
     pointer.getAnimations?.().forEach(a=>a.cancel());house.getAnimations?.().forEach(a=>a.cancel());
     pointer.hidden=house.hidden=false;close.hidden=true;
@@ -2747,6 +2761,7 @@ function cursorWorld(p){
       }
       if(open&&life==='gone')startClock();
       hint();
+      const requested=pendingZoom;pendingZoom=null;if(requested!==null&&requested!==open&&life!=='cleaning')zoom(requested);
     });
     hint();
   }
@@ -2766,9 +2781,9 @@ function cursorWorld(p){
   get('.power-btn').onclick=power;
   house.onclick=knock;house.onkeydown=e=>{if(e.target===house&&(e.key==='Enter'||e.key===' ')){e.preventDefault();knock()}};
   function scroll(dy){
-    if(!active||off||!dy||life==='cleaning'||zooming)return;
+    if(!active||off||!dy||life==='cleaning')return;
     audio.init();turn+=Math.sign(dy)*5;wheel.style.setProperty('--turn',turn+'px');sfx('tick',.4);
-    registerWheel();zoom(!opened||dy<0);
+    if(!zooming)registerWheel();zoom(!opened||dy<0);
   }
   listen(world,'wheel',e=>{e.preventDefault();scroll(e.deltaY)},{passive:false});
   let wheelStart=null,wheelSlid=false;
@@ -2777,7 +2792,7 @@ function cursorWorld(p){
     wheelSlid=true;scroll(e.clientY-wheelStart);
   }};
   wheel.onpointerup=wheel.onpointercancel=wheel.onlostpointercapture=()=>{wheelStart=null};
-  wheel.onclick=e=>{if(!wheelSlid){audio.init();registerWheel();zoom(!open)}wheelSlid=false};
+  wheel.onclick=e=>{if(!wheelSlid){audio.init();if(!zooming)registerWheel();zoom(!open)}wheelSlid=false};
   wheel.onkeydown=e=>{
     if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();scroll(e.key==='ArrowUp'?-1:1)}
   };
@@ -2898,12 +2913,12 @@ function cursorWorld(p){
         queued=true;const stamp=ticket;
         later(Math.ceil(remain)+5,()=>{
           queued=false;
-          if(stamp===ticket&&open&&life==='alive'&&performance.now()>=ringLock)knock();
+          if(stamp===ticket&&open&&!off&&!zooming&&life==='alive'&&performance.now()>=ringLock)knock();
         });
       }
       return;
     }
-    ringLock=performance.now()+250;
+    ringLock=performance.now()+430;
     if(zooming)return;
     if(life==='gone'){if(open&&deadline)cleanup();return}
     if(!open){surfaceClick();return}
@@ -2924,7 +2939,7 @@ function cursorWorld(p){
           ${end?'<path d="M283 145L315 169H305L312 181L304 185L296 172L285 181Z" fill="white" stroke-width="3"/>':''}
         </g>`);
         if(end){
-          sfx('down');ringLock=performance.now()+710;
+          sfx('down');ringLock=performance.now()+920;
           if(!reduced)anim(toy,[{scale:'1'},{scale:'5',opacity:.9,offset:.7},{scale:'8',opacity:0}],{duration:790,fill:'forwards',easing:'ease-in'});
           const stamp=ticket;
           later(610,()=>{
@@ -2955,7 +2970,7 @@ function cursorWorld(p){
       }else if(episode==='clone'){
         drawToy('');
         const guest=tenant.cloneNode(true);
-        guest.removeAttribute('id');guest.removeAttribute('style');guest.classList.remove('tenant');
+        guest.removeAttribute('id');guest.removeAttribute('style');guest.removeAttribute('tabindex');guest.removeAttribute('role');guest.removeAttribute('aria-label');guest.removeAttribute('data-activity');guest.classList.remove('tenant','inspectable');
         guest.setAttribute('transform',end?'translate(0 0)':'translate(-38 0)');
         toy.append(guest);
         if(end){
@@ -2970,7 +2985,8 @@ function cursorWorld(p){
     }
     const lines=episode!=='nested'&&Math.floor(parcels/6)%2?secondPass:stories;
     const echo=coffeeEcho&&episode==='saucer'&&parcels<6?['My replacement coffee has arrived.','They found the stain.','They took it for evidence.']:episode==='vacation'&&beat===2&&timeline.plant===2?['','','Kevin. KEVIN! Look at you!']:null;
-    note((echo||lines[episode])[beat],2300);beat=(beat+1)%3;hint();
+    note((echo||lines[episode])[beat],2300);beat=(beat+1)%3;
+    ringLock=Math.max(ringLock,performance.now()+(beat?520:950));hint();
     if(!beat){
       parcels++;
       const k=ticket;
@@ -3000,15 +3016,16 @@ function cursorWorld(p){
     deadline=performance.now()+10000;caption.className='caption timer';
     const tick=()=>{
       const seconds=Math.max(0,Math.ceil((deadline-performance.now())/1000));
-      caption.textContent='00:'+String(seconds).padStart(2,'0');
+      caption.className='caption timer';caption.textContent='00:'+String(seconds).padStart(2,'0');
       if(!seconds)cleanup();
     };
     tick();cleanId=setInterval(tick,200);hint();
   }
   function cleanup(){
     if(life!=='gone'||!deadline)return;
-    clearInterval(cleanId);deadline=0;
-    if(off)power();if(!open){open=true;house.hidden=false;pointer.hidden=true}
+    if(zooming)return;
+    clearInterval(cleanId);deadline=0;pendingZoom=null;
+    if(off)power();if(!open){open=true;house.hidden=false;pointer.hidden=true;world.classList.remove('surface-view')}
     life='cleaning';storyName='housekeeping';release();cancelAnimationFrame(frameId);frameId=rate=rock=shock=vel=0;
     note('',0);hint();close.hidden=true;mouse.inert=true;
     const helper=get('.sweeper');
@@ -3040,7 +3057,7 @@ function archive(){
   const content=shell.querySelector('.ar-content'),tabs=[...shell.querySelectorAll('[data-page]')];
   let page='home',thread=null,seen=new Set(),doorOpen=false,denials=0,logoTaps=0;
   const brand=shell.querySelector('.ar-brand');brand.setAttribute('role','button');brand.tabIndex=0;brand.setAttribute('aria-label','NØRMAL');
-  function brandClick(){if(++logoTaps===3){discover('logo');audio.init();sfx('blip');go('anomalies')}}
+  function brandClick(){if(++logoTaps%3===0){discover('logo');audio.init();sfx('blip');go('anomalies')}}
   brand.onclick=brandClick;brand.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();brandClick()}};
   const coffee=timeline.coffee==='spilled',dark=timeline.light==='off',portrait=timeline.portrait;
   const posts=[
