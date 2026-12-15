@@ -35,6 +35,42 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
     }
     await page.evaluate(()=>window.__jnw.reset());
    }
+   // Exercise existing resort interactions via actual hit-tested pointer positions.
+   async function visiblePoint(selector){
+    return page.locator(selector).evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     for(const y of [.5,.2,.8,.1,.9])for(const x of [.5,.2,.8,.1,.9]){
+      const px=r.left+r.width*x,py=r.top+r.height*y;
+      if(el.contains(document.elementFromPoint(px,py)))return {x:px,y:py};
+     }
+     return null;
+    });
+   }
+   async function tap(selector){
+    const point=await visiblePoint(selector);assert.ok(point,'No usable hit area: '+selector);
+    if(viewport.width===1280)await page.mouse.click(point.x,point.y);else await page.touchscreen.tap(point.x,point.y);
+   }
+   async function resort(){
+    await page.evaluate(()=>{window.__jnw.reset();window.__jnw.goto('vacation')});
+    await page.waitForTimeout(1100);
+   }
+   await resort();
+   await tap('.vac-guest .s-red');
+   assert.equal(await page.locator('.vac-ruined').count(),0,'First click must not end resort');
+   await tap('.resort40 .s-drink');
+   assert.equal(await page.locator('.resort-puddle40.on').count(),1);
+   await tap('.vac-guest .s-red');
+   assert.equal(await page.locator('.vac-tag').textContent(),'MINIBAR INCIDENT');
+   await resort();
+   await tap('.resort40 .vac-sea');
+   assert.equal(await page.locator('.wave-break40').count(),1);
+   await resort();
+   if(viewport.width===1280){
+    const q=await visiblePoint('.resort40 .s-towel');assert.ok(q,'Towel inaccessible');
+    await page.mouse.move(q.x,q.y);await page.mouse.down();await page.mouse.move(q.x+65,q.y,{steps:6});await page.mouse.up();
+   }else await tap('.resort40 .s-towel');
+   assert.equal(await page.locator('.towel-gone40').count(),1);
+   await page.evaluate(()=>window.__jnw.reset());
    for(const [hash,selector] of [['#behind','.lab-prompt'],['#archive','.archive-shell'],['#finale','.s-finale'],['#evil-finger','#hit']]){
     await page.goto(url+'?preview='+hash.slice(1)+hash);
     await page.locator(selector).first().waitFor({state:'visible'});
