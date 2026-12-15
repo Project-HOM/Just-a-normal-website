@@ -1,5 +1,5 @@
 # JUST A NORMAL WEBSITE — Updated roadmap
-2026-12-15. Current version V0.15.0. Jump to Chapter III with #behind. To jump to Chapter II, open the site with #evil-finger and tap the red button.
+2026-12-15. Current version V0.21.0. Jump to Chapter III with #behind. To jump to Chapter II, open the site with #evil-finger and tap the red button.
 
 ## Permanent design rules
 - Pure white background, bright Ferrari-inspired Rosso red faceless button.
@@ -27,14 +27,31 @@
 - V0.15 — Implemented Aftermath: abrupt silence, inspect house, 10-second countdown with bell shortcut, cleanup and new resident.
 
 ## Release gate
-Check syntax, test scene transitions, mobile touch, repeated presses, resize, audio availability, reset and fallback; disclose tests not performed. Preserve prior functioning version and stable Netlify URL. More detailed story decisions: CHAPTER_01_FALSE_FINALE.md.
+Check syntax, test scene transitions, mobile touch, repeated presses, resize, audio availability, reset and fallback; disclose tests not performed. Preserve prior functioning version and stable GitHub Pages URL; avoid unnecessary Netlify deployments. More detailed story decisions: CHAPTER_01_FALSE_FINALE.md.
 
 ## V0.11.0 checks
 Passed JavaScript syntax and local Chromium tests with touch emulation and mouse. Checked the Chapter I finale through the fake reset, chase, rotation, repeated refusals, simulated scan, miss, three taps or drags, invitation, control room and replay. Also checked reduced motion and missing Web Audio. Physical Android, sound quality and earlier Chapter I scenes still need a device playthrough.
 
 ## V0.15.0 — Room for One
-The WORLD-O-MATIC replaces the placeholder portal. The same red button moves from the invitation to the machine to the mouse. The fictional cursor opens into a furnished attic. Left click or scroll zooms, right click calls a delivery, and the rear switch parks the mouse. Shipments echo five older scenes. A sixth delivery turns the premise around, changes the room and begins another shuffled cycle. The text has two passes. The cycle is finite content and can repeat indefinitely.
+The WORLD-O-MATIC replaces the placeholder portal. The same red button moves from the invitation to the machine to the mouse. The fictional cursor opens into a furnished attic. In V0.15 left click or scroll zoomed; V0.18 changed discovery to wheel-only. The rear switch parks the mouse. Shipments echo five older scenes. A sixth delivery turns the premise around, changes the room and begins another shuffled cycle. The text has two passes. The cycle is finite content and can repeat indefinitely.
 
 Local Chromium checks cover the Evil Finger transition, both question prompts, desktop and emulated touch, portrait and landscape, power, zoom, delivery sequence, short and sustained movement, delayed timer, reopening without restart, cleanup, replacement resident and replay. Audio quality, a physical phone and a full playthrough from Chapter I remain unverified.
 
 Next design opportunity — let choices in the early scenes alter the contents of later deliveries. Keep the white opening, no chapter menu, and no new spoken lines.
+
+## Updates V0.16–V0.21
+- V0.16 — Minimum Security, Evil Finger polish, coffee and refusal callbacks.
+- V0.17 — clickable lamp/picture and first fictional hidden website NØRMAL (forum, files, restricted door).
+- V0.18 — secret wheel-only cursor discovery, reversible camera zoom, moving captions. No explicit discovery hints.
+- V0.19 — plant, window, resident interactions, optional forum records.
+- V0.20 — attached cartoon arm and physical emergency press; #finale preview.
+- V0.21 — independent resident routine (coffee, reading, sleeping), movement and clicks interrupt rest, routine persists while zoomed out. Timers disposed on scene exit.
+
+## Next proposed development sequence
+- V0.22 — richer environment interactions, hidden events, mobile usability polish.
+- V0.23 — broader delayed consequences and alternate outcomes; no mandatory choice hints.
+- V0.24 — alternative residents and cursor worlds.
+- V0.25 — polish transition into NØRMAL.
+- V0.26–0.30 — expand fictional site, forum and puzzles; separate genuine community backend only if explicitly desired.
+
+V0.16–V0.21 JavaScript syntax checked; full browser/device regression remains pending. These version targets are provisional, not completion estimates.
