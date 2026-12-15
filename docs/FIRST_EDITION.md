@@ -1,0 +1,3 @@
+# v0.54.0 — Behind the Scenes / First Edition
+
+Adds eight named residents with routes, relationship edges and direct contact responses, bringing the cast to 20. A short stage-crew accident after the clone sequence lets the visitor help, look or move on. It does not increase the anomaly registry. The consequence engine dispatches four timed chains (stage incident, coffee spill, completed entry check, ambient printer incident) into the live network, News and Mail. News and Mail are local in-game services, not external email or journalism. The existing session clock and reset semantics apply. All stories are scripted, not AI-generated. News and Mail update automatically when viewed. New engine tests and browser flow checks added.

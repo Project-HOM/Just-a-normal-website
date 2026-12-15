@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.53.0">
+<meta name="version" content="0.54.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -918,6 +918,10 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 .access53{position:absolute;z-index:5;inset:auto;max-height:94%;overflow:auto;width:min(90vw,390px);border:1px solid #dedde2;border-radius:16px;background:#fff;color:#302d35;box-shadow:0 12px 40px #1c182123;padding:16px;display:grid;gap:8px;justify-items:center;text-align:center;touch-action:pan-y;font:14px/1.3 Arial,sans-serif}
 .access53 h2{margin:0;font:900 clamp(18px,5vmin,26px)/1.1 Arial,sans-serif;letter-spacing:-.03em}.access53 p{margin:0;color:#6c6874;font-size:12px}.access-board53{width:100%;display:grid;gap:8px;justify-items:center}.access53 button{border:1px solid #d1d0d6;background:#f3f2f5;color:#2c2930;border-radius:9px;min-height:44px;min-width:44px;cursor:pointer;font:800 21px Arial,sans-serif;touch-action:manipulation}.access53 button:focus-visible{outline:2px solid #7864b8;outline-offset:2px}.access53 .access-retry53{font:600 11px Arial,sans-serif;min-height:36px;padding:4px 10px;background:white}.access-reference53{display:flex;gap:8px;padding:8px 14px;border:1px solid #d1d0d6;border-radius:8px;background:#f5f4f7;font:900 23px Arial,sans-serif}.access-reference53 span.matched53{color:#227c53}.access-options53{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(100%,240px)}.access-options53 .lit53{background:#b4ebc9;border-color:#44976a;color:#165f39}.access-feedback53{min-height:1.3em;color:#686270;font:700 11px/1.2 monospace}.passed53 .access-feedback53{color:#257d53}.access-dock53{display:grid;grid-template-columns:repeat(3,1fr);width:min(100%,160px);gap:4px}.access-cell53{height:36px;border-radius:5px;background:#e8eaf0;display:grid;place-items:center;font-size:22px;color:#777}.access-cell53.target53{background:#b4ebc9;border:1px solid #45986a;color:#19653e}.access-arrows53{display:flex;gap:5px}
 @media(max-height:500px) and (orientation:landscape){.access53{width:min(90vw,500px);gap:5px;padding:9px}.access-dock53{width:125px}.access-cell53{height:26px;font-size:17px}.access-board53:has(.access-dock53){grid-template-columns:1fr 1fr;align-items:center}.access-options53{grid-template-columns:repeat(6,1fr);width:100%;gap:5px}.access53 button{min-height:36px}.access-reference53{padding:4px 10px;font-size:19px}}
+/* v0.54 — stage accident: a glimpse behind the scenery. */
+.backstage54{position:relative;width:min(86vw,410px);height:min(55vh,300px);border:1px solid #d6d5dc;background:#eeeef2;border-radius:12px;display:grid;place-items:center;overflow:hidden}
+.backstage54>small{position:absolute;top:10px;left:12px;font:700 10px monospace;color:#767481}.backstage54>.s-prop{position:absolute;left:12%;bottom:26%;width:min(20vw,70px)}.stage-wall54{position:absolute;inset:12% 10% 22% 10%;background:linear-gradient(135deg,#fff,#e3e1e7);border:2px solid #d0cfd5;border-radius:4px;display:grid;place-items:center;transform-origin:bottom right;transition:transform .65s cubic-bezier(.5,0,.7,1);z-index:3;box-shadow:0 6px 12px #0001}.stage-wall54 span{font:800 12px monospace;color:#999}.stage-fall54 .stage-wall54{transform:translate(58%,24%) rotate(28deg)}.stage-help54 .stage-wall54{transform:none}.stage-worker54{position:absolute;top:20%;left:47%;width:48px;height:66px;background:#627b94;border:2px solid #3b5068;border-radius:22px 22px 9px 9px;display:grid;place-items:center;color:#fff;font:bold 22px monospace}.stage-cap54{position:absolute;top:-8px;width:44px;height:13px;border-radius:12px 12px 0 0;background:#f1bf56}.stage-choices54{position:absolute;bottom:8px;left:5px;right:5px;display:flex;justify-content:center;gap:5px;z-index:4}.stage-choices54[hidden]{display:none}.stage-choices54 button{min-height:44px;padding:5px 9px;border-radius:7px;border:1px solid #c8c6ce;background:#fff;color:#302d35;font:700 11px Arial;cursor:pointer}.stage-choices54 button:focus-visible{outline:2px solid #7d68c7}
+@media(max-height:500px){.backstage54{height:57vh}.stage-worker54{scale:.7;transform-origin:top center}.backstage54>.s-prop{width:50px}.stage-choices54 button{min-height:36px}}@media(prefers-reduced-motion:reduce){.stage-wall54{transition:none}}
 /* 0.46 — a physical prank from inside the vault */
 .safe-wait46{visibility:hidden;pointer-events:none}
 .vault-prank46{position:absolute;inset:0;z-index:5;pointer-events:none;display:grid;place-items:center;perspective:540px;overflow:visible}
@@ -1042,7 +1046,7 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal',roomGuest:'none',guestParcel:false,guestCode:false,roomRadio:false,roomBroadcast:false,accessTrial:'none',accessLevel:0,accessAttempts:0}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal',roomGuest:'none',guestParcel:false,guestCode:false,roomRadio:false,roomBroadcast:false,accessTrial:'none',accessLevel:0,accessAttempts:0,backstage:'none'}}
 /* LIVING WORLD v0.51 — fictional character simulation. */
 function createSociety(world){
  const people=[
@@ -1057,7 +1061,15 @@ function createSociety(world){
  ['housing_admin','Mrs. Click','Housing administrator','Checking occupancy','Disapproves of Milo’s guests'],
  ['clone_union','Copy 02','Clone representative','Checking membership','Insists Red is the duplicate'],
  ['kevin','Kevin','Plant','Photosynthesizing','Lives with Milo'],
- ['previous_owner','Nobody','Former resident','Location unknown','Knows more about the surface than anyone']
+ ['previous_owner','Nobody','Former resident','Location unknown','Knows more about the surface than anyone'],
+ ['walter','Walter','Janitor','Cleaning the interface','Works with Byte'],
+ ['frank','Frank','Reporter','Looking for breaking news','Interviews absolutely everyone'],
+ ['larry','Loading Larry','Loading specialist','Almost finished','Avoids deadlines'],
+ ['printer','Printer 01','Office printer','Printing complaints','Dislikes Judge’s paperwork'],
+ ['green','Green','Professional button','Being incredibly helpful','Red’s rival'],
+ ['missing','404','Missing person','Not found','Nobody knows 404'],
+ ['bean','Bean','Cafe owner','Making coffee','Supplies Milo'],
+ ['intern','The Intern','Stage assistant','Following the wrong instructions','Reports to Walter']
  ].map(([id,name,role,activity,relationship])=>({id,name,role,activity,relationship}));
  const scripts=[
  {id:'rent',when:()=>true,lines:[['housing_admin','Milo, your apartment has moved 14 times today. Is this a mobile home?'],['cursor_tenant','The entire building is a mouse. Please update the form.'],['device_support','Have you tried turning the landlord off and on again?']]},
@@ -1081,8 +1093,8 @@ function createSociety(world){
  {id:'room',name:'Cursor Apartments',desc:'One tiny building. Several impossible tenants.'},
  {id:'workshop',name:'Device Workshop',desc:'Repairs hats, mice and broken logic.'}
  ];
- const routes={red_button:['surface','resort','court','workshop'],cursor_tenant:['room','room','workshop','room'],customs_404:['customs','court','customs','resort'],legal_department:['court','court','customs','resort'],resort_staff:['resort','resort','court','resort'],hat_support:['workshop','surface','workshop','resort'],device_support:['workshop','room','workshop','court'],lost_property:['customs','resort','room','workshop'],housing_admin:['court','room','court','room'],clone_union:['surface','workshop','court','surface'],kevin:['room','room','room','room'],previous_owner:['room','surface','customs','room']};
- const links=[['red_button','legal_department',-2],['red_button','hat_support',2],['cursor_tenant','kevin',3],['cursor_tenant','housing_admin',-1],['cursor_tenant','device_support',2],['customs_404','legal_department',-1],['resort_staff','lost_property',-1],['red_button','clone_union',-2],['previous_owner','cursor_tenant',1],['hat_support','clone_union',0]];
+ const routes={red_button:['surface','resort','court','workshop'],cursor_tenant:['room','room','workshop','room'],customs_404:['customs','court','customs','resort'],legal_department:['court','court','customs','resort'],resort_staff:['resort','resort','court','resort'],hat_support:['workshop','surface','workshop','resort'],device_support:['workshop','room','workshop','court'],lost_property:['customs','resort','room','workshop'],housing_admin:['court','room','court','room'],clone_union:['surface','workshop','court','surface'],kevin:['room','room','room','room'],previous_owner:['room','surface','customs','room'],walter:['workshop','surface','court','room'],frank:['surface','court','resort','customs'],larry:['workshop','workshop','surface','workshop'],printer:['court','court','court','court'],green:['surface','resort','workshop','surface'],missing:['customs','room','surface','workshop'],bean:['resort','room','resort','resort'],intern:['surface','workshop','court','surface']};
+ const links=[['red_button','legal_department',-2],['red_button','hat_support',2],['cursor_tenant','kevin',3],['cursor_tenant','housing_admin',-1],['cursor_tenant','device_support',2],['customs_404','legal_department',-1],['resort_staff','lost_property',-1],['red_button','clone_union',-2],['previous_owner','cursor_tenant',1],['hat_support','clone_union',0],['walter','device_support',2],['frank','intern',1],['green','red_button',-2],['bean','cursor_tenant',2],['printer','legal_department',-2],['missing','previous_owner',1],['larry','intern',1],['walter','intern',-1]];
  const pair=(a,b)=>[a,b].sort().join('|'),relations=new Map(links.map(([a,b,n])=>[pair(a,b),n]));
  const requests=[
  {id:'rent',actor:'cursor_tenant',other:'housing_admin',place:'room',title:'The moving apartment',body:'Mrs. Click wants to charge rent for every mouse movement. Milo insists the building is stationary relative to itself.',when:()=>true,choices:[['Defend Milo','The rent counter has been unplugged.','Milo says you may visit anytime.',1,-1],['Approve the charge','Mrs. Click has issued a bill for 0.0001 pixels.','Milo is considering moving into a keyboard.',-1,1]]},
@@ -1092,6 +1104,44 @@ function createSociety(world){
  {id:'coffee',actor:'cursor_tenant',other:'resort_staff',place:'resort',title:'The coffee replacement',body:'Sunny offers Milo a twelve-dollar replacement for a spilled coffee.',when:s=>s.coffee==='spilled',choices:[['Demand a free replacement','Sunny has issued a complimentary invoice.','Milo has received a cup of tap water.',1,-1],['Accept the invoice','Sunny has added a service charge for the invoice.','Milo is drinking imaginary coffee.',-1,1]]},
  {id:'parcel',actor:'lost_property',other:'previous_owner',place:'customs',title:'Return address missing',body:'Dot has a label marked 016 and an address that appears twice.',when:s=>s.guestCode,choices:[['Deliver to Room 016','Dot has delivered a parcel to both versions of Room 016.','Nobody says the first one was correct.',1,-1],['Keep it at lost property','The parcel has been marked temporarily permanent.','Nobody says some things are better left unopened.',-1,1]]}
  ];
+ const bulletins=[],mail=[],storyProgress=new Map(),mailRead=new Set();
+ const chains=[
+ {id:'stage',when:s=>s.backstage==='helped'||s.backstage==='exposed',steps:[
+ ['intern',3,'Stage report','A visitor was on the wrong side of the scenery.'],
+ ['walter',9,'Maintenance called','The scenery has been put back. The intern is on probation.'],
+ ['frank',16,'EXCLUSIVE: Website has a back','Our source confirms the scenery is not a real wall.'],
+ ['red_button',23,'About the scenery','Please stop telling people where I work.']]},
+ {id:'spill',when:s=>s.coffee==='spilled',steps:[
+ ['walter',3,'Cleaning assignment','Coffee has been reported inside the safe. I have a mop.'],
+ ['device_support',9,'Service disruption','Walter has cleaned a cable that was supposed to be connected.'],
+ ['frank',16,'BREAKING: Coffee disables infrastructure','A liquid has defeated our entire technology department.'],
+ ['bean',23,'Replacement coffee','I have delivered a new cup. Please keep this one upright.'],
+ ['legal_department',30,'Coffee investigation','The court would like to know why the floor has received a beverage.'],
+ ['red_button',37,'LOOK WHAT YOU DID','I am not paying for the cable.']]},
+ {id:'entry',when:s=>s.siteEntered,steps:[
+ ['green',4,'Welcome to NØRMAL','Welcome! I am Green. I hope the red button was reasonably professional.'],
+ ['frank',12,'New visitor passes security','The security department has confirmed that a visitor is human enough.'],
+ ['intern',20,'Your access paperwork','I accidentally printed your entry assignment on both sides of the same side.']]},
+ {id:'printer',when:()=>true,steps:[
+ ['printer',35,'PAPER JAM','I have printed my own error message. It has jammed.'],
+ ['larry',42,'Please wait','The printer repair is currently loading.'],
+ ['frank',49,'Printer declares independence','The printer is refusing all further administrative instructions.'],
+ ['missing',56,'Unclaimed document','The printed report is missing. So am I.']]}
+ ];
+ function dispatchStories(){
+  let changed=false;
+  for(const chain of chains){
+   if(!storyProgress.has(chain.id)&&chain.when(world.timeline))storyProgress.set(chain.id,{start:clock,index:0});
+   const p=storyProgress.get(chain.id);if(!p)continue;
+   while(p.index<chain.steps.length&&clock-p.start>=chain.steps[p.index][1]){
+    const [actor,delay,title,body]=chain.steps[p.index++];const event={id:chain.id+'-'+p.index,actor,title,body,at:clock};
+    if(actor==='frank')bulletins.unshift(event);else mail.unshift(event);
+    publish(actor,body,chain.id);changed=true;
+   }
+  }return changed;
+ }
+ function inbox(){return mail.map(m=>({...m,read:mailRead.has(m.id)}))}
+ function readMail(id){if(!mail.some(m=>m.id===id))return false;mailRead.add(id);return true}
  const feed=[],used=new Set(),rapport=Object.create(null),replied=new Set(),requestState=new Map(),pending=[];let active=null,step=0,clock=0,next=6,seq=0,ambient=0;
  const name=id=>people.find(p=>p.id===id)?.name||id;
  const currentPlace=id=>id==='customs_404'&&world.timeline.ufoExit==='operator'?'room':routes[id][Math.floor((clock+people.findIndex(p=>p.id===id)*3)/18)%routes[id].length];
@@ -1103,7 +1153,7 @@ function createSociety(world){
  function relationships(id){return [...relations].filter(([k])=>k.split('|').includes(id)).map(([k,value])=>{const other=k.split('|').find(x=>x!==id);return {id:other,name:name(other),value,status:value>=2?'Friendly':value<=-2?'Rival':value<0?'Tense':value>0?'Warm':'Neutral'}})}
 
  function publish(id,text,topic){const p=people.find(x=>x.id===id);if(!p)return;feed.push({id:++seq,actor:id,text,topic,at:clock});if(feed.length>60)feed.shift()}
- function advance(seconds){if(!Number.isFinite(seconds)||seconds<=0)return false;clock+=Math.min(seconds,5);let changed=false;
+ function advance(seconds){if(!Number.isFinite(seconds)||seconds<=0)return false;clock+=Math.min(seconds,5);let changed=dispatchStories();
   for(let i=pending.length-1;i>=0;i--){const job=pending[i];if(job.at<=clock){publish(job.actor,job.text,job.id);requestState.set(job.id,{status:'closed',result:job.text});pending.splice(i,1);changed=true}}
   if(clock<next)return changed;
   if(!active){const available=scripts.filter(x=>!used.has(x.id)&&x.when(world.timeline,world.cases()));const urgent=available.find(x=>!['rent','union','quiet'].includes(x.id));active=urgent||available[0];step=0;
@@ -1111,8 +1161,8 @@ function createSociety(world){
   const [id,text]=active.lines[step++];publish(id,text,active.id);
   if(step>=active.lines.length){const actors=active.lines.map(x=>x[0]);if(active.id==='alien')adjust(actors[0],actors[2],1);if(active.id==='court'||active.id==='rent')adjust(actors[0],actors[1],-1);if(active.id==='plant')adjust(actors[0],actors[1],1);active=null;next=clock+11}else next=clock+5;return true;
  }
- function respond(id,kind){const p=people.find(x=>x.id===id);if(!p||!['help','question'].includes(kind)||replied.has(id))return false;replied.add(id);trust(id,kind==='help'?1:0);const lines={red_button:['Finally. A reasonable visitor.','No, I am not secretly another button.'],cursor_tenant:['Thank you. Kevin approves.','Please direct questions about the mouse to Byte.'],customs_404:['Your assistance has been stamped.','Your question is currently in orbit.'],legal_department:['You are now a voluntary witness.','Objection to the question.'],resort_staff:['Complimentary gratitude.','Please consult the minibar invoice.'],hat_support:['Your hat warranty has been extended by one feeling.','The hat does not need Wi-Fi.'],device_support:['Ticket marked helpful. This is unprecedented.','Please do not reboot the website while I am inside.'],lost_property:['I will deliver your thanks to the wrong address.','Everything eventually arrives somewhere.'],housing_admin:['Your cooperation is noted.','Please complete form CLICK-2.'],clone_union:['We unanimously thank you.','Which one of us are you asking?'],kevin:['🌿','🌱?'],previous_owner:['Remember Room 016.','Some questions are doors.']};publish(id,lines[id][kind==='help'?0:1],'visitor');return true}
- return {advance,respond,choose,jobs,locations,relationships,feed:()=>feed.map(x=>({...x})),people:()=>people.map(p=>({...p,location:currentPlace(p.id),rapport:rapport[p.id]||0,replied:replied.has(p.id)})),clock:()=>clock};
+ function respond(id,kind){const p=people.find(x=>x.id===id);if(!p||!['help','question'].includes(kind)||replied.has(id))return false;replied.add(id);trust(id,kind==='help'?1:0);const lines={red_button:['Finally. A reasonable visitor.','No, I am not secretly another button.'],cursor_tenant:['Thank you. Kevin approves.','Please direct questions about the mouse to Byte.'],customs_404:['Your assistance has been stamped.','Your question is currently in orbit.'],legal_department:['You are now a voluntary witness.','Objection to the question.'],resort_staff:['Complimentary gratitude.','Please consult the minibar invoice.'],hat_support:['Your hat warranty has been extended by one feeling.','The hat does not need Wi-Fi.'],device_support:['Ticket marked helpful. This is unprecedented.','Please do not reboot the website while I am inside.'],lost_property:['I will deliver your thanks to the wrong address.','Everything eventually arrives somewhere.'],housing_admin:['Your cooperation is noted.','Please complete form CLICK-2.'],clone_union:['We unanimously thank you.','Which one of us are you asking?'],kevin:['🌿','🌱?'],previous_owner:['Remember Room 016.','Some questions are doors.'],walter:['Finally. Someone who cleans up.','Do not touch the wet floor.'],frank:['You are now an anonymous source.','BREAKING: Visitor asks question.'],larry:['Thank you. Loading gratitude…','Almost ready.'],printer:['THANK YOU. PAPER JAM.','PC LOAD LETTER.'],green:['Have a WONDERFUL day!','Please rate this interaction five stars.'],missing:['Response not found. Try again yesterday.','404: Question found. Answer missing.'],bean:['One imaginary coffee, on the house.','The coffee was sent to the safe.'],intern:['Thank you. Please do not tell Walter.','I thought you were my supervisor.']};publish(id,lines[id][kind==='help'?0:1],'visitor');return true}
+ return {advance,respond,choose,jobs,locations,relationships,news:()=>bulletins.map(n=>({...n})),inbox,readMail,feed:()=>feed.map(x=>({...x})),people:()=>people.map(p=>({...p,location:currentPlace(p.id),rapport:rapport[p.id]||0,replied:replied.has(p.id)})),clock:()=>clock};
 }
 /* WORLD ENGINE v0.50 — local event ledger and causal cases. */
 function createWorld(initial){
@@ -3832,7 +3882,13 @@ function archive(){
       add('h1','',timeline.siteEntered?'You made it.':'Welcome back.');add('p','',timeline.siteEntered?'The button let you in. Welcome to the actual website.':'You found the other side of a perfectly normal website.');add('p','ar-muted','GET COOL WITH THE BUTTON.');
       add('div','ar-alert','NOTICE: '+(coffee?'One coffee-related incident has been attached to this session.':'No coffee-related incidents have been reported.'));
       add('p','ar-muted','There are three records that do not belong here. Find them.');
-      content.append(button('Open community forum →',()=>go('forum')),button('Explore the district →',()=>go('district')));
+      content.append(button('Open community forum →',()=>go('forum')),button('Explore the district →',()=>go('district')));const services=add('div','district-grid52','');services.append(button('NØRMAL News',()=>go('news'),'district-card52'),button('NØRMAL Mail',()=>go('mail'),'district-card52'));
+    }else if(page==='news'||page==='mail'){
+      const news=page==='news';add('small','ar-kicker',news?'NØRMAL NEWS / UNRELIABLE JOURNALISM':'NØRMAL MAIL / INTERNAL CORRESPONDENCE');
+      add('h1','',news?'Absolutely normal news.':'You have mail.');
+      add('p','ar-muted',news?'Edited by Frank. Facts may be on vacation.':'Fictional messages from residents in this session.');
+      add('div','dispatch54','');renderDispatch();
+      content.append(button('← Home',()=>go('home')));
     }else if(page==='forum'){
       add('small','ar-kicker','COMMUNITY / ARCHIVED DISCUSSIONS');
       if(thread===null){add('h1','','Archived discussions');content.append(button('View live conversations →',()=>go('live')));
@@ -3906,17 +3962,34 @@ function archive(){
   function updatePerson(el,p){const loc=society.locations().find(d=>d.id===p.location);el.textContent=p.activity+' · '+loc.name}
   function renderResidents(){const box=content.querySelector('.district-residents52');if(!box)return;const d=society.locations().find(x=>x.id===district);const key=d.residents.join('|');if(box.dataset.key===key)return;if(box.contains(document.activeElement))return;box.dataset.key=key;box.replaceChildren();if(!d.residents.length)box.append(make('p','ar-muted','Nobody is here right now.'));society.people().filter(p=>d.residents.includes(p.id)).forEach(p=>box.append(button(p.name+' · '+p.role,()=>{go('people');profile=p.id;render()},'ar-thread')))}
   function refreshDistrict(){if(!['district','requests','people'].includes(page))return;const locations=society.locations(),people=society.people(),jobs=society.jobs();content.querySelectorAll('[data-district52]').forEach(el=>{const d=locations.find(x=>x.id===el.dataset.district52);el.textContent=d.residents.length+' residents · '+d.jobs+' requests'});content.querySelectorAll('[data-person52]').forEach(el=>updatePerson(el,people.find(p=>p.id===el.dataset.person52)));content.querySelectorAll('[data-job52]').forEach(el=>{const j=jobs.find(x=>x.id===el.dataset.job52);if(j&&j.status!=='open')el.textContent=j.result});renderResidents()}
-  societyTimer=setInterval(()=>{if(document.hidden||!shell.isConnected)return;if(society.advance(1)){if(page==='live')renderFeed();refreshBadge()}refreshDistrict()},1000);
+  function renderDispatch(){
+    const box=content.querySelector('.dispatch54');if(!box)return;const news=page==='news',items=news?society.news():society.inbox();const key=items.map(x=>x.id+':'+!!x.read).join('|');if(box.dataset.key===key)return;box.dataset.key=key;box.replaceChildren();
+    if(!items.length){box.append(make('p','ar-muted',news?'Frank is looking for a story…':'No messages yet. The residents are busy.'));return}
+    const names=Object.fromEntries(society.people().map(p=>[p.id,p.name]));
+    items.forEach(item=>{const card=make('article','request52'),meta=make('small','ar-kicker'),h=make('h2',''),body=make('p','');meta.textContent=names[item.actor]+' · '+(news?'REPORT':item.read?'READ':'NEW');h.textContent=item.title;card.append(meta,h);if(news||item.read){body.textContent=item.body;card.append(body)}else card.append(button('Open message',()=>{society.readMail(item.id);renderDispatch()}));box.append(card)});
+  }
+  societyTimer=setInterval(()=>{if(document.hidden||!shell.isConnected)return;if(society.advance(1)){if(page==='live')renderFeed();if(page==='news'||page==='mail')renderDispatch();refreshBadge()}refreshDistrict()},1000);
   tabs.forEach(t=>t.onclick=()=>{audio.init();sfx('tick');go(t.dataset.page)});
   shell.querySelector('.ar-replay').onclick=()=>reset();
   render();if(!reduced)anim(shell,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
+}
+/* Stage accident — a short optional interaction inside the existing adventure. */
+function backstage54(next){
+ const {msg,foot}=storyScene('backstage','Wait. Is that supposed to happen?','',{mute:true});
+ const set=make('section','backstage54'),wall=make('div','stage-wall54'),worker=make('div','stage-worker54'),label=make('small','','STAGE CREW / DO NOT ENTER'),{p,b}=prop();
+ worker.append(make('i','stage-cap54'),make('span','','…'));wall.append(make('span','','JUST A NORMAL WALL'));set.append(label,worker,wall,p);storyLayer.append(set);
+ const choices=make('div','stage-choices54'),help=make('button','','Help put it back'),expose=make('button','','Look behind it'),skip=make('button','','Keep going');choices.append(help,expose,skip);set.append(choices);choices.hidden=true;let done=false;
+ b.disabled=true;
+ function finish(choice){if(done)return;done=true;timeline.backstage=choice;choices.hidden=true;set.classList.toggle('stage-help54',choice==='helped');setLine(msg,choice==='helped'?'THANK YOU. NOTHING HAPPENED.':choice==='exposed'?'HE WAS NOT SUPPOSED TO SEE THAT.':'Perfectly normal. Moving on.',{mute:true});sfx(choice==='helped'?'clunk':'tick');later(reduced?300:900,next)}
+ storyClick(help,()=>finish('helped'));storyClick(expose,()=>finish('exposed'));storyClick(skip,()=>finish('ignored'));
+ later(450,()=>{set.classList.add('stage-fall54');sfx('clunk',.35);setLine(msg,'I think you can see the intern.',{mute:true});foot.textContent='';choices.hidden=false});
 }
 /* order of the compatible in-between scenes changes from run to run */
 const gagOrder=deck('gagorder',['lv','vl']),midOrder=deck('midorder',['us','su']);
 function startStory(){
   const g=gagOrder()==='lv'?['lawyer','vacation']:['vacation','lawyer'];
   const toEnd=midOrder()==='us'?()=>ufo(()=>safe(finale)):()=>safe(()=>ufo(finale));
-  gag(g[0],()=>clones(()=>gag(g[1],toEnd)));
+  gag(g[0],()=>clones(()=>backstage54(()=>gag(g[1],toEnd))));
 }
 
 /* ───────────── 5 · BOOT ───────────── */
@@ -3931,7 +4004,7 @@ if(location.hash==='#finale'){phase=4;stage.dataset.phase=4;finale()}
 if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
   get st(){return{scene:storyName,phase,opening,openingEvent,playStyle:classifyPlay(playStyle),x,y,vx,vy,z,mood,energy,heat,man:man&&man.name,hat:hat.state,live:live.size,P:{...P},lastMan:lastMan.slice(),runs}},
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,
-  goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,archive,gateway:gateway45,start:startStory})[n]()},
+  goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,archive,gateway:gateway45,backstage:()=>backstage54(archive),start:startStory})[n]()},
   skipTo(n){const t=performance.now();lock=0;if(n>=1){firstClicks=1;hatShow(true)}},
   get pl(){return pl},get world(){return world},get society(){return society}};
 })();

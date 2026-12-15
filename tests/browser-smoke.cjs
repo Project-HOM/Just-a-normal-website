@@ -172,6 +172,17 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await page.getByRole('button',{name:/Kevin · Plant/}).click();
    await page.getByRole('button',{name:'Offer help',exact:true}).click();
    assert.equal(await page.locator('.ar-reply').textContent(),'🌿');
+   await page.evaluate(()=>window.__jnw.goto('backstage'));
+   await page.getByRole('button',{name:'Look behind it'}).click();
+   await page.locator('.archive-shell').waitFor();
+   assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.backstage),'exposed');
+   await page.evaluate(()=>{for(let i=0;i<6;i++)window.__jnw.society.advance(5)});
+   await page.getByRole('button',{name:'NØRMAL News',exact:true}).click();
+   assert.ok(await page.getByText('EXCLUSIVE: Website has a back',{exact:true}).count());
+   await page.getByRole('button',{name:'← Home',exact:true}).click();
+   await page.getByRole('button',{name:'NØRMAL Mail',exact:true}).click();
+   await page.getByRole('button',{name:'Open message',exact:true}).first().click();
+   assert.ok(await page.locator('.dispatch54 article p').count());
    await page.getByRole('button',{name:'Home',exact:true}).click();
    await page.getByRole('button',{name:'Explore the district →'}).click();
    assert.equal(await page.locator('.district-card52').count(),6);
