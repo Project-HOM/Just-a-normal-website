@@ -10,6 +10,7 @@ on:
       - tests/continuity-engine.cjs
       - tests/travel-deck.cjs
       - tests/passport.cjs
+      - tests/annex-engine.cjs
       - .github/workflows/browser-smoke.yml
   workflow_dispatch:
 permissions:
@@ -29,4 +30,5 @@ jobs:
       - run: node tests/continuity-engine.cjs
       - run: node tests/travel-deck.cjs
       - run: node tests/passport.cjs
+      - run: node tests/annex-engine.cjs
       - run: node tests/browser-smoke.cjs
