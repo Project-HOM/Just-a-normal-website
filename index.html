@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.16.0">
+<meta name="version" content="0.17.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -635,6 +635,35 @@ html,body,#stage,#storyLayer,#storyLayer.s-rift,#storyLayer.s-room{background-co
 .ef-round-label{top:calc(16% + 24px);left:50%;transform:translateX(-50%);font:800 clamp(9px,2.5cqw,12px)/1 monospace;color:#777282;white-space:nowrap;pointer-events:none;z-index:1}
 @media(max-height:500px){.ef-round-label{top:calc(16% + 20px);font-size:9px}}
 @media(prefers-reduced-motion:reduce){.ef-impact-ring{animation:none;opacity:0}.coffee-choice,.coffee-stain{transition:none!important}}
+/* 0.17 — clickable environment and the first hidden site */
+.house .inspectable{cursor:pointer;pointer-events:all}
+.house .inspectable:focus-visible{outline:2px solid #536cff}
+.house.lights-out .lamp path[fill="url(#lightcone)"]{opacity:0}
+.house.lights-out .lamp circle{fill:#4c495c}
+.house.lights-out>svg{filter:brightness(.72) saturate(.75)}
+.house .portrait-seen{filter:drop-shadow(0 0 3px #ffd667)}
+.world .cursor-portal{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);z-index:6;border:2px solid #282638;border-radius:8px;background:#282638;color:#b5ffd9;padding:10px 12px;font:800 11px/1 monospace;min-height:44px;white-space:nowrap;box-shadow:0 3px #aaa4b9;cursor:pointer}
+.cursor-portal[hidden]{display:none}
+body.archive-mode{touch-action:pan-y}
+#storyLayer.archive-layer{display:block;background:#10121a;color:#e5e9f4;touch-action:pan-y}
+.archive-shell{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-width:760px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 16px max(10px,env(safe-area-inset-bottom));gap:10px;font:14px/1.45 Arial,sans-serif;touch-action:pan-y;user-select:auto}
+.ar-head,.ar-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ar-brand{font:bold 23px/1 monospace;letter-spacing:-.08em;color:#e8eaf7}.ar-brand span,.ar-status{color:#7ef0b1}.ar-dot{color:#ff594e!important}
+.ar-status,.ar-foot,.ar-kicker{font:700 10px/1.3 monospace;letter-spacing:.04em}
+.ar-nav{display:flex;gap:6px;border-bottom:1px solid #353846;padding-bottom:7px}
+.archive-shell button{font:700 13px/1.3 Arial,sans-serif;color:inherit;cursor:pointer;border:1px solid #444858;background:#222633;border-radius:6px;padding:8px 12px;min-height:40px;touch-action:manipulation}
+.archive-shell button:focus-visible{outline:2px solid #7ef0b1}
+.ar-nav button{flex:1}.ar-nav button.selected{border-color:#7ef0b1;color:#7ef0b1;background:#172920}
+.ar-content{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 3px;display:block}
+.ar-content h1{font-size:clamp(23px,6vmin,36px);letter-spacing:-.045em;line-height:1.08;margin:8px 0 12px}
+.ar-content p{margin:8px 0 14px;max-width:56ch}.ar-kicker,.ar-muted,.ar-foot{color:#a7aab9}
+.ar-alert,.ar-message{padding:10px 12px;border-left:3px solid #7ef0b1;background:#202733;margin:12px 0}
+.ar-alert{font:700 12px/1.45 monospace;color:#c5f9da}
+.ar-content .ar-action{background:#a4f5c5;color:#14251c;border-color:#a4f5c5}
+.ar-thread{width:100%;display:grid;gap:5px;text-align:left;margin-bottom:7px}.ar-thread small{font:11px monospace;color:#a6aabb}
+.ar-record{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #363946;padding:8px 0;font:12px monospace}.ar-record b{color:#b4f3cd;text-align:right}
+.ar-foot{border-top:1px solid #353846;padding-top:5px}.ar-foot button{font-size:11px;min-height:32px}
+@media(max-height:500px){.archive-shell{gap:4px;padding-top:7px;padding-bottom:5px}.ar-content{padding-top:2px}.ar-content h1{font-size:23px;margin:4px 0 6px}.ar-content p{margin:5px 0 8px}.ar-alert{margin:6px 0;padding:6px 8px}.ar-nav{padding-bottom:4px}.ar-nav button{min-height:32px;padding:5px 8px}.ar-thread{min-height:34px!important;padding:5px 9px!important;gap:2px}.ar-foot{padding-top:3px}.ar-record{padding:5px 0}}
 </style>
 </head>
 <body>
@@ -680,7 +709,7 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-let timeline={coffee:'untouched',refusals:0};
+let timeline={coffee:'untouched',refusals:0,light:'untouched',portrait:false};
 let runs=+store.get('runs',0)||0;               // completed playthroughs on this device
 
 /* shuffle bag that never repeats the previous pick (also across page loads) */
@@ -1609,7 +1638,7 @@ function resize(){
   actor.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
 }
 function reset(){
-  timeline={coffee:'untouched',refusals:0};
+  timeline={coffee:'untouched',refusals:0,light:'untouched',portrait:false};
   endPaint();cancelPress();laterClear();voice.stop();audio.stopAll();fxClear();storyClear();
   phase=0;stage.dataset.phase=0;started=performance.now();lock=0;pressAt=-1e5;pressId=null;pressDown=false;paintOn=false;painting=false;prev=null;brush=0;
   ctx.clearRect(0,0,W,H);Object.assign(pl,{x:W/2,y:H/2,has:false,lastInput:performance.now(),speed:0,taps:[],t:0});x=W/2;y=H/2;vx=vy=ax=ay=z=vz=0;man=null;slide=null;nextManAt=0;forceNext=null;energy=1;heat=0;annoy=0;
@@ -2365,7 +2394,13 @@ function cursorWorld(p){
   let active=false,open=false,off=false,life='alive',resident=1,opened=false;
   let cx=.48,cy=.53,frameId=0,last=0,vel=0,shock=0,rock=0,rate=0,heat=0,mess=0;
   let press=null,turn=0,moved=0,speechId=0,quietUntil=0,deadline=0,cleanId=0;
-  let ticket=0,episode=null,beat=0,ringLock=0,queued=false,parcels=0;
+  let ticket=0,episode=null,beat=0,ringLock=0,queued=false,parcels=0,portalReady=false;
+  const portal=make('button','cursor-portal','↗ OPEN EXTERNAL PAGE');portal.hidden=true;field.append(portal);
+  portal.onclick=()=>{if(!active||!open||off||life!=='alive'||!portalReady)return;audio.init();sfx('switchFlip');archive()};
+  function syncPortal(){portal.hidden=!(portalReady&&active&&open&&!off&&life==='alive');}
+  function inspectProp(el,label,action){el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label',label);el.classList.add('inspectable');el.addEventListener('click',e=>{e.stopPropagation();if(active&&open&&!off&&life==='alive'){audio.init();action()}});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();el.dispatchEvent(new MouseEvent('click',{bubbles:true}))}})}
+  inspectProp(lamp,'Switch the lamp',()=>{const dark=timeline.light!=='off';timeline.light=dark?'off':'on';house.classList.toggle('lights-out',dark);sfx('switchFlip');note(dark?'Well. Now they can’t see us.':'Oh good. Electricity.',2100)});
+  inspectProp(pic,'Inspect the picture',()=>{timeline.portrait=true;sfx('tick');note('That’s the previous owner. He never moved out.',2400);pic.classList.add('portrait-seen')});
   const point=()=>{pointer.style.left=cx*100+'%';pointer.style.top=cy*100+'%'};
   point();
   anim(mouse,[{transform:'translateY(-32vh) rotate(-17deg)'},{transform:'translateY(3%)'},{transform:'none'}],{duration:480,easing:'ease-out'});
@@ -2380,7 +2415,7 @@ function cursorWorld(p){
       (deadline?'Ring for housekeeping': 'Tap the cursor') :
       open?(beat===1?'Tap the delivery':beat===2?'Tap to see what happens':'Tap the house or ring the bell'):
       moved<2&&!opened?'Drag the circle or tap the cursor':'Tap the cursor to look inside';
-    guide.textContent=text;
+    guide.textContent=text;syncPortal();
   }
   let refusal=0;
   storyClick(no,()=>{
@@ -2434,7 +2469,7 @@ function cursorWorld(p){
   left.onclick=()=>zoom(!open);
   pointer.onclick=()=>zoom(true);close.onclick=()=>zoom(false);right.onclick=knock;
   get('.power-btn').onclick=power;
-  house.onclick=knock;house.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();knock()}};
+  house.onclick=knock;house.onkeydown=e=>{if(e.target===house&&(e.key==='Enter'||e.key===' ')){e.preventDefault();knock()}};
   function scroll(dy){
     if(!active||off||!dy||life==='cleaning')return;
     turn+=Math.sign(dy)*3;wheel.style.setProperty('--turn',turn+'px');zoom(dy<0);
@@ -2599,6 +2634,7 @@ function cursorWorld(p){
             stops[0].setAttribute('stop-color',a);stops[1].setAttribute('stop-color',b);
             house.style.setProperty('--shirt',c);mess=0;pose();
             if(!off)sfx('sparkle');restart(hero,'hop');toy.replaceChildren();
+            if(!portalReady){portalReady=true;syncPortal();note('That phone has an external link. Should we open it?',3000);sfx('blip')}
           });
         }
       }else if(episode==='vacation'){
@@ -2644,7 +2680,7 @@ function cursorWorld(p){
         if(episode==='vacation')anim(toy.lastElementChild,[{translate:'0 -4px'},{translate:'-25px 48px',opacity:0}],{duration:260,iterations:5});
         if(episode!=='clone'&&episode!=='nested')anim(tenant,spring,{duration:340});
       }
-      later(1850,()=>{if(k===ticket&&life==='alive'){clearToy();if(open&&!off)guide.textContent=parcels%3===0?'Try shaking the mouse':'Ring for another delivery'}});
+      later(1850,()=>{if(k===ticket&&life==='alive'){clearToy();if(open&&!off)guide.textContent=portalReady?'The phone found another website':parcels%3===0?'Try shaking the mouse':'Ring for another delivery'}});
     }
   }
   function clearToy(){
@@ -2690,6 +2726,53 @@ function cursorWorld(p){
     });
   }
 }
+/* Chapter IV — a fictional site inside the site. No network or shared forum. */
+function archive(){
+  phase=4;stage.dataset.phase=4;
+  const {msg,foot}=storyScene('archive');msg.remove();foot.remove();
+  storyLayer.classList.add('archive-layer');document.body.classList.add('archive-mode');
+  disposeScene=()=>document.body.classList.remove('archive-mode');
+  const shell=make('section','archive-shell');
+  shell.innerHTML='<header class="ar-head"><span class="ar-brand">N<span>Ø</span>RMAL<span class="ar-dot">.</span></span><span class="ar-status">● INTERNAL NETWORK</span></header><nav class="ar-nav" aria-label="Internal website"><button data-page="home">Home</button><button data-page="forum">Forum</button><button data-page="files">Files</button><button data-page="door">?</button></nav><main class="ar-content" aria-live="polite"></main><footer class="ar-foot"><span>FICTIONAL NETWORK · LOCAL SESSION</span><button class="ar-replay">Return to surface ↗</button></footer>';
+  storyLayer.append(shell);
+  const content=shell.querySelector('.ar-content'),tabs=[...shell.querySelectorAll('[data-page]')];
+  let page='home',thread=null,seen=new Set(),doorOpen=false,denials=0;
+  const coffee=timeline.coffee==='spilled',dark=timeline.light==='off',portrait=timeline.portrait;
+  const posts=[
+    {user:'cursor_tenant',title:'Someone is living inside my mouse.',body:'I opened the cursor. There was a whole apartment. '+(dark?'Someone turned off the light. I think they knew.':'The lamp was still on. Nobody was home.')},
+    {user:'customs_404',title:coffee?'CASE 016: Coffee incident':'CASE 016: Missing coffee',body:coffee?'A stain was recovered from the safe. Whoever tipped the cup is now a witness.':'The cup was never touched. Why did the saucer take it anyway?'},
+    {user:'previous_owner',title:'Please stop pressing the red button.',body:portrait?'You looked at my photograph. Good. Remember that face.':'I used to live inside the cursor. Nobody looks at the picture anymore.'}
+  ];
+  function button(label,fn,cl='ar-action'){const b=make('button',cl);b.textContent=label;b.onclick=()=>{audio.init();sfx('tick');fn()};return b}
+  function add(tag,cl,value){const el=make(tag,cl);el.textContent=value;content.append(el);return el}
+  function render(){
+    content.replaceChildren();content.scrollTop=0;tabs.forEach(t=>{t.classList.toggle('selected',t.dataset.page===page);t.setAttribute('aria-current',t.dataset.page===page?'page':'false')});
+    if(page==='home'){
+      add('small','ar-kicker','DIRECTORY / 000');
+      add('h1','','Welcome back.');add('p','','You found the other side of a perfectly normal website.');
+      add('div','ar-alert','NOTICE: '+(coffee?'One coffee-related incident has been attached to this session.':'No coffee-related incidents have been reported.'));
+      add('p','ar-muted','There are three records that do not belong here. Find them.');
+      content.append(button('Open community forum →',()=>go('forum')));
+    }else if(page==='forum'){
+      add('small','ar-kicker','COMMUNITY / ARCHIVED DISCUSSIONS');
+      if(thread===null){add('h1','','Unanswered threads');
+        posts.forEach((post,i)=>{const b=button('',()=>{thread=i;seen.add(i);render()},'ar-thread');const a=make('strong','');a.textContent=post.title;const m=make('small','');m.textContent='@'+post.user+' · '+(seen.has(i)?'READ':'UNREAD');b.append(a,m);content.append(b)});
+      }else{const post=posts[thread];add('h1','',post.title);add('small','ar-kicker','@'+post.user+' / fictional post');add('p','ar-message',post.body);add('p','ar-muted','[This discussion has been archived.]');content.append(button('← All threads',()=>{thread=null;render()}))}
+    }else if(page==='files'){
+      add('small','ar-kicker','LOCAL SESSION / INCIDENT REPORT');add('h1','','It remembers.');
+      [['SAFE',coffee?'CUP SPILLED':'CUP LEFT ALONE'],['HELP',timeline.refusals+' REFUSALS'],['CURSOR LIGHT',timeline.light.toUpperCase()],['PORTRAIT',portrait?'INSPECTED':'UNSEEN']].forEach(([k,v])=>{const row=make('div','ar-record');const a=make('span',''),b=make('b','');a.textContent=k;b.textContent=v;row.append(a,b);content.append(row)});
+      add('p','ar-muted','These are fictional story flags from this playthrough, not personal data.');
+    }else{
+      add('small','ar-kicker','RESTRICTED / UNKNOWN LOCATION');
+      if(!doorOpen){add('h1','','A door that shouldn’t exist.');add('p','','Archived records verified: '+seen.size+' / 3');content.append(button('Request access',()=>{if(seen.size===3){doorOpen=true;storyName='archive-unlocked';sfx('sparkle');render()}else{denials++;const alert=content.querySelector('.ar-alert');alert.textContent=denials>1?'Read all three threads. Not just the titles.':'ACCESS DENIED · Incomplete records';sfx('nope')}}));add('div','ar-alert','No permission on file.')}
+      else{add('h1','','You are not the first.');add('p','','The red button was never trying to escape you. It was trying to escape this place.');add('div','ar-alert','DIRECTORY 02 · CONNECTION ESTABLISHED');add('p','ar-muted','End of the current chapter. More doors will appear.');}
+    }
+  }
+  function go(p){page=p;thread=null;storyName='archive-'+p;render()}
+  tabs.forEach(t=>t.onclick=()=>{audio.init();sfx('tick');go(t.dataset.page)});
+  shell.querySelector('.ar-replay').onclick=()=>reset();
+  render();if(!reduced)anim(shell,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
+}
 /* order of the compatible in-between scenes changes from run to run */
 const gagOrder=deck('gagorder',['lv','vl']),midOrder=deck('midorder',['us','su']);
 function startStory(){
@@ -2703,10 +2786,11 @@ resize();reset();
 // Opt-in scene link. Starting a preview doesn't count as completing Chapter I.
 if(location.hash==='#evil-finger')fakeSurface(true);
 if(location.hash==='#behind')room();
+if(location.hash==='#archive')archive();
 if(DEBUG)window.__jnw={audio,voice,S,sfx,store,MOODS,MAN,
   get st(){return{scene:storyName,phase,x,y,vx,vy,z,mood,energy,heat,man:man&&man.name,hat:hat.state,live:live.size,P:{...P},lastMan:lastMan.slice(),runs}},
   advance:()=>advance(performance.now()),reset,startMan,setMood,hatLose,say,
-  goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,start:startStory})[n]()},
+  goto(n){phase=4;stage.dataset.phase=4;audio.init();({lawyer:()=>gagLawyer(()=>{}),vacation:()=>gagVacation(()=>{}),clones:()=>clones(()=>{}),ufo:()=>ufo(()=>{}),safe:()=>safe(()=>{}),finale,break:breakReality,falseFinale:()=>falseFinale(),fakeSurface,room,archive,start:startStory})[n]()},
   skipTo(n){const t=performance.now();lock=0;if(n>=1){firstClicks=1;hatShow(true)}},
   get pl(){return pl}};
 })();
