@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
-<meta name="version" content="0.7.2">
+<meta name="version" content="0.7.3">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -592,10 +592,12 @@ const sfx=(name,...a)=>{try{S[name]&&S[name](...a)}catch{}};
 
 /* ───────────── VOICE CHANNEL · V0.7.2 ─────────────
    No system TTS or formant babble. Keep captions and physical SFX.
-   Recorded dialogue will be provided as locally embedded clips; no runtime
-   network or synthetic speech fallback. Empty bank = captions only. */
+   Temporary optional online voice audition for the iconic panic line.
+   No synthetic speech fallback; unavailable clips = captions only. */
 const voice=(()=>{
-  const clips=Object.freeze({}); // normalized line -> embedded audio data URI
+  const clips=Object.freeze({
+    'oh shit oh shit oh shit oh shit':'https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/cc32ab43-fdee-4eba-a629-6b36c3c817e3.mp3'
+  }); // temporary online character voice audition; subtitles remain offline
   let player=null,token=0,curPrio=0;
   const key=t=>t.replace(/\{[^}]*\}/g,'').trim().toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ');
   const busy=()=>!!player;
@@ -608,7 +610,9 @@ const voice=(()=>{
     if(!src)return true;
     if(player&&prio<curPrio)return false;
     stop();const my=++token;
-    try{const p=new Audio(src);player=p;curPrio=prio;p.volume=.85;
+    try{const p=new Audio(src);player=p;curPrio=prio;p.volume=.82;
+      p.preservesPitch=false;if('webkitPreservesPitch' in p)p.webkitPreservesPitch=false;
+      p.playbackRate=1.30;
       const done=()=>{if(token===my)stop()};
       p.onended=done;p.onerror=done;audio.duck(true);p.play().catch(done);
     }catch{stop()}
