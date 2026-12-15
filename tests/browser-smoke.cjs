@@ -214,7 +214,17 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await page.getByRole('button',{name:'YES',exact:true}).click();
    await page.locator('.mouse-test').waitFor({state:'visible'});
    await page.locator('.wheel').click();
+   await page.locator('.county66').waitFor({state:'visible'});
+   await page.getByRole('button',{name:'Visit The Last Click Café'}).click();
+   await page.getByRole('button',{name:'Order coffee'}).click();
+   await page.getByRole('button',{name:'Visit Scroll Central'}).click();
+   await page.getByRole('button',{name:'Deliver coffee'}).click();
+   assert.equal(await page.evaluate(()=>window.__jnw.world.timeline.countyTrain),true);
+   await page.getByRole('button',{name:'Ride the train'}).click();
+   await page.getByRole('button',{name:'Visit Cursor Heights'}).click();
+   await page.getByRole('button',{name:'Enter apartment'}).click();
    await page.locator('.house').waitFor({state:'visible'});
+   await page.locator('.shut').waitFor({state:'visible'});
    await page.getByRole('button',{name:'Open the little basement door'}).click();
    await page.getByRole('button',{name:/Laundry$/}).click();
    await page.getByRole('button',{name:'Sock 1: White'}).click();
@@ -256,6 +266,11 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    assert.equal(await page.locator('.house.case-open48').count(),1);
    await tap('.room-radio48');
    assert.equal(await page.locator('.house.radio-on48').count(),1);
+   await page.getByRole('button',{name:'Explore world'}).click();
+   await page.locator('.county66').waitFor({state:'visible'});
+   await page.getByRole('button',{name:'Website ↗',exact:true}).click();
+   await page.getByRole('button',{name:'Open the real website'}).click();
+   await page.locator('.normal-end56').waitFor({state:'visible'});
    await page.evaluate(()=>window.__jnw.reset());
    for(const [hash,selector] of [['#behind','.lab-prompt'],['#archive','.normal-end56'],['#finale','.s-finale'],['#evil-finger','#hit']]){
     await page.goto(url+'?preview='+hash.slice(1)+hash);
