@@ -36,7 +36,7 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
     await page.evaluate(()=>window.__jnw.reset());
    }
    for(const [hash,selector] of [['#behind','.lab-prompt'],['#archive','.archive-shell'],['#finale','.s-finale'],['#evil-finger','#hit']]){
-    await page.goto(url+hash);
+    await page.goto(url+'?preview='+hash.slice(1)+hash);
     await page.locator(selector).first().waitFor({state:'visible'});
    }
    assert.deepEqual(errors,[],JSON.stringify({viewport,errors}));
