@@ -3202,21 +3202,6 @@ function homeArt(){
     </g>
   </svg>`;
 }
-/* v0.64 — a small optional building inside the cursor. */
-function createAnnex64(){
- const state={room:'hall',socks:[0,0,0],vending:'none',station:0,laundry:false,secret:false,sockResident:'none',timeParcel:'none',weather:'none',roof:false};
- const valid=['hall','laundry','vending','station','secret','lift','sockoffice','tomorrow','weather','roof'];
- function unlocked(){return state.laundry&&state.vending!=='none'&&state.station===3}
- return {
-  enter(room){if(!valid.includes(room)||room==='secret'&&!unlocked()||['lift','sockoffice','tomorrow','weather','roof'].includes(room)&&!state.secret||room==='roof'&&!(state.sockResident!=='none'&&state.timeParcel!=='none'&&state.weather!=='none'))return false;state.room=room;if(room==='secret')state.secret=true;if(room==='roof')state.roof=true;return true},
-  decide(choice){const rules={sockoffice:['sockResident',['citizen','return']],tomorrow:['timeParcel',['deliver','keep']],weather:['weather',['rain','sun','snow']]};const r=rules[state.room];if(!r||state[r[0]]!=='none'||!r[1].includes(choice))return false;state[r[0]]=choice;return true},
-  sock(i){if(state.room!=='laundry'||state.laundry||!Number.isInteger(i)||i<0||i>2)return false;state.socks[i]=(state.socks[i]+1)%3;if(state.socks.join()==='1,2,1')state.laundry=true;return true},
-  vend(item){if(state.room!=='vending'||state.vending!=='none'||!['air','tomorrow','noise'].includes(item))return false;state.vending=item;return true},
-  tune(n){if(state.room!=='station'||state.station===3||!Number.isInteger(n)||n<0||n>2)return false;state.station=n===([2,0,1][state.station])?state.station+1:(n===2?1:0);return true},
-  state:()=>({...state,socks:state.socks.slice(),unlocked:unlocked(),roofReady:state.sockResident!=='none'&&state.timeParcel!=='none'&&state.weather!=='none'})
- };
-}
-
 /* The map is a real navigable hub; its choices survive visits to the original apartment. */
 function createCounty66(){
  const places=[
@@ -3283,6 +3268,21 @@ function createCounty66(){
    render();return panel;
  }
  return {build,show(){open=true;panel.hidden=false;panel.inert=false},hide(){open=false;panel.hidden=true;panel.inert=true},get open(){return open}};
+}
+
+/* v0.64 — a small optional building inside the cursor. */
+function createAnnex64(){
+ const state={room:'hall',socks:[0,0,0],vending:'none',station:0,laundry:false,secret:false,sockResident:'none',timeParcel:'none',weather:'none',roof:false};
+ const valid=['hall','laundry','vending','station','secret','lift','sockoffice','tomorrow','weather','roof'];
+ function unlocked(){return state.laundry&&state.vending!=='none'&&state.station===3}
+ return {
+  enter(room){if(!valid.includes(room)||room==='secret'&&!unlocked()||['lift','sockoffice','tomorrow','weather','roof'].includes(room)&&!state.secret||room==='roof'&&!(state.sockResident!=='none'&&state.timeParcel!=='none'&&state.weather!=='none'))return false;state.room=room;if(room==='secret')state.secret=true;if(room==='roof')state.roof=true;return true},
+  decide(choice){const rules={sockoffice:['sockResident',['citizen','return']],tomorrow:['timeParcel',['deliver','keep']],weather:['weather',['rain','sun','snow']]};const r=rules[state.room];if(!r||state[r[0]]!=='none'||!r[1].includes(choice))return false;state[r[0]]=choice;return true},
+  sock(i){if(state.room!=='laundry'||state.laundry||!Number.isInteger(i)||i<0||i>2)return false;state.socks[i]=(state.socks[i]+1)%3;if(state.socks.join()==='1,2,1')state.laundry=true;return true},
+  vend(item){if(state.room!=='vending'||state.vending!=='none'||!['air','tomorrow','noise'].includes(item))return false;state.vending=item;return true},
+  tune(n){if(state.room!=='station'||state.station===3||!Number.isInteger(n)||n<0||n>2)return false;state.station=n===([2,0,1][state.station])?state.station+1:(n===2?1:0);return true},
+  state:()=>({...state,socks:state.socks.slice(),unlocked:unlocked(),roofReady:state.sockResident!=='none'&&state.timeParcel!=='none'&&state.weather!=='none'})
+ };
 }
 
 function cursorWorld(p){
