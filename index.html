@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="only light">
 <title>Just a Normal Website</title>
 <meta name="description" content="Get cool with the button.">
-<meta name="version" content="0.47.0">
+<meta name="version" content="0.48.0">
 <style>
 /* ───────────── base ───────────── */
 *{box-sizing:border-box}
@@ -946,6 +946,26 @@ html body #stage #storyLayer.archive-layer{background:#10121a!important;color-sc
 @keyframes alienFloat47{0%{translate:0 -8px;rotate:-7deg}100%{translate:4px -26px;rotate:9deg}}
 @media(max-height:500px) and (orientation:landscape){.ufo-console47{margin-bottom:5px;gap:4px}.ufo-console47 button{min-height:36px}.ufo-console47 button i{font-size:15px}.ufo-cabin:has(.ufo-console47){height:86vh}.ufo-specimen{width:min(19vh,80px)}}
 @media(prefers-reduced-motion:reduce){.ufo-cabin.gravity-off47 .ufo-specimen,.ufo-cabin.gravity-off47 .ufo-operator{animation:none!important;translate:0 -13px}}
+/* 0.48 — autonomous room events, returning characters and fair clue chain */
+.house .room-guest48,.house .room-case48,.house .guest-visor48,.house .guest-hat48,.house .case-code48,.house .radio-notes48{display:none}
+.house.guest-wait48 .room-guest48,.house.guest-in48 .room-guest48{display:block}
+.house .room-guest48{transform-origin:243px 280px;transition:translate .5s ease}
+.house.guest-wait48 .room-guest48{animation:guestKnock48 1.8s ease-in-out infinite}
+.house.guest-in48 .room-guest48{translate:-8px 0}
+.house.guest-in48 .guest-knock48{display:none}
+.room-guest48[data-kind=alien] .guest-face48{fill:#9ac8a7}
+.room-guest48[data-kind=alien] .guest-shirt48{fill:#809f99}
+.house .room-guest48[data-kind=alien] .guest-visor48{display:block}
+.house .room-guest48[data-kind=alien] .guest-eyes48{display:none}
+.house .room-guest48[data-kind=hat] .guest-hat48{display:block}
+.house.guest-case48 .room-case48{display:block}
+.house.case-open48 .case-code48{display:block}
+.house.radio-on48 .radio-led48{fill:#a1ffc2}
+.house.radio-on48 .radio-notes48{display:block;animation:radioNotes48 2.2s ease-in-out infinite}
+@keyframes guestKnock48{0%,55%,100%{rotate:0deg}15%,35%{rotate:-5deg}25%,45%{rotate:5deg}}
+@keyframes radioNotes48{50%{opacity:.55;translate:0 -4px}}
+.house.gone .room-guest48,.house.gone .room-case48,.house.gone .radio-notes48{display:none}
+@media(prefers-reduced-motion:reduce){.house.guest-wait48 .room-guest48,.house.radio-on48 .radio-notes48{animation:none!important}.house .room-guest48{transition:none}}
 </style>
 </head>
 <body>
@@ -992,9 +1012,9 @@ const store={
   get(k,d){try{const v=localStorage.getItem('jnw07.'+k);return v===null?d:JSON.parse(v)}catch{return d}},
   set(k,v){try{localStorage.setItem('jnw07.'+k,JSON.stringify(v))}catch{}}
 };
-function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal'}}
+function freshTimeline(){return {coffee:'untouched',refusals:0,light:'untouched',portrait:false,plant:0,window:false,visitor:false,tenants:0,knocks:0,loop:false,courtRead:false,eclipse:false,receipt:false,openingIncident:'none',gavel:false,shade:false,ufoWindow:false,seal:false,roomMug:false,cloneMisses:0,safeErrors:0,decoy:false,roleSwap:false,swapEscaped:false,roomQuiet:false,loopPrediction:false,beachVisitor:false,courtWitness:false,mouseMouse:false,resortDrink:false,resortTowel:false,resortWave:false,resortExit:'none',buttonHold:false,buttonCarry:false,hatReturned:false,truce:'none',resortParty:false,randomWorld:'',courtSwap:false,courtOutcome:'none',accessKey:false,siteEntered:false,ufoGravity:false,ufoOverride:false,ufoExit:'normal',roomGuest:'none',guestParcel:false,guestCode:false,roomRadio:false,roomBroadcast:false}}
 let timeline=freshTimeline();
-const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement',resortParty:'An all-inclusive incident',randomWorld:'A questionable travel agent',courtSwap:'Exhibit B',courtReverse:'Judge, jury and defendant',siteEntered:'Get cool with the button',ufoGravity:'Gravity not included',ufoOverride:'Definitely a human',ufoEject:'Wrong cargo'};
+const anomalyNames={sleep:'A quiet morning',squeak:'Wrong sound',sun:'A private eclipse',appeal:'Contempt of court',clone:'One in sixteen',coffee:'A small accident',visitor:'The other side of the glass',kevin:'Unexpected growth',patience:'Unusual restraint',archive:'An impossible address',logo:'A misplaced letter',receipt:'Unclaimed property',refusal:'Eventually',wheel:'There is no mouse manual',loop:'We have been here before',double:'There were two',fault:'Out of order',recognition:'A familiar visitor',misplaced:'Delivery to the wrong address',gentle:'An unusual visitor',impatient:'Evidence of excessive clicking',gavel:'Order in the court',shade:'Personal weather',ufoWindow:'A familiar planet',seal:'Quality control',roomMug:'A cup of déjà vu',decoy:'An unauthorized copy',roleSwap:'The other end of the finger',roomQuiet:'A quiet tenant',loopPrediction:'Before you click',beachVisitor:'An unexpected guest',hatUpdate:'Hat version 101',courtWitness:'A very small witness',mouseMouse:'A mouse for the mouse',resortDrink:'Complimentary refreshments',resortTowel:'A very short flight',resortWave:'Waterfront accommodation',buttonHold:'A slightly awkward hug',buttonCarry:'Personal transportation',hatReturned:'Return to owner',truce:'A very temporary agreement',resortParty:'An all-inclusive incident',randomWorld:'A questionable travel agent',courtSwap:'Exhibit B',courtReverse:'Judge, jury and defendant',siteEntered:'Get cool with the button',ufoGravity:'Gravity not included',ufoOverride:'Definitely a human',ufoEject:'Wrong cargo',roomGuest:'An unexpected roommate',guestParcel:'Lost and found',guestCode:'Room 016',roomRadio:'Local frequency'};
 const anomalyIds=Object.keys(anomalyNames);
 let discoveries=store.get('discoveries23',{});if(!discoveries||typeof discoveries!=='object'||Array.isArray(discoveries))discoveries={};
 function discover(id){if(!Object.hasOwn(anomalyNames,id)||discoveries[id])return false;discoveries[id]=true;store.set('discoveries23',discoveries);return true}
@@ -2944,6 +2964,30 @@ function homeArt(){
           <g class="activity-book" stroke-width="2"><path d="M173 243L192 248L211 243V258L192 263L173 258Z" fill="#e9e1b5"/><path d="M192 248V263M178 248L187 251M197 251L206 248" stroke="#705447"/></g>
           <g class="activity-sleep" stroke="none" fill="#4a3f63" font-family="monospace" font-weight="900"><text x="209" y="214" font-size="12">z</text><text x="219" y="204" font-size="16">Z</text></g>
         </g>
+        <g class="room-radio48" stroke-width="2">
+          <rect x="73" y="200" width="36" height="19" rx="3" fill="#534d62"/>
+          <path d="M101 200L109 189" stroke="#514656"/>
+          <circle cx="82" cy="210" r="5" fill="#b9a2c3"/>
+          <rect x="91" y="204" width="13" height="5" rx="1" fill="#d2eac9"/>
+          <circle class="radio-led48" cx="98" cy="214" r="2" fill="#887b87" stroke="none"/>
+          <g class="radio-notes48" fill="#fff5c3" stroke="none" font-family="monospace" font-size="12" font-weight="900"><text x="88" y="194">♪</text><text x="107" y="185">♫</text></g>
+        </g>
+        <g class="room-guest48" stroke-width="3">
+          <path d="M237 267V280H232M249 267V280H255" stroke-width="4"/>
+          <path d="M232 249L224 260M254 249L260 258" stroke-width="4"/>
+          <path class="guest-shirt48" d="M232 245Q243 239 254 245L254 267H232Z" fill="#be7896"/>
+          <ellipse class="guest-face48" cx="243" cy="232" rx="13" ry="15" fill="#ffd39a"/>
+          <path class="guest-visor48" d="M233 228Q243 223 253 228L251 236Q243 240 235 236Z" fill="#344c58"/>
+          <path class="guest-eyes48" d="M238 232h1M248 232h1" stroke-width="3.5"/>
+          <path class="guest-hat48" d="M229 220H256M236 220V211H249V220" stroke="#352e3c" fill="#e72b1e"/>
+          <g class="guest-knock48" stroke="#fff9db" stroke-width="2.5"><path d="M262 224l7 -6M264 232h10M262 240l7 6"/></g>
+        </g>
+        <g class="room-case48" stroke-width="2.5">
+          <path d="M132 258V252H144V258" stroke-width="3"/>
+          <rect x="124" y="258" width="29" height="21" rx="3" fill="#b58655"/>
+          <path d="M131 258V279M146 258V279" stroke="#efd6a6"/>
+          <g class="case-code48"><rect x="124" y="260" width="29" height="14" rx="2" fill="#fff5ce" stroke="#695742"/><text x="138.5" y="270" text-anchor="middle" fill="#382a32" stroke="none" font-size="9" font-family="monospace" font-weight="bold">016</text></g>
+        </g>
         <g class="sweeper">
           <path d="M62 248V281H79M47 246V281H35M84 250L99 256L112 237M97 218L120 278" stroke-width="6"/>
           <path d="M102 283L106 267H128L136 283Z" fill="#ffca57"/>
@@ -2977,6 +3021,8 @@ function cursorWorld(p){
   const events=new AbortController(),listen=(el,name,fn,opts={})=>el.addEventListener(name,fn,{...opts,signal:events.signal});
   let active=false,open=false,off=false,life='alive',resident=1,opened=false,zooming=false;
   let routine='idle',routineIndex=0,routineDue=0,routineId=0,quietVisits=0,roomIdleSince=0;
+  let worldAge=0,worldLast=0,guestAt=rand(11000,16000),guestStage=0,radioOn=false,radioAt=0;
+  const guest=get('.room-guest48'),case_=get('.room-case48'),radio=get('.room-radio48');
   const routineOrder=deck('resident-routine',['coffee','read','idle','sleep']);
   world.classList.add('surface-view');
   let cx=.48,cy=.53,frameId=0,last=0,vel=0,shock=0,rock=0,rate=0,heat=0,mess=0;
@@ -3124,6 +3170,37 @@ function cursorWorld(p){
     note(lines[(timeline.knocks-1)%lines.length],2200);
     if(!reduced)anim(tenant,[{translate:'0 0'},{translate:'0 -8px'},{translate:'0 0'}],{duration:300});
   });
+  const guestKind=timeline.ufoExit==='operator'?'alien':timeline.hatReturned?'hat':timeline.resortParty?'party':timeline.resortDrink?'invoice':'neighbor';
+  const guestLines={alien:['That is the alien we ejected!','He says he missed his stop.','He brought a very official complaint.'],hat:['Someone from the hat department.','Apparently they owe you a favor.','A spare hat. And a strange label.'],party:['The resort travel agent found us.','He wants his suitcase back.','Wrong suitcase. Obviously.'],invoice:['The minibar department found us.','Yes. The twelve-dollar juice.','They left a case instead of change.'],neighbor:['Oh. The neighbor is here.','He is borrowing some internet.','He left something behind.']};
+  function showGuest(){
+    guestStage=1;timeline.roomGuest=guestKind;guest.dataset.kind=guestKind;house.classList.add('guest-wait48');
+    if(open){note(guestLines[guestKind][0],2900);sfx('detent',.35);later(180,()=>{if(open&&!off&&life==='alive'&&guestStage===1)sfx('detent',.25)})}
+    else if(performance.now()>quietUntil){note('Someone is at my door.',2100);sfx('detent',.2)}
+  }
+  inspectProp(guest,'Greet the unexpected visitor',()=>{
+    if(guestStage===1){guestStage=2;discover('roomGuest');house.classList.remove('guest-wait48');house.classList.add('guest-in48');wakeResident(false);note(guestLines[guestKind][1],2500);sfx('unfold',.35);return}
+    if(guestStage===2){guestStage=3;timeline.guestParcel=true;discover('guestParcel');house.classList.add('guest-case48');note(guestLines[guestKind][2],2600);sfx('clunk',.22);return}
+    if(guestStage===3){note('He is staying for a bit.',1800)}
+  });
+  inspectProp(case_,'Inspect the visitor’s suitcase',()=>{
+    if(guestStage<3)return;
+    if(!timeline.guestCode){timeline.guestCode=true;discover('guestCode');house.classList.add('case-open48');sfx('tick');note('016. Why does that number look familiar?',2800)}
+    else note('Room 016.',1500)
+  });
+  inspectProp(radio,'Switch on the tiny radio',()=>{
+    radioOn=!radioOn;house.classList.toggle('radio-on48',radioOn);radio.setAttribute('aria-pressed',String(radioOn));sfx('switchFlip',.4);
+    if(radioOn){timeline.roomRadio=true;discover('roomRadio');radioAt=worldAge+5000;note('Local radio. Extremely local.',2200)}
+    else note('Finally. Silence.',1600);
+  });
+  function livingTick(now){
+    const elapsed=worldLast?Math.min(850,Math.max(0,now-worldLast)):0;worldLast=now;worldAge+=elapsed;
+    if(!guestStage&&worldAge>=guestAt&&!beat&&now>=ringLock&&now>=quietUntil&&vel<.17&&heat<.2)showGuest();
+    if(radioOn&&worldAge>=radioAt&&open&&!beat&&now>=quietUntil){
+      radioAt=worldAge+rand(12000,18000);
+      if(!timeline.roomBroadcast){timeline.roomBroadcast=true;note('RADIO: Lost property in room zero-one-six.',2900);sfx('blip',.3)}
+      else{note(pick(['RADIO: Today’s weather is mouse-shaped.','RADIO: Please stop moving the building.','RADIO: Traffic is normal on the left click.']),2600);sfx('tick',.2)}
+    }
+  }
   function setRoutine(next){
     if(routine===next)return;
     routine=next;tenant.dataset.activity=next;
@@ -3133,8 +3210,8 @@ function cursorWorld(p){
     setRoutine('idle');routineDue=performance.now()+7000;
   }
   function routineTick(){
-    if(!active||document.hidden||life!=='alive'||off||zooming)return;
-    const now=performance.now();
+    if(!active||document.hidden||life!=='alive'||off||zooming){worldLast=0;return}
+    const now=performance.now();livingTick(now);
     if(vel>.17||heat>.2||beat||now<ringLock||now<quietUntil){roomIdleSince=open?now:0;if(routine!=='idle'&&(vel>.17||heat>.2||beat))wakeResident(false);routineDue=Math.max(routineDue,now+4000);return}
     if(open&&roomIdleSince&&now-roomIdleSince>=12000&&!timeline.roomQuiet){timeline.roomQuiet=true;discover('roomQuiet');note('Finally. Someone who just sits here.',2400);sfx('tick',.2);return}
     if(now<routineDue)return;
@@ -3536,6 +3613,8 @@ function archive(){
   if(timeline.mouseMouse)posts.push({user:'device_support',title:'Mouse recursion',body:'The mouse requested a mouse of its own. We cannot approve a third mouse.'});
   if(timeline.hatReturned||timeline.truce!=='none')posts.push({user:'red_button',title:'An agreement between friends',body:[timeline.hatReturned?'My hat was returned. Unexpectedly civilized.':'',timeline.truce==='accepted'?'We negotiated a ceasefire. It lasted approximately four seconds.':timeline.truce==='broken'?'The visitor did not accept the ceasefire.':''].filter(Boolean).join(' ')});
   if(timeline.buttonHold||timeline.buttonCarry)posts.push({user:'red_button',title:'About our first meeting',body:timeline.buttonHold&&timeline.buttonCarry?'I was hugged and carried around. Still not sure what to make of it.':timeline.buttonHold?'Someone held the button for a surprisingly long time. Not a complaint, for once.':'Someone picked me up. I am a button, not luggage.'});
+  if(timeline.roomGuest!=='none')posts.push({user:'housing_admin',title:'The unexpected visitor',body:timeline.roomGuest==='alien'?'The ejected operator has moved into a cursor. He says the accommodation is surprisingly spacious.':timeline.roomGuest==='hat'?'A representative of the hat department visited the apartment.':'A visitor arrived at the cursor apartment. Nobody checked the address.'});
+  if(timeline.guestCode)posts.push({user:'lost_property',title:'Room 016 · Lost and found',body:'A numbered suitcase was opened in the cursor apartment. The label matches CASE 016. Please keep this number; the complaints department has not opened yet.'});
   if(timeline.roomQuiet)posts.push({user:'cursor_tenant',title:'An unusually quiet afternoon',body:'Someone stayed. Did not touch anything. I almost finished my book. Five stars.'});
   if(timeline.resortExit!=='none')posts.push({user:'resort_staff',title:'Checkout incident report',body:({towel:'The guest was launched by a towel. Towels are no longer complimentary.',wave:'A wave entered the resort without a reservation. The guest has been relocated.',drink:'A juice was spilled. The guest disputes the twelve-dollar charge.',eclipse:'A guest requested a refund for the missing sun.',shade:'The guest filed a complaint about the umbrella.',checkout:'A guest was disturbed twice and checked out early.',party:'The guest attended the beach party and became a deeply unreliable travel agent.'})[timeline.resortExit]});
   if(timeline.resortParty)posts.push({user:'resort_staff',title:'Incident at the beach party',body:timeline.randomWorld?'Our guest issued a ticket to '+timeline.randomWorld+'. This was not an approved destination.':'Our guest temporarily lost the ability to navigate. The travel desk is closed.'});
