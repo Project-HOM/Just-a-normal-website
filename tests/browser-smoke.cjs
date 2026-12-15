@@ -142,6 +142,21 @@ const server = http.createServer((req,res)=>{res.setHeader('Content-Type','text/
    await solveAccess();
    await page.locator('.archive-shell').waitFor({state:'visible'});
    assert.equal(await page.locator('.ar-content h1').textContent(),'You made it.');
+   assert.equal(await page.locator('.normal-app55').count(),8);
+   await page.getByRole('button',{name:'Ask Red'}).click();
+   await page.locator('.guide55:not([hidden])').waitFor();
+   await page.getByRole('button',{name:'Next tip',exact:true}).click();
+   assert.ok((await page.locator('.guide-line55').textContent()).includes('live network'));
+   await page.locator('.guide55').getByRole('button',{name:'Close',exact:true}).click();
+   await page.getByRole('button',{name:'NØRMAL Radio',exact:true}).click();
+   await page.getByRole('button',{name:'Switch radio on',exact:true}).click();
+   assert.equal(await page.locator('.radio55.tuned55').count(),1);
+   await page.getByRole('button',{name:'Next frequency',exact:true}).click();
+   assert.equal(await page.locator('.radio-channel55').textContent(),'404.0 FM');
+   await page.getByRole('button',{name:'← Home',exact:true}).click();
+   await page.getByRole('button',{name:'Toggle decorative animations'}).click();
+   assert.equal(await page.locator('.normal55.motion-off55').count(),1);
+   await page.getByRole('button',{name:'Toggle decorative animations'}).click();
    await page.evaluate(()=>window.__jnw.reset());
    assert.equal(await page.locator('#entry45 strong').textContent(),'Press to enter.');
    // Observe an autonomous room visitor, then discover the clue chain.

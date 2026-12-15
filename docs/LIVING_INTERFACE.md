@@ -1,0 +1,5 @@
+# NØRMAL v0.55 — The Living Interface
+
+Theme: midnight teal retro-future intranet, green signal indicators, warm red protagonist, restrained grid and orbital motifs. The archive is now a connected dashboard with eight working app destinations, current simulated events, dynamic counts and mobile-responsive cards. Red provides optional, contextual navigation tips (no forced modal or story spoilers). The fictional radio has three selectable text frequencies, animated receiver and optional short existing sound effects; not streaming music or speech. The theme is consistent across existing services. Decorative motion respects OS reduced-motion and a persisted visitor toggle; foreground world simulation retains its established lifecycle. Full story, forum archives, security assignment and anomaly registry remain unchanged. No external assets or real server.
+
+New browser assertions cover dashboard, guide, radio switching and motion toggle. Actual visual/browser verification via CI pending.
